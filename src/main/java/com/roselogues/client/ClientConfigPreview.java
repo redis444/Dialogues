@@ -43,7 +43,7 @@ public class ClientConfigPreview {
     private static final boolean CONFIGURED_LOADED = ModList.get().isLoaded("configured");
     private static final UUID FALLBACK_UUID = UUID.randomUUID();
 
-    private record TrackedOverlay(AbstractWidget anchor, AbstractWidget overlay, int rightMargin, int targetWidth, int listTop, int listBottom) {}
+    private record TrackedOverlay(GuiEventListener parentItem, AbstractWidget anchor, AbstractWidget overlay, int rightMargin, int targetWidth, int listTop, int listBottom) {}
     private record NumRange(double min, double max, double step, boolean isInt) {}
 
     private static boolean reflectionChecked = false;
@@ -56,8 +56,11 @@ public class ClientConfigPreview {
 
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
+    private static ContainerEventHandler activeListHandler = null;
     private static Button activeColorButton = null;
     private static AbstractWidget activeColorWidget = null;
+    private static Object activeColorHolder = null;
+    private static long voicePreviewCooldownUntil = 0L;
 
     private static void initKnownRanges() {
         if (!KNOWN_RANGES.isEmpty()) return;
@@ -80,7 +83,6 @@ public class ClientConfigPreview {
         for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
         for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 600000, 1000, true));
     }
-
     private static void ensureReflection() {
         initKnownRanges();
         if (reflectionChecked) return;
@@ -146,6 +148,7 @@ public class ClientConfigPreview {
         }
         return null;
     }
+
     private static Component buildColorIcon(int rgb) {
         return Component.literal("\u25a0").withStyle(Style.EMPTY.withColor(rgb));
     }
@@ -161,8 +164,10 @@ public class ClientConfigPreview {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         overlays.clear();
+        activeListHandler = null;
         activeColorButton = null;
         activeColorWidget = null;
+        activeColorHolder = null;
         if (!CONFIGURED_LOADED) return;
         ensureReflection();
 
@@ -172,7 +177,7 @@ public class ClientConfigPreview {
         if (!titleLower.contains("roselogues")) return;
         if (configItemClass == null || holderGetMethod == null || holderSetMethod == null) return;
 
-        if (titleLower.contains("audio") && titleLower.contains("display")) {
+        if (titleLower.endsWith("voice") || titleLower.contains("> voice")) {
             EditBox searchBox = null;
             for (GuiEventListener child : screen.children()) {
                 if (child instanceof EditBox eb && eb.getY() < 45) { searchBox = eb; break; }
@@ -184,20 +189,16 @@ public class ClientConfigPreview {
                 event.addListener(Button.builder(Component.literal("\u25b6 Voice"), btn -> triggerPreview(screen))
                         .bounds(searchBox.getX() + newSearchW + 4, searchBox.getY() - 1, btnW, 20)
                         .build());
-            } else {
-                event.addListener(Button.builder(Component.literal("\u25b6 Voice"), btn -> triggerPreview(screen))
-                        .bounds(screen.width - 78, 25, 58, 20)
-                        .build());
             }
         }
-
-        int listTop = 52;
-        int listBottom = screen.height - 42;
+        int listTop = 50;
+        int listBottom = screen.height - 34;
         int sliderWidth = 115;
 
         try {
             for (GuiEventListener child : screen.children()) {
                 if (!(child instanceof ContainerEventHandler listHandler)) continue;
+                activeListHandler = listHandler;
                 for (GuiEventListener item : listHandler.children()) {
                     if (!configItemClass.isInstance(item)) continue;
                     Object holder = getValueHolder(item);
@@ -232,7 +233,7 @@ public class ClientConfigPreview {
                                 }
                             };
                             event.addListener(slider);
-                            overlays.add(new TrackedOverlay(mainW, slider, 0, sliderWidth, listTop, listBottom));
+                            overlays.add(new TrackedOverlay(item, mainW, slider, 0, sliderWidth, listTop, listBottom));
                         }
                     } else if (current instanceof Number currentNum && specVal != null && KNOWN_RANGES.containsKey(specVal)) {
                         NumRange r = KNOWN_RANGES.get(specVal);
@@ -262,7 +263,7 @@ public class ClientConfigPreview {
                             }
                         };
                         event.addListener(slider);
-                        overlays.add(new TrackedOverlay(mainW, slider, 0, sliderWidth, listTop, listBottom));
+                        overlays.add(new TrackedOverlay(item, mainW, slider, 0, sliderWidth, listTop, listBottom));
                     } else if (specVal == RoseloguesConfig.CLIENT.subtitleColor) {
                         String initVal = (mainW instanceof EditBox eb) ? eb.getValue() : String.valueOf(current);
                         int initRgb = parseHexOrDefault(initVal, RoseloguesConfig.CLIENT.getSubtitleRgb());
@@ -273,8 +274,9 @@ public class ClientConfigPreview {
                                 .bounds(mainW.getX() - 24, mainW.getY(), 20, mainW.getHeight()).build();
                         activeColorButton = colorBtn;
                         activeColorWidget = mainW;
+                        activeColorHolder = holder;
                         event.addListener(colorBtn);
-                        overlays.add(new TrackedOverlay(mainW, colorBtn, mainW.getWidth() + 4, 20, listTop, listBottom));
+                        overlays.add(new TrackedOverlay(item, mainW, colorBtn, mainW.getWidth() + 4, 20, listTop, listBottom));
                     }
                 }
             }
@@ -289,9 +291,19 @@ public class ClientConfigPreview {
             return;
         }
         if (overlays.isEmpty()) return;
-        for (TrackedOverlay t : overlays) {
+        List<? extends GuiEventListener> currentListChildren = (activeListHandler != null) ? activeListHandler.children() : List.of();
+        for (int i = 0; i < overlays.size(); i++) {
+            TrackedOverlay t = overlays.get(i);
             int y = t.anchor.getY();
-            boolean inBounds = y >= t.listTop && (y + t.anchor.getHeight()) <= t.listBottom;
+            boolean presentInList = currentListChildren.contains(t.parentItem);
+            boolean uniqueY = true;
+            for (int j = 0; j < i; j++) {
+                if (overlays.get(j).overlay.visible && Math.abs(overlays.get(j).anchor.getY() - y) < 10) {
+                    uniqueY = false;
+                    break;
+                }
+            }
+            boolean inBounds = presentInList && uniqueY && y >= t.listTop && (y + t.anchor.getHeight()) <= t.listBottom;
             int rightEdge = t.anchor.getX() + t.anchor.getWidth();
             t.overlay.setX(rightEdge - t.rightMargin - t.targetWidth);
             t.overlay.setY(y);
@@ -299,7 +311,11 @@ public class ClientConfigPreview {
             t.overlay.active = inBounds;
         }
         if (activeColorButton != null && activeColorWidget != null && activeColorButton.visible) {
-            String curHex = (activeColorWidget instanceof EditBox eb) ? eb.getValue() : null;
+            String curHex = null;
+            if (activeColorWidget instanceof EditBox eb) curHex = eb.getValue();
+            else if (activeColorHolder != null && holderGetMethod != null) {
+                try { Object v = holderGetMethod.invoke(activeColorHolder); if (v != null) curHex = v.toString(); } catch (Exception ignored) {}
+            }
             int rgb = parseHexOrDefault(curHex, RoseloguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
         }
@@ -338,25 +354,17 @@ public class ClientConfigPreview {
         String hex = String.format(Locale.ROOT, "#%06X", rgb);
 
         if (activeColorWidget instanceof EditBox eb) eb.setValue(hex);
-        if (configItemClass != null && holderSetMethod != null) {
-            try {
-                for (GuiEventListener child : screen.children()) {
-                    if (child instanceof ContainerEventHandler listHandler) {
-                        for (GuiEventListener item : listHandler.children()) {
-                            if (!configItemClass.isInstance(item)) continue;
-                            Object holder = getValueHolder(item);
-                            if (getSpecValue(holder) == RoseloguesConfig.CLIENT.subtitleColor) {
-                                holderSetMethod.invoke(holder, hex);
-                            }
-                        }
-                    }
-                }
-            } catch (Exception ignored) {}
+        if (activeColorHolder != null && holderSetMethod != null) {
+            try { holderSetMethod.invoke(activeColorHolder, hex); } catch (Exception ignored) {}
         }
         return rgb;
     }
 
     private static void triggerPreview(Screen screen) {
+        long now = System.currentTimeMillis();
+        if (now < voicePreviewCooldownUntil) return;
+        voicePreviewCooldownUntil = now + 1500L;
+
         String voiceType = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(Locale.ROOT);
         float voicePitch = RoseloguesConfig.CLIENT.voicePitch.get().floatValue();
         float voiceVol = RoseloguesConfig.CLIENT.voiceVolume.get().floatValue();
