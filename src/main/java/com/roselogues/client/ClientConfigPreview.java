@@ -49,14 +49,12 @@ public class ClientConfigPreview {
     private static boolean reflectionChecked = false;
     private static Class<?> configScreenClass = null;
     private static Class<?> configItemClass = null;
-    private static Class<?> editListScreenClass = null;
     private static Class<?> iConfigValueClass = null;
     private static Method holderGetMethod = null;
     private static Method holderSetMethod = null;
 
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
-    private static final java.util.Map<Object, String> ORIGINAL_LIST_STRINGS = new IdentityHashMap<>();
     private static ContainerEventHandler activeListHandler = null;
     private static Button activeColorButton = null;
     private static AbstractWidget activeColorWidget = null;
@@ -84,6 +82,7 @@ public class ClientConfigPreview {
         for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
         for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 600000, 1000, true));
     }
+
     private static void ensureReflection() {
         initKnownRanges();
         if (reflectionChecked) return;
@@ -91,7 +90,6 @@ public class ClientConfigPreview {
         try {
             configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
             configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
-            editListScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.EditListScreen");
             iConfigValueClass = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
             holderGetMethod = iConfigValueClass.getMethod("get");
             for (Method m : iConfigValueClass.getMethods()) {
@@ -149,7 +147,6 @@ public class ClientConfigPreview {
         }
         return null;
     }
-
     private static Component buildColorIcon(int rgb) {
         return Component.literal("\u25a0").withStyle(Style.EMPTY.withColor(rgb));
     }
@@ -164,7 +161,7 @@ public class ClientConfigPreview {
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onScreenInit(ScreenEvent.Init.Post event) {
-        overlays.clear(); ORIGINAL_LIST_STRINGS.clear();
+        overlays.clear();
         activeListHandler = null;
         activeColorButton = null;
         activeColorWidget = null;
@@ -178,7 +175,7 @@ public class ClientConfigPreview {
         if (!titleLower.contains("roselogues")) return;
         if (configItemClass == null || holderGetMethod == null || holderSetMethod == null) return;
 
-        if (titleLower.endsWith("voice") || titleLower.contains("> voice")) {
+        if (titleLower.contains("voice")) {
             EditBox searchBox = null;
             for (GuiEventListener child : screen.children()) {
                 if (child instanceof EditBox eb && eb.getY() < 45) { searchBox = eb; break; }
@@ -192,6 +189,7 @@ public class ClientConfigPreview {
                         .build());
             }
         }
+
         int listTop = 50;
         int listBottom = screen.height - 34;
         int sliderWidth = 115;
@@ -283,14 +281,8 @@ public class ClientConfigPreview {
             }
         } catch (Exception ignored) {}
     }
-
     @SubscribeEvent
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
-        Screen screen = event.getScreen();
-        if (editListScreenClass != null && editListScreenClass.isInstance(screen)) {
-            truncateLongListEntries(screen);
-            return;
-        }
         if (overlays.isEmpty()) return;
         List<? extends GuiEventListener> currentListChildren = (activeListHandler != null) ? activeListHandler.children() : List.of();
         for (int i = 0; i < overlays.size(); i++) {
@@ -304,7 +296,7 @@ public class ClientConfigPreview {
                     break;
                 }
             }
-            boolean inBounds = presentInList && uniqueY && y >= t.listTop && (y + t.anchor.getHeight()) <= t.listBottom;
+            boolean inBounds = presentInList && uniqueY && (y + 6) >= t.listTop && (y + 14) <= t.listBottom;
             int rightEdge = t.anchor.getX() + t.anchor.getWidth();
             t.overlay.setX(rightEdge - t.rightMargin - t.targetWidth);
             t.overlay.setY(y);
@@ -319,53 +311,6 @@ public class ClientConfigPreview {
             }
             int rgb = parseHexOrDefault(curHex, RoseloguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
-        }
-    }
-
-    private static void truncateLongListEntries(Screen screen) {
-        try {
-            var font = Minecraft.getInstance().font;
-            for (GuiEventListener child : screen.children()) {
-                if (!(child instanceof ContainerEventHandler listHandler)) continue;
-                for (GuiEventListener entry : listHandler.children()) {
-                    int minBtnX = Integer.MAX_VALUE;
-                    if (entry instanceof ContainerEventHandler eh) {
-                        for (GuiEventListener sub : eh.children()) {
-                            if (sub instanceof AbstractWidget w && w.getX() > 0 && w.getX() < minBtnX) minBtnX = w.getX();
-                        }
-                    }
-                    int listLeft = (screen.width / 2) - 145;
-                    int maxTextWidth = (minBtnX != Integer.MAX_VALUE && minBtnX > listLeft + 40)
-                            ? (minBtnX - listLeft - 14)
-                            : Math.min(200, Math.max(80, screen.width - 180));
-
-                    truncateStringFieldsRecursive(entry, font, maxTextWidth, 0);
-                }
-            }
-        } catch (Exception ignored) {}
-    }
-
-    private static void truncateStringFieldsRecursive(Object obj, net.minecraft.client.gui.Font font, int maxW, int depth) {
-        if (obj == null || depth > 2) return;
-        Class<?> cls = obj.getClass();
-        while (cls != null && cls != Object.class) {
-            for (Field f : cls.getDeclaredFields()) {
-                try {
-                    f.setAccessible(true);
-                    Object val = f.get(obj);
-                    if (val instanceof String s) {
-                        ORIGINAL_LIST_STRINGS.putIfAbsent(obj, s);
-                        String full = ORIGINAL_LIST_STRINGS.getOrDefault(obj, s);
-                        if (font.width(full) > maxW) {
-                            String cut = font.plainSubstrByWidth(full, Math.max(20, maxW - 10)) + "...";
-                            if (!cut.equals(s)) f.set(obj, cut);
-                        }
-                    } else if (val != null && depth < 2 && val.getClass().getName().contains("configured")) {
-                        truncateStringFieldsRecursive(val, font, maxW, depth + 1);
-                    }
-                } catch (Exception ignored) {}
-            }
-            cls = cls.getSuperclass();
         }
     }
 
