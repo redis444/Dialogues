@@ -273,24 +273,30 @@ public class RoseloguesConfig {
         private volatile Map<ResourceLocation, List<String>> cachedPassiveAttackMap = Map.of();
 
         public Client(ForgeConfigSpec.Builder builder) {
-            builder.push("audio_and_display");
+            builder.push("general");
             enableInSingleplayer = builder.define("enableInSingleplayer", true);
             enableInMultiplayer = builder.define("enableInMultiplayer", true);
-            personality = builder.defineEnum("personality", Personality.DEFAULT);
             languageMode = builder.defineEnum("languageMode", LanguageMode.AUTO);
+            personality = builder.defineEnum("personality", Personality.DEFAULT);
+            builder.pop();
+
+            builder.push("voice");
             voiceType = builder.defineEnum("voiceType", VoiceType.AUTO);
             voicePitch = builder.defineInRange("voicePitch", 0.0, 0.0, 1.5);
             voiceVolume = builder.defineInRange("voiceVolume", 0.65, 0.0, 2.0);
             typingSpeedTicks = builder.defineInRange("typingSpeedTicks", 1, 1, 10);
             soundEveryNChars = builder.defineInRange("soundEveryNChars", 2, 1, 10);
-            stayDurationTicks = builder.defineInRange("stayDurationTicks", 35, 5, 200);
+            builder.pop();
+
+            builder.push("subtitles");
+            subtitleColor = builder.define("subtitleColor", "#FFFFFF", Client::isValidHex);
+            stayDurationTicks = builder.defineInRange("stayDurationTicks", 50, 5, 200);
             ownSubtitleOffsetY = builder.defineInRange("ownSubtitleOffsetY", 0, -50, 100);
-            subtitleColor = builder.define("subtitleColor", "#FFFFFF", obj -> obj instanceof String s && isValidHex(s));
-            textAnimation = ModList.get().isLoaded("textanimator") ? builder.defineEnum("textAnimation", TextAnimationType.NONE) : null;
             enableWorldSubtitles = builder.define("enableWorldSubtitles", true);
+            worldSubtitleDistance = builder.defineInRange("worldSubtitleDistance", 16, 4, 64);
             worldSubtitleHeight = builder.defineInRange("worldSubtitleHeight", 0.72, 0.0, 1.5);
             worldSubtitleScale = builder.defineInRange("worldSubtitleScale", 1.0, 0.5, 2.0);
-            worldSubtitleDistance = builder.defineInRange("worldSubtitleDistance", 16, 4, 64);
+            textAnimation = TEXT_ANIMATOR_LOADED ? builder.defineEnum("textAnimation", TextAnimationType.NONE) : null;
             builder.pop();
 
             builder.push("custom_id_reactions");
