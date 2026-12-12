@@ -106,6 +106,7 @@ public class PhraseManager {
                 case "rare_ore" -> RoseloguesConfig.CLIENT.getCustomOrePhrases(targetId);
                 case "attack", "victory", "boss_kill" -> RoseloguesConfig.CLIENT.getCustomKillPhrases(targetId);
                 case "hurt" -> RoseloguesConfig.CLIENT.getCustomHurtByPhrases(targetId);
+                case "attack_passive" -> RoseloguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId);
                 default -> null;
             };
             if (custom != null && !custom.isEmpty()) {

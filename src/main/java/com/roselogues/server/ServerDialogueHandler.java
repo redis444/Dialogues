@@ -118,7 +118,7 @@ public class ServerDialogueHandler {
 
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
-            "explosion", "magic", "attack", "sniper_hit", "friendly_fire_attack", "friendly_fire_hurt",
+            "explosion", "magic", "attack", "attack_passive", "sniper_hit", "friendly_fire_attack", "friendly_fire_hurt",
             "victory", "boss_kill", "item_broken", "ally_death", "ally_kill", "vial_revive",
             "raid_start", "raid_victory", "raid_defeat"
     );
@@ -132,7 +132,7 @@ public class ServerDialogueHandler {
             "hurt", "reply_hurt", "low_hp", "reply_low_hp", "call_help", "reply_help",
             "rare_ore", "reply_rare_ore", "boss_kill", "reply_boss_kill",
             "totem_used", "reply_totem", "totem_last", "reply_totem",
-            "handover_give", "reply_handover", "raid_start", "reply_raid_start", "raid_victory", "reply_raid_victory"
+            "handover_give", "reply_handover", "attack_passive", "reply_attack_passive", "dimension_overworld", "reply_dimension_overworld", "raid_start", "reply_raid_start", "raid_victory", "reply_raid_victory"
     );
 
     private static final Set<String> BAD_FOOD_IDS = Set.of(
@@ -537,8 +537,9 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
-        ResourceLocation toDim = event.getTo().location();
-        if (toDim.equals(Level.NETHER.location())) tryTriggerDialogue(player, "dimension_nether");
+        ResourceLocation fromDim = event.getFrom().location(); ResourceLocation toDim = event.getTo().location();
+        if (toDim.equals(Level.OVERWORLD.location()) && (fromDim.equals(Level.NETHER.location()) || fromDim.equals(Level.END.location()))) tryTriggerDialogue(player, "dimension_overworld");
+        else if (toDim.equals(Level.NETHER.location())) tryTriggerDialogue(player, "dimension_nether");
         else if (toDim.equals(Level.END.location())) tryTriggerDialogue(player, "dimension_end");
     }
 
@@ -667,7 +668,7 @@ public class ServerDialogueHandler {
             if (isRanged && distSq >= 625.0) { tryTriggerDialogue(attackerPlayer, "sniper_hit", targetEntityId); return; }
             boolean isEnemy = target instanceof Monster || target instanceof Player;
             boolean isAggro = target instanceof Monster m && m.getTarget() != null && m.getTarget().getUUID().equals(attackerPlayer.getUUID());
-            if (isEnemy || isAggro) tryTriggerDialogue(attackerPlayer, "attack", targetEntityId);
+            if (isEnemy || isAggro) tryTriggerDialogue(attackerPlayer, "attack", targetEntityId); else if (target instanceof net.minecraft.world.entity.AgeableMob || target instanceof net.minecraft.world.entity.animal.AbstractGolem || target instanceof net.minecraft.world.entity.ambient.AmbientCreature || target instanceof net.minecraft.world.entity.animal.WaterAnimal) tryTriggerDialogue(attackerPlayer, "attack_passive", targetEntityId);
         }
     }
 

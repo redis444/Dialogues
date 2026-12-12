@@ -59,5 +59,9 @@
     "roselogues.config.trigger.raid_defeat":  "Village Raid Defeat (Multiplayer)",
     "roselogues.config.trigger.raid_start_solo":  "Village Raid Started (Solo)",
     "roselogues.config.trigger.raid_victory_solo":  "Village Raid Victory (Solo)",
-    "roselogues.config.trigger.raid_defeat_solo":  "Village Raid Defeat (Solo)"
+    "roselogues.config.trigger.raid_defeat_solo":  "Village Raid Defeat (Solo)",
+    "roselogues.config.trigger.attack_passive":  "Attacking Passive Mob",
+    "roselogues.config.trigger.reply_attack_passive":  "Reply: Ally Hit Passive Mob",
+    "roselogues.config.trigger.dimension_overworld":  "Returned to Overworld",
+    "roselogues.config.trigger.reply_dimension_overworld":  "Reply: Returned to Overworld"
 }

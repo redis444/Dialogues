@@ -57,13 +57,13 @@ public class RoseloguesConfig {
     public static final List<String> ALL_TRIGGERS = List.of(
             "hand", "hunger", "eat", "eat_bad", "drink", "drink_rain", "thirst",
             "hurt", "fall", "fire", "scuba_dive", "explosion", "magic",
-            "low_hp", "attack", "sniper_hit", "victory", "boss_kill",
+            "low_hp", "attack", "attack_passive", "reply_attack_passive", "sniper_hit", "victory", "boss_kill",
             "totem_used", "totem_last", "item_broken",
             "darkness", "warden_darkness", "poison",
             "freeze", "warm_up", "heat", "cool_down",
             "weather_rain", "weather_thunder", "stuck",
             "fishing", "loot_chest", "rare_ore", "tame",
-            "dimension_nether", "dimension_end",
+            "dimension_overworld", "reply_dimension_overworld", "dimension_nether", "dimension_end",
             "raid_start", "raid_victory", "raid_defeat", "raid_start_solo", "raid_victory_solo", "raid_defeat_solo",
             "reply_raid_start", "reply_raid_victory",
             "ally_death", "ally_kill", "idle_chat", "solo_idle",
@@ -96,14 +96,14 @@ public class RoseloguesConfig {
             Map.entry("eat_bad", "Eating Raw/Rotten Food"), Map.entry("drink", "Drinking"), Map.entry("drink_rain", "Drinking Rain (Cold Sweat)"),
             Map.entry("thirst", "High Thirst (Thirst Mod)"), Map.entry("hurt", "Taking Damage"), Map.entry("fall", "Fall Damage"),
             Map.entry("fire", "Burning / Lava"), Map.entry("scuba_dive", "Diving with Scuba Helmet"), Map.entry("explosion", "Explosion"),
-            Map.entry("magic", "Magic / Wither Damage"), Map.entry("low_hp", "Low Health"), Map.entry("attack", "Attacking Enemy"),
+            Map.entry("magic", "Magic / Wither Damage"), Map.entry("low_hp", "Low Health"), Map.entry("attack", "Attacking Enemy"), Map.entry("attack_passive", "Attacking Passive Mob"), Map.entry("reply_attack_passive", "Reply: Ally Hit Passive Mob"),
             Map.entry("sniper_hit", "Long-Range Hit"), Map.entry("victory", "Combat Victory"), Map.entry("boss_kill", "Boss Defeated"),
             Map.entry("totem_used", "Totem Activated"), Map.entry("totem_last", "Last Totem Activated"), Map.entry("item_broken", "Item Broken"),
             Map.entry("darkness", "Darkness Warning"), Map.entry("warden_darkness", "Warden Darkness"), Map.entry("poison", "Poison / Wither"),
             Map.entry("freeze", "Freezing"), Map.entry("warm_up", "Warming Up"), Map.entry("heat", "Overheating (Cold Sweat)"),
             Map.entry("cool_down", "Cooling Down (Cold Sweat)"), Map.entry("weather_rain", "Rain Started"), Map.entry("weather_thunder", "Thunderstorm"),
             Map.entry("stuck", "Stuck in Cobweb/Bush"), Map.entry("fishing", "Caught Fish/Item"), Map.entry("loot_chest", "Loot Chest Opened"),
-            Map.entry("rare_ore", "Mined Valuable Ore"), Map.entry("tame", "Tamed Animal"), Map.entry("dimension_nether", "Entered Nether"),
+            Map.entry("rare_ore", "Mined Valuable Ore"), Map.entry("tame", "Tamed Animal"), Map.entry("dimension_overworld", "Returned to Overworld"), Map.entry("reply_dimension_overworld", "Reply: Returned to Overworld"), Map.entry("dimension_nether", "Entered Nether"),
             Map.entry("dimension_end", "Entered End"), Map.entry("raid_start", "Raid Started (Multiplayer)"), Map.entry("raid_victory", "Raid Victory (Multiplayer)"),
             Map.entry("raid_defeat", "Raid Defeat (Multiplayer)"), Map.entry("raid_start_solo", "Raid Started (Solo)"), Map.entry("raid_victory_solo", "Raid Victory (Solo)"), Map.entry("raid_defeat_solo", "Raid Defeat (Solo)"), Map.entry("reply_raid_start", "Reply: Raid Start"), Map.entry("reply_raid_victory", "Reply: Raid Victory"),
             Map.entry("ally_death", "Ally Died"), Map.entry("ally_kill", "Killed Ally"), Map.entry("idle_chat", "Multi-turn Ally Banter"),
@@ -117,7 +117,7 @@ public class RoseloguesConfig {
 
     private static final Map<String, Double> DEFAULT_CHANCES = Map.ofEntries(
             Map.entry("eat", 0.55), Map.entry("drink", 0.55), Map.entry("drink_rain", 0.75), Map.entry("scuba_dive", 0.70),
-            Map.entry("attack", 0.45), Map.entry("sniper_hit", 0.65), Map.entry("low_hp", 0.50), Map.entry("victory", 0.50),
+            Map.entry("attack", 0.45), Map.entry("attack_passive", 0.65), Map.entry("reply_attack_passive", 0.75), Map.entry("reply_dimension_overworld", 0.80), Map.entry("sniper_hit", 0.65), Map.entry("low_hp", 0.50), Map.entry("victory", 0.50),
             Map.entry("rare_ore", 0.45), Map.entry("loot_chest", 0.65), Map.entry("fishing", 0.60), Map.entry("weather_rain", 0.50),
             Map.entry("weather_thunder", 0.50), Map.entry("reply_raid_start", 0.80), Map.entry("reply_raid_victory", 0.85),
             Map.entry("ally_death", 0.85), Map.entry("idle_chat", 0.45), Map.entry("solo_idle", 0.25), Map.entry("call_help", 0.70),
@@ -131,7 +131,7 @@ public class RoseloguesConfig {
             Map.entry("hand", 15000), Map.entry("hunger", 180000), Map.entry("eat", 45000), Map.entry("eat_bad", 30000),
             Map.entry("drink", 45000), Map.entry("drink_rain", 35000), Map.entry("thirst", 180000), Map.entry("hurt", 20000),
             Map.entry("fall", 30000), Map.entry("fire", 35000), Map.entry("scuba_dive", 90000), Map.entry("explosion", 30000),
-            Map.entry("magic", 35000), Map.entry("low_hp", 90000), Map.entry("attack", 30000), Map.entry("sniper_hit", 45000),
+            Map.entry("magic", 35000), Map.entry("low_hp", 90000), Map.entry("attack", 30000), Map.entry("attack_passive", 35000), Map.entry("reply_attack_passive", 35000), Map.entry("dimension_overworld", 180000), Map.entry("reply_dimension_overworld", 180000), Map.entry("sniper_hit", 45000),
             Map.entry("victory", 60000), Map.entry("boss_kill", 60000), Map.entry("totem_used", 0), Map.entry("totem_last", 0),
             Map.entry("item_broken", 30000), Map.entry("darkness", 240000), Map.entry("warden_darkness", 120000),
             Map.entry("poison", 100000), Map.entry("freeze", 120000), Map.entry("warm_up", 120000), Map.entry("heat", 120000),
@@ -261,6 +261,7 @@ public class RoseloguesConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customOrePhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customKillPhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customHurtByPhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customPassiveAttackPhrases;
 
         public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesEn = new HashMap<>();
         public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesRu = new HashMap<>();
@@ -269,6 +270,7 @@ public class RoseloguesConfig {
         private volatile Map<ResourceLocation, List<String>> cachedOreMap = Map.of();
         private volatile Map<ResourceLocation, List<String>> cachedKillMap = Map.of();
         private volatile Map<ResourceLocation, List<String>> cachedHurtByMap = Map.of();
+        private volatile Map<ResourceLocation, List<String>> cachedPassiveAttackMap = Map.of();
 
         public Client(ForgeConfigSpec.Builder builder) {
             builder.push("audio_and_display");
@@ -300,6 +302,9 @@ public class RoseloguesConfig {
                     obj -> obj instanceof String s && s.contains("|"));
             customHurtByPhrases = builder.defineListAllowEmpty(List.of("customHurtByPhrases"),
                     () -> List.of("minecraft:skeleton | Stop shooting at me!"),
+                    obj -> obj instanceof String s && s.contains("|"));
+            customPassiveAttackPhrases = builder.defineListAllowEmpty(List.of("customPassiveAttackPhrases"),
+                    () -> List.of("minecraft:villager | Sorry! Didn't mean to hit you!", "minecraft:iron_golem | Uh oh, that was a mistake..."),
                     obj -> obj instanceof String s && s.contains("|"));
             builder.pop();
 
@@ -335,6 +340,7 @@ public class RoseloguesConfig {
             cachedOreMap = parseCustomMap(customOrePhrases.get());
             cachedKillMap = parseCustomMap(customKillPhrases.get());
             cachedHurtByMap = parseCustomMap(customHurtByPhrases.get());
+            cachedPassiveAttackMap = parseCustomMap(customPassiveAttackPhrases.get());
         }
 
         private static Map<ResourceLocation, List<String>> parseCustomMap(List<? extends String> entries) {
@@ -355,6 +361,7 @@ public class RoseloguesConfig {
         public List<String> getCustomOrePhrases(ResourceLocation id) { return id != null ? cachedOreMap.get(id) : null; }
         public List<String> getCustomKillPhrases(ResourceLocation id) { return id != null ? cachedKillMap.get(id) : null; }
         public List<String> getCustomHurtByPhrases(ResourceLocation id) { return id != null ? cachedHurtByMap.get(id) : null; }
+        public List<String> getCustomPassiveAttackPhrases(ResourceLocation id) { return id != null ? cachedPassiveAttackMap.get(id) : null; }
 
         public static boolean isValidHex(String raw) {
             if (raw == null) return false;

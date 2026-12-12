@@ -59,5 +59,9 @@
     "roselogues.config.trigger.raid_defeat":  "Поражение в рейде (Мультиплеер)",
     "roselogues.config.trigger.raid_start_solo":  "Начало рейда (Одиночная игра)",
     "roselogues.config.trigger.raid_victory_solo":  "Победа в рейде (Одиночная игра)",
-    "roselogues.config.trigger.raid_defeat_solo":  "Поражение в рейде (Одиночная игра)"
+    "roselogues.config.trigger.raid_defeat_solo":  "Поражение в рейде (Одиночная игра)",
+    "roselogues.config.trigger.attack_passive":  "Удар по мирному существу",
+    "roselogues.config.trigger.reply_attack_passive":  "Ответ: Союзник ударил мирное существо",
+    "roselogues.config.trigger.dimension_overworld":  "Возвращение в Верхний мир",
+    "roselogues.config.trigger.reply_dimension_overworld":  "Ответ: Возвращение в Верхний мир"
 }

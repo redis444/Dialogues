@@ -227,7 +227,7 @@ public class ClientDialogueHandler {
             Map.entry("reply_help", 3), Map.entry("reply_raid_start", 3), Map.entry("reply_raid_victory", 3),
             Map.entry("reply_low_hp", 3), Map.entry("reply_boss_kill", 3), Map.entry("reply_totem", 3),
             Map.entry("stuck", 3), Map.entry("eat_bad", 3), Map.entry("freeze", 3),
-            Map.entry("heat", 3), Map.entry("poison", 3), Map.entry("dimension_nether", 3),
+            Map.entry("heat", 3), Map.entry("poison", 3), Map.entry("attack_passive", 2), Map.entry("reply_attack_passive", 2), Map.entry("dimension_overworld", 3), Map.entry("reply_dimension_overworld", 3), Map.entry("dimension_nether", 3),
             Map.entry("dimension_end", 3), Map.entry("attack", 3), Map.entry("sniper_hit", 3), Map.entry("fall", 3),
             Map.entry("raid_start", 4), Map.entry("raid_victory", 4), Map.entry("raid_defeat", 4),
             Map.entry("ally_death", 4), Map.entry("ally_kill", 4), Map.entry("vial_revive", 4),

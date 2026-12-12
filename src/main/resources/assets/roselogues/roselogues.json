@@ -391,7 +391,27 @@
                "solo_idle_optimist":  [
                                           "What a peaceful day to explore!",
                                           "Everything is going great so far!"
-                                      ]
+                                      ],
+               "reply_attack_passive":  [
+                                            "Hey! Leave the poor thing alone!",
+                                            "What did that innocent creature ever do to you?",
+                                            "Easy there, no need to bully passive mobs."
+                                        ],
+               "dimension_overworld":  [
+                                           "Back in the Overworld! Fresh air at last!",
+                                           "Home sweet home! Good to see blue skies again.",
+                                           "Finally back in the Overworld!"
+                                       ],
+               "attack_passive":  [
+                                      "Oops, didn\u0027t mean to hit the poor thing!",
+                                      "Sorry, little buddy, my hand slipped.",
+                                      "Why did I just hit a harmless creature?!"
+                                  ],
+               "reply_dimension_overworld":  [
+                                                 "Welcome back to the surface!",
+                                                 "Good to have you back in one piece!",
+                                                 "Nothing beats the Overworld air, right?"
+                                             ]
            },
     "ru":  {
                "hand":  [
@@ -785,6 +805,26 @@
                "solo_idle_optimist":  [
                                           "Какой чудесный день для исследований!",
                                           "Пока что всё идёт просто отлично!"
-                                      ]
+                                      ],
+               "reply_attack_passive":  [
+                                            "Эй! Оставь беднягу в покое!",
+                                            "Что тебе сделало это безобидное существо?",
+                                            "Полегче, не обижай мирных мобов."
+                                        ],
+               "dimension_overworld":  [
+                                           "Снова в Верхнем мире! Наконец-то свежий воздух!",
+                                           "Дом, милый дом! Как приятно снова видеть голубое небо.",
+                                           "Наконец-то я вернулся домой!"
+                                       ],
+               "attack_passive":  [
+                                      "Ой, я не хотел бить беднягу!",
+                                      "Прости, малыш, рука соскользнула.",
+                                      "Зачем я вообще ударил мирное существо?!"
+                                  ],
+               "reply_dimension_overworld":  [
+                                                 "С возвращением на поверхность!",
+                                                 "Рад видеть тебя в целости и сохранности!",
+                                                 "Ничто не сравнится со свежим воздухом Верхнего мира, да?"
+                                             ]
            }
 }
