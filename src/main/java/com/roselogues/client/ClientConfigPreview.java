@@ -43,10 +43,10 @@ public class ClientConfigPreview {
     private static boolean reflectionChecked = false;
     private static Class<?> configScreenClass = null;
     private static Class<?> configItemClass = null;
+    private static Class<?> iConfigValueClass = null;
     private static Field valueHolderField = null;
     private static Method holderGetMethod = null;
     private static Method holderSetMethod = null;
-    private static Field specValueField = null;
 
     private static Button activeColorButton = null;
 
@@ -56,31 +56,48 @@ public class ClientConfigPreview {
         try {
             configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
             configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
-            Class<?> iConfigValueClass = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
-            for (Field f : configItemClass.getDeclaredFields()) {
-                if (iConfigValueClass.isAssignableFrom(f.getType())) { f.setAccessible(true); valueHolderField = f; break; }
+            iConfigValueClass = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
+            Class<?> cls = configItemClass;
+            while (cls != null && cls != Object.class) {
+                for (Field f : cls.getDeclaredFields()) {
+                    if (iConfigValueClass.isAssignableFrom(f.getType())) { f.setAccessible(true); valueHolderField = f; break; }
+                }
+                if (valueHolderField != null) break;
+                cls = cls.getSuperclass();
             }
             holderGetMethod = iConfigValueClass.getMethod("get");
             for (Method m : iConfigValueClass.getMethods()) {
                 if (m.getName().equals("set") && m.getParameterCount() == 1) { holderSetMethod = m; break; }
             }
-            Class<?> forgeValueClass = Class.forName("com.mrcrayfish.configured.impl.forge.ForgeValue");
-            for (Field f : forgeValueClass.getDeclaredFields()) {
-                if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) { f.setAccessible(true); specValueField = f; break; }
-            }
         } catch (Exception ignored) {}
+    }
+
+    private static Object getValueHolder(Object item) {
+        if (item == null) return null;
+        if (valueHolderField != null) {
+            try { return valueHolderField.get(item); } catch (Exception ignored) {}
+        }
+        Class<?> cls = item.getClass();
+        while (cls != null && cls != Object.class) {
+            for (Field f : cls.getDeclaredFields()) {
+                if (iConfigValueClass != null && iConfigValueClass.isAssignableFrom(f.getType())) {
+                    try { f.setAccessible(true); return f.get(item); } catch (Exception ignored) {}
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+        return null;
     }
 
     private static Object getSpecValue(Object holder) {
         if (holder == null) return null;
         Class<?> cls = holder.getClass();
         while (cls != null && cls != Object.class) {
-            try {
-                if (specValueField != null && specValueField.getDeclaringClass().isAssignableFrom(cls)) return specValueField.get(holder);
-                for (Field f : cls.getDeclaredFields()) {
-                    if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) { f.setAccessible(true); return f.get(holder); }
+            for (Field f : cls.getDeclaredFields()) {
+                if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) {
+                    try { f.setAccessible(true); return f.get(holder); } catch (Exception ignored) {}
                 }
-            } catch (Exception ignored) {}
+            }
             cls = cls.getSuperclass();
         }
         return null;
@@ -106,14 +123,14 @@ public class ClientConfigPreview {
         Screen screen = event.getScreen();
         if (configScreenClass == null || !configScreenClass.isInstance(screen)) return;
         if (!screen.getTitle().getString().toLowerCase(Locale.ROOT).contains("roselogues")) return;
-        if (configItemClass == null || valueHolderField == null || holderGetMethod == null || holderSetMethod == null) return;
+        if (configItemClass == null || holderGetMethod == null || holderSetMethod == null) return;
 
         try {
             for (GuiEventListener child : screen.children()) {
                 if (!(child instanceof ContainerEventHandler listHandler)) continue;
                 for (GuiEventListener item : listHandler.children()) {
                     if (!configItemClass.isInstance(item) || !(item instanceof ContainerEventHandler itemHandler)) continue;
-                    Object holder = valueHolderField.get(item);
+                    Object holder = getValueHolder(item);
                     if (holder == null) continue;
 
                     Object current = holderGetMethod.invoke(holder);
@@ -124,7 +141,7 @@ public class ClientConfigPreview {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         if (constants != null && constants.length >= 2) {
                             for (int i = 0; i < subChildren.size(); i++) {
-                                if (subChildren.get(i) instanceof AbstractWidget w && w.getWidth() >= 55) {
+                                if (subChildren.get(i) instanceof AbstractWidget w && w.getWidth() >= 36) {
                                     int sliderX = w.getX();
                                     int sliderW = w.getWidth();
                                     if (specVal == RoseloguesConfig.CLIENT.voiceType) {
@@ -185,13 +202,13 @@ public class ClientConfigPreview {
     }
 
     private static void syncColorButtonFromScreen(Screen screen) {
-        if (activeColorButton == null || configItemClass == null || valueHolderField == null) return;
+        if (activeColorButton == null || configItemClass == null) return;
         try {
             for (GuiEventListener child : screen.children()) {
                 if (child instanceof ContainerEventHandler listHandler) {
                     for (GuiEventListener item : listHandler.children()) {
                         if (!configItemClass.isInstance(item)) continue;
-                        Object holder = valueHolderField.get(item);
+                        Object holder = getValueHolder(item);
                         if (getSpecValue(holder) == RoseloguesConfig.CLIENT.subtitleColor) {
                             String currentHex = null;
                             if (item instanceof ContainerEventHandler itemHandler) {
@@ -220,13 +237,13 @@ public class ClientConfigPreview {
         int rgb = Color.HSBtoRGB(hue, sat, bri) & 0xFFFFFF;
         String hex = String.format(Locale.ROOT, "#%06X", rgb);
 
-        if (configItemClass != null && valueHolderField != null && holderSetMethod != null) {
+        if (configItemClass != null && holderSetMethod != null) {
             try {
                 for (GuiEventListener child : screen.children()) {
                     if (child instanceof ContainerEventHandler listHandler) {
                         for (GuiEventListener item : listHandler.children()) {
                             if (!configItemClass.isInstance(item)) continue;
-                            Object holder = valueHolderField.get(item);
+                            Object holder = getValueHolder(item);
                             if (getSpecValue(holder) == RoseloguesConfig.CLIENT.subtitleColor) {
                                 holderSetMethod.invoke(holder, hex);
                                 if (item instanceof ContainerEventHandler itemHandler) {
@@ -250,13 +267,13 @@ public class ClientConfigPreview {
         int typingSpeed = RoseloguesConfig.CLIENT.typingSpeedTicks.get();
         int everyN = RoseloguesConfig.CLIENT.soundEveryNChars.get();
 
-        if (configItemClass != null && valueHolderField != null && holderGetMethod != null) {
+        if (configItemClass != null && holderGetMethod != null) {
             try {
                 for (GuiEventListener child : screen.children()) {
                     if (child instanceof ContainerEventHandler listHandler) {
                         for (GuiEventListener item : listHandler.children()) {
                             if (!configItemClass.isInstance(item)) continue;
-                            Object holder = valueHolderField.get(item);
+                            Object holder = getValueHolder(item);
                             Object specVal = getSpecValue(holder);
                             Object liveVal = holderGetMethod.invoke(holder);
                             if (liveVal == null) continue;
