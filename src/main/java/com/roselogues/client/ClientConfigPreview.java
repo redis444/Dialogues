@@ -41,11 +41,12 @@ public class ClientConfigPreview {
     private static final boolean CONFIGURED_LOADED = ModList.get().isLoaded("configured");
     private static final UUID FALLBACK_UUID = UUID.randomUUID();
 
-    private record TrackedOverlay(AbstractWidget anchor, AbstractWidget overlay, int offsetX, int listTop, int listBottom) {}
+    private record TrackedOverlay(AbstractWidget anchor, AbstractWidget overlay, int rightMargin, int targetWidth, int listTop, int listBottom) {}
 
     private static boolean reflectionChecked = false;
     private static Class<?> configScreenClass = null;
     private static Class<?> configItemClass = null;
+    private static Class<?> editListScreenClass = null;
     private static Class<?> iConfigValueClass = null;
     private static Method holderGetMethod = null;
     private static Method holderSetMethod = null;
@@ -60,6 +61,7 @@ public class ClientConfigPreview {
         try {
             configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
             configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
+            editListScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.EditListScreen");
             iConfigValueClass = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
             holderGetMethod = iConfigValueClass.getMethod("get");
             for (Method m : iConfigValueClass.getMethods()) {
@@ -96,15 +98,23 @@ public class ClientConfigPreview {
         return null;
     }
 
-    private static Button findMainButton(Object item) {
+    private static <T extends AbstractWidget> T findWidgetInItem(Object item, Class<T> widgetType, int minWidth) {
+        if (item instanceof ContainerEventHandler handler) {
+            for (GuiEventListener child : handler.children()) {
+                if (widgetType.isInstance(child)) {
+                    T w = widgetType.cast(child);
+                    if (w.getWidth() >= minWidth) return w;
+                }
+            }
+        }
         Class<?> cls = item.getClass();
         while (cls != null && cls != Object.class) {
             for (Field f : cls.getDeclaredFields()) {
-                if (Button.class.isAssignableFrom(f.getType())) {
+                if (widgetType.isAssignableFrom(f.getType())) {
                     try {
                         f.setAccessible(true);
-                        Button b = (Button) f.get(item);
-                        if (b != null && b.getWidth() > 25) return b;
+                        T w = widgetType.cast(f.get(item));
+                        if (w != null && w.getWidth() >= minWidth) return w;
                     } catch (Exception ignored) {}
                 }
             }
@@ -112,23 +122,6 @@ public class ClientConfigPreview {
         }
         return null;
     }
-    private static EditBox findEditBox(Object item) {
-        Class<?> cls = item.getClass();
-        while (cls != null && cls != Object.class) {
-            for (Field f : cls.getDeclaredFields()) {
-                if (EditBox.class.isAssignableFrom(f.getType())) {
-                    try {
-                        f.setAccessible(true);
-                        EditBox box = (EditBox) f.get(item);
-                        if (box != null) return box;
-                    } catch (Exception ignored) {}
-                }
-            }
-            cls = cls.getSuperclass();
-        }
-        return null;
-    }
-
     private static Component buildColorIcon(int rgb) {
         return Component.literal("\u25a0").withStyle(Style.EMPTY.withColor(rgb));
     }
@@ -150,12 +143,20 @@ public class ClientConfigPreview {
         ensureReflection();
 
         Screen screen = event.getScreen();
+        String titleLower = screen.getTitle().getString().toLowerCase(Locale.ROOT);
         if (configScreenClass == null || !configScreenClass.isInstance(screen)) return;
-        if (!screen.getTitle().getString().toLowerCase(Locale.ROOT).contains("roselogues")) return;
+        if (!titleLower.contains("roselogues")) return;
         if (configItemClass == null || holderGetMethod == null || holderSetMethod == null) return;
 
-        int listTop = 50;
-        int listBottom = screen.height - 36;
+        if (titleLower.contains("audio") && titleLower.contains("display")) {
+            event.addListener(Button.builder(Component.literal("\u25b6 Voice"), btn -> triggerPreview(screen))
+                    .bounds(screen.width - 66, 6, 58, 18)
+                    .build());
+        }
+
+        int listTop = 52;
+        int listBottom = screen.height - 42;
+        int sliderWidth = 115;
 
         try {
             for (GuiEventListener child : screen.children()) {
@@ -170,13 +171,14 @@ public class ClientConfigPreview {
 
                     if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
-                        Button oldBtn = findMainButton(item);
+                        Button oldBtn = findWidgetInItem(item, Button.class, 25);
                         if (constants != null && constants.length >= 2 && oldBtn != null) {
                             oldBtn.visible = false;
                             oldBtn.active = false;
+                            int rightEdge = oldBtn.getX() + oldBtn.getWidth();
 
                             ForgeSlider slider = new ForgeSlider(
-                                    oldBtn.getX(), oldBtn.getY(), oldBtn.getWidth(), oldBtn.getHeight(),
+                                    rightEdge - sliderWidth, oldBtn.getY(), sliderWidth, oldBtn.getHeight(),
                                     Component.empty(), Component.empty(),
                                     0, constants.length - 1, currentEnum.ordinal(), 1, 0, false
                             ) {
@@ -192,18 +194,48 @@ public class ClientConfigPreview {
                                 }
                             };
                             event.addListener(slider);
-                            overlays.add(new TrackedOverlay(oldBtn, slider, 0, listTop, listBottom));
+                            overlays.add(new TrackedOverlay(oldBtn, slider, 0, sliderWidth, listTop, listBottom));
+                        }
+                    } else if (current instanceof Number currentNum && specVal instanceof ForgeConfigSpec.ConfigValue<?> cfgVal) {
+                        ForgeConfigSpec.ValueSpec vSpec = getValueSpec(cfgVal);
+                        EditBox box = findWidgetInItem(item, EditBox.class, 25);
+                        if (box != null && vSpec != null && vSpec.getRange() != null) {
+                            double min = extractRangeBound(vSpec.getRange(), true);
+                            double max = extractRangeBound(vSpec.getRange(), false);
+                            if (max > min) {
+                                boolean isInt = (currentNum instanceof Integer || currentNum instanceof Long);
+                                double step = isInt ? 1.0 : ((max - min) <= 2.0 ? 0.05 : 0.02);
+                                int precision = isInt ? 0 : 2;
+                                box.visible = false;
+                                box.active = false;
+                                int rightEdge = box.getX() + box.getWidth();
 
-                            if (specVal == RoseloguesConfig.CLIENT.voiceType) {
-                                Button playBtn = Button.builder(Component.literal("\u25b6"), btn -> triggerPreview(screen))
-                                        .bounds(oldBtn.getX() - 24, oldBtn.getY(), 20, oldBtn.getHeight()).build();
-                                event.addListener(playBtn);
-                                overlays.add(new TrackedOverlay(oldBtn, playBtn, -24, listTop, listBottom));
+                                ForgeSlider slider = new ForgeSlider(
+                                        rightEdge - sliderWidth, box.getY(), sliderWidth, box.getHeight(),
+                                        Component.empty(), Component.empty(),
+                                        min, max, currentNum.doubleValue(), step, precision, true
+                                ) {
+                                    @Override
+                                    protected void applyValue() {
+                                        try {
+                                            if (isInt) {
+                                                int val = (int) Math.round(this.getValue());
+                                                holderSetMethod.invoke(holder, val);
+                                                box.setValue(Integer.toString(val));
+                                            } else {
+                                                double val = Math.round(this.getValue() * 100.0) / 100.0;
+                                                holderSetMethod.invoke(holder, val);
+                                                box.setValue(String.format(Locale.ROOT, "%.2f", val));
+                                            }
+                                        } catch (Exception ignored) {}
+                                    }
+                                };
+                                event.addListener(slider);
+                                overlays.add(new TrackedOverlay(box, slider, 0, sliderWidth, listTop, listBottom));
                             }
                         }
-                    }
-                    if (specVal == RoseloguesConfig.CLIENT.subtitleColor) {
-                        EditBox box = findEditBox(item);
+                    } else if (specVal == RoseloguesConfig.CLIENT.subtitleColor) {
+                        EditBox box = findWidgetInItem(item, EditBox.class, 25);
                         if (box != null) {
                             int initRgb = parseHexOrDefault(box.getValue(), RoseloguesConfig.CLIENT.getSubtitleRgb());
                             Button colorBtn = Button.builder(buildColorIcon(initRgb), btn -> {
@@ -214,7 +246,7 @@ public class ClientConfigPreview {
                             activeColorButton = colorBtn;
                             activeColorBox = box;
                             event.addListener(colorBtn);
-                            overlays.add(new TrackedOverlay(box, colorBtn, -24, listTop, listBottom));
+                            overlays.add(new TrackedOverlay(box, colorBtn, box.getWidth() + 4, 20, listTop, listBottom));
                         }
                     }
                 }
@@ -222,13 +254,37 @@ public class ClientConfigPreview {
         } catch (Exception ignored) {}
     }
 
+    private static ForgeConfigSpec.ValueSpec getValueSpec(ForgeConfigSpec.ConfigValue<?> cfgVal) {
+        try {
+            Field f = ForgeConfigSpec.ConfigValue.class.getDeclaredField("spec");
+            f.setAccessible(true);
+            return (ForgeConfigSpec.ValueSpec) f.get(cfgVal);
+        } catch (Exception ignored) { return null; }
+    }
+
+    private static double extractRangeBound(Object rangeObj, boolean isMin) {
+        try {
+            Field f = rangeObj.getClass().getDeclaredField(isMin ? "min" : "max");
+            f.setAccessible(true);
+            Object val = f.get(rangeObj);
+            if (val instanceof Number n) return n.doubleValue();
+        } catch (Exception ignored) {}
+        return 0.0;
+    }
+
     @SubscribeEvent
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+        Screen screen = event.getScreen();
+        if (editListScreenClass != null && editListScreenClass.isInstance(screen)) {
+            truncateLongListEntries(screen);
+            return;
+        }
         if (overlays.isEmpty()) return;
         for (TrackedOverlay t : overlays) {
             int y = t.anchor.getY();
             boolean inBounds = y >= t.listTop && (y + t.anchor.getHeight()) <= t.listBottom;
-            t.overlay.setX(t.anchor.getX() + t.offsetX);
+            int rightEdge = t.anchor.getX() + t.anchor.getWidth();
+            t.overlay.setX(rightEdge - t.rightMargin - t.targetWidth);
             t.overlay.setY(y);
             t.overlay.visible = inBounds;
             t.overlay.active = inBounds;
@@ -237,6 +293,31 @@ public class ClientConfigPreview {
             int rgb = parseHexOrDefault(activeColorBox.getValue(), RoseloguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
         }
+    }
+
+    private static void truncateLongListEntries(Screen screen) {
+        try {
+            int maxTextWidth = Math.max(80, screen.width - 170);
+            var font = Minecraft.getInstance().font;
+            for (GuiEventListener child : screen.children()) {
+                if (!(child instanceof ContainerEventHandler listHandler)) continue;
+                for (GuiEventListener entry : listHandler.children()) {
+                    Class<?> cls = entry.getClass();
+                    while (cls != null && cls != Object.class) {
+                        for (Field f : cls.getDeclaredFields()) {
+                            if (f.getType() == String.class) {
+                                f.setAccessible(true);
+                                String val = (String) f.get(entry);
+                                if (val != null && !val.endsWith("...") && font.width(val) > maxTextWidth) {
+                                    f.set(entry, font.plainSubstrByWidth(val, maxTextWidth - 12) + "...");
+                                }
+                            }
+                        }
+                        cls = cls.getSuperclass();
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     private static int randomizeColor(Screen screen) {

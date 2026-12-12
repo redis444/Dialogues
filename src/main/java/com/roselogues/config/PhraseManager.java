@@ -128,7 +128,7 @@ public class PhraseManager {
             if (baseList != null) pool.addAll(baseList);
         }
 
-        if (RoseloguesConfig.CLIENT.enableRoseGoldLore.get()) {
+        if (RoseloguesConfig.COMMON.enableRoseGoldLore.get()) {
             Map<String, List<String>> loreLang = roseGoldLorePhrases.getOrDefault(lang, roseGoldLorePhrases.get("en"));
             if (loreLang != null) {
                 List<String> loreList = loreLang.get(category);

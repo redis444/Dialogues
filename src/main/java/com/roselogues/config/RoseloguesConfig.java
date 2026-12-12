@@ -64,7 +64,7 @@ public class RoseloguesConfig {
             "weather_rain", "weather_thunder", "stuck",
             "fishing", "loot_chest", "rare_ore", "tame",
             "dimension_nether", "dimension_end",
-            "raid_start", "raid_victory", "raid_defeat",
+            "raid_start", "raid_victory", "raid_defeat", "raid_start_solo", "raid_victory_solo", "raid_defeat_solo",
             "reply_raid_start", "reply_raid_victory",
             "ally_death", "ally_kill", "idle_chat", "solo_idle",
             "call_help", "reply_help",
@@ -104,8 +104,8 @@ public class RoseloguesConfig {
             Map.entry("cool_down", "Cooling Down (Cold Sweat)"), Map.entry("weather_rain", "Rain Started"), Map.entry("weather_thunder", "Thunderstorm"),
             Map.entry("stuck", "Stuck in Cobweb/Bush"), Map.entry("fishing", "Caught Fish/Item"), Map.entry("loot_chest", "Loot Chest Opened"),
             Map.entry("rare_ore", "Mined Valuable Ore"), Map.entry("tame", "Tamed Animal"), Map.entry("dimension_nether", "Entered Nether"),
-            Map.entry("dimension_end", "Entered End"), Map.entry("raid_start", "Raid Started"), Map.entry("raid_victory", "Raid Victory"),
-            Map.entry("raid_defeat", "Raid Defeat"), Map.entry("reply_raid_start", "Reply: Raid Start"), Map.entry("reply_raid_victory", "Reply: Raid Victory"),
+            Map.entry("dimension_end", "Entered End"), Map.entry("raid_start", "Raid Started (Multiplayer)"), Map.entry("raid_victory", "Raid Victory (Multiplayer)"),
+            Map.entry("raid_defeat", "Raid Defeat (Multiplayer)"), Map.entry("raid_start_solo", "Raid Started (Solo)"), Map.entry("raid_victory_solo", "Raid Victory (Solo)"), Map.entry("raid_defeat_solo", "Raid Defeat (Solo)"), Map.entry("reply_raid_start", "Reply: Raid Start"), Map.entry("reply_raid_victory", "Reply: Raid Victory"),
             Map.entry("ally_death", "Ally Died"), Map.entry("ally_kill", "Killed Ally"), Map.entry("idle_chat", "Multi-turn Ally Banter"),
             Map.entry("solo_idle", "Solo Idle Thoughts"), Map.entry("call_help", "Call for Help"), Map.entry("reply_help", "Reply: Help"),
             Map.entry("friendly_fire_attack", "Friendly Fire Apology"), Map.entry("friendly_fire_hurt", "Friendly Fire Warning"),
@@ -161,6 +161,7 @@ public class RoseloguesConfig {
         public final ForgeConfigSpec.IntValue globalCombatCooldownMs;
         public final ForgeConfigSpec.IntValue globalPeaceCooldownMs;
         public final ForgeConfigSpec.IntValue globalReplyCooldownMs;
+        public final ForgeConfigSpec.BooleanValue enableRoseGoldLore;
         public final ForgeConfigSpec.BooleanValue enableMultiplayerReplies;
         public final ForgeConfigSpec.IntValue maxBanterTurns;
         public final ForgeConfigSpec.BooleanValue treatAllPlayersAsAllies;
@@ -182,6 +183,7 @@ public class RoseloguesConfig {
             globalCombatCooldownMs = builder.defineInRange("globalCombatCooldownMs", 6000, 0, 120000);
             globalPeaceCooldownMs = builder.defineInRange("globalPeaceCooldownMs", 9000, 0, 120000);
             globalReplyCooldownMs = builder.defineInRange("globalReplyCooldownMs", 15000, 0, 120000);
+            enableRoseGoldLore = builder.translation("roselogues.config.enable_rosegold_lore").define("enableRoseGoldLore", false);
             enableMultiplayerReplies = builder.define("enableMultiplayerReplies", true);
             maxBanterTurns = builder.defineInRange("maxBanterTurns", 4, 2, 6);
             treatAllPlayersAsAllies = builder.define("treatAllPlayersAsAllies", true);
@@ -240,7 +242,6 @@ public class RoseloguesConfig {
     public static class Client {
         public final ForgeConfigSpec.BooleanValue enableInSingleplayer;
         public final ForgeConfigSpec.BooleanValue enableInMultiplayer;
-        public final ForgeConfigSpec.BooleanValue enableRoseGoldLore;
         public final ForgeConfigSpec.EnumValue<Personality> personality;
         public final ForgeConfigSpec.EnumValue<LanguageMode> languageMode;
         public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
@@ -273,7 +274,6 @@ public class RoseloguesConfig {
             builder.push("audio_and_display");
             enableInSingleplayer = builder.define("enableInSingleplayer", true);
             enableInMultiplayer = builder.define("enableInMultiplayer", true);
-            enableRoseGoldLore = builder.define("enableRoseGoldLore", false);
             personality = builder.defineEnum("personality", Personality.DEFAULT);
             languageMode = builder.defineEnum("languageMode", LanguageMode.AUTO);
             voiceType = builder.defineEnum("voiceType", VoiceType.AUTO);
@@ -304,21 +304,29 @@ public class RoseloguesConfig {
             builder.pop();
 
             builder.push("phrases_en");
+            builder.push("events");
             for (String key : ACTIVE_TRIGGERS) {
                 phrasesEn.put(key, builder.translation("roselogues.config.trigger." + key).defineListAllowEmpty(List.of(key), () -> PhraseManager.getDefaultList("en", key), obj -> obj instanceof String));
             }
+            builder.pop();
+            builder.push("personalities");
             for (String pKey : PERSONALITY_KEYS) {
                 phrasesEn.put(pKey, builder.defineListAllowEmpty(List.of(pKey), () -> PhraseManager.getDefaultList("en", pKey), obj -> obj instanceof String));
             }
             builder.pop();
+            builder.pop();
 
             builder.push("phrases_ru");
+            builder.push("events");
             for (String key : ACTIVE_TRIGGERS) {
                 phrasesRu.put(key, builder.translation("roselogues.config.trigger." + key).defineListAllowEmpty(List.of(key), () -> PhraseManager.getDefaultList("ru", key), obj -> obj instanceof String));
             }
+            builder.pop();
+            builder.push("personalities");
             for (String pKey : PERSONALITY_KEYS) {
                 phrasesRu.put(pKey, builder.defineListAllowEmpty(List.of(pKey), () -> PhraseManager.getDefaultList("ru", pKey), obj -> obj instanceof String));
             }
+            builder.pop();
             builder.pop();
         }
 
