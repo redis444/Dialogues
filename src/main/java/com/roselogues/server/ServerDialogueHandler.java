@@ -116,7 +116,6 @@ public class ServerDialogueHandler {
             "freeze", "warm_up", "heat", "cool_down", "stuck", "warden_darkness", "scuba_dive"
     );
 
-# === ЧАСТЬ 8B: update.ps1 ===
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
             "explosion", "magic", "attack", "sniper_hit", "friendly_fire_attack", "friendly_fire_hurt",
@@ -220,7 +219,6 @@ public class ServerDialogueHandler {
         return false;
     }
 
-# === ЧАСТЬ 8C: update.ps1 ===
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
         tryTriggerDialogue(sender, key, null);
     }
@@ -231,7 +229,7 @@ public class ServerDialogueHandler {
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
         boolean isBanterStep = key.startsWith("banter_step_");
-        String baseConfigKey = isBanterStep ? "idle_chat" : key;
+        String baseConfigKey = isBanterStep ? "idle_chat" : (key.endsWith("_solo") ? key.substring(0, key.length() - 5) : key);
 
         if (!isBanterStep) {
             long personalCd = RoseloguesConfig.COMMON.getCooldownMs(baseConfigKey);
@@ -376,7 +374,6 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(player, key);
     }
 
-# === ЧАСТЬ 8D: update.ps1 ===
     private static int countServerTotems(Player player) {
         int total = 0;
         for (int i = 0; player.getInventory().getContainerSize() > i; i++) {
@@ -555,7 +552,6 @@ public class ServerDialogueHandler {
     }
 
 
-# === ЧАСТЬ 8E-1: update.ps1 ===
     @SubscribeEvent
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
@@ -581,7 +577,7 @@ public class ServerDialogueHandler {
                 if (currentRaidState == null) continue;
                 String prevRaidState = raidStateById.put(raid.getId(), currentRaidState);
                 if (!currentRaidState.equals(prevRaidState)) {
-                    String triggerKey = switch (currentRaidState) { case "victory" -> "raid_victory"; case "defeat" -> "raid_defeat"; default -> "raid_start"; };
+                    boolean solo = !hasNearbyAlly(p); String triggerKey = switch (currentRaidState) { case "victory" -> solo ? "raid_victory_solo" : "raid_victory"; case "defeat" -> solo ? "raid_defeat_solo" : "raid_defeat"; default -> solo ? "raid_start_solo" : "raid_start"; };
                     tryTriggerDialogue(p, triggerKey);
                     if (currentRaidState.equals("victory") || currentRaidState.equals("defeat")) raidStateById.remove(raid.getId());
                     break;
@@ -625,7 +621,6 @@ public class ServerDialogueHandler {
             tryTriggerDialogue(player, (remaining == 0) ? "totem_last" : "totem_used");
         }
     }
-# === ЧАСТЬ 8E-2: update.ps1 ===
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.isCanceled()) return;

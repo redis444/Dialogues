@@ -84,7 +84,6 @@ public class RoseloguesConfig {
         }
         return Collections.unmodifiableList(list);
     }
-# === ЧАСТЬ 4B: update.ps1 ===
     public static final Map<String, String> TRIGGER_LABELS = Map.ofEntries(
             Map.entry("hand", "Hand Drinking"), Map.entry("hunger", "Low Hunger"), Map.entry("eat", "Eating Food"),
             Map.entry("eat_bad", "Eating Raw/Rotten Food"), Map.entry("drink", "Drinking"), Map.entry("drink_rain", "Drinking Rain (Cold Sweat)"),
@@ -150,7 +149,6 @@ public class RoseloguesConfig {
         CLIENT = new Client(clientBuilder);
         CLIENT_SPEC = clientBuilder.build();
     }
-# === ЧАСТЬ 4C: update.ps1 ===
     public static class Common {
         public final ForgeConfigSpec.DoubleValue hearRadius;
         public final ForgeConfigSpec.IntValue globalCombatCooldownMs;
@@ -232,7 +230,6 @@ public class RoseloguesConfig {
         public long getCooldownMs(String key) { ForgeConfigSpec.IntValue v = triggerCooldowns.get(key); return v != null ? v.get().longValue() : 30000L; }
     }
 
-# === ЧАСТЬ 4D: update.ps1 ===
     public static class Client {
         public final ForgeConfigSpec.BooleanValue enableInSingleplayer;
         public final ForgeConfigSpec.BooleanValue enableInMultiplayer;

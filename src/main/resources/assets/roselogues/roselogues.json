@@ -331,7 +331,19 @@
                                      "I don\u0027t mind the quiet, honestly.",
                                      "Better quiet than a horde of creepers.",
                                      "Yeah, gives us time to catch our breath."
-                                 ]
+                                 ],
+               "raid_defeat_solo":  [
+                                        "No... I failed to protect them.",
+                                        "I couldn\u0027t hold them off on my own."
+                                    ],
+               "raid_victory_solo":  [
+                                         "The village is safe! I did it!",
+                                         "That\u0027s the last of them. Hero of the village!"
+                                     ],
+               "raid_start_solo":  [
+                                       "Pillagers! A raid is starting, I have to protect the village!",
+                                       "Hear that horn? Time to defend the villagers!"
+                                   ]
            },
     "ru":  {
                "hand":  [
@@ -665,6 +677,18 @@
                                      "А по мне так тишина даже к лучшему.",
                                      "Лучше уж тихо, чем толпа криперов.",
                                      "Да уж, хоть дух перевести можно."
-                                 ]
+                                 ],
+               "raid_defeat_solo":  [
+                                        "Нет... я не смог их защитить.",
+                                        "В одиночку я не удержал оборону."
+                                    ],
+               "raid_victory_solo":  [
+                                         "Деревня спасена! Я справился!",
+                                         "Это был последний. Герой деревни!"
+                                     ],
+               "raid_start_solo":  [
+                                       "Разбойники! Начался рейд, нужно защитить деревню!",
+                                       "Слышу горн! Пора вставать на защиту жителей!"
+                                   ]
            }
 }

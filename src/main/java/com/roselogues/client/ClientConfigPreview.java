@@ -96,7 +96,6 @@ public class ClientConfigPreview {
         if (clean.startsWith("#")) clean = clean.substring(1);
         try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
-# === ЧАСТЬ 6B: update.ps1 ===
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         activeColorButton = null;
@@ -184,7 +183,6 @@ public class ClientConfigPreview {
         } catch (Exception ignored) {}
     }
 
-# === ЧАСТЬ 6C: update.ps1 ===
     @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
         if (activeColorButton != null) syncColorButtonFromScreen(event.getScreen());

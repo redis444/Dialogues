@@ -123,7 +123,6 @@ public class ClientDialogueHandler {
         return baseStyle;
     }
 
-# === ЧАСТЬ 7B: update.ps1 ===
     private record VoiceProfile(SoundEvent sound, float basePitch) {}
 
     private static class ActiveDialogue {
@@ -237,7 +236,6 @@ public class ClientDialogueHandler {
             Map.entry("call_help", 5), Map.entry("low_hp", 5),
             Map.entry("totem_used", 6), Map.entry("totem_last", 6)
     );
-# === ЧАСТЬ 7C: update.ps1 ===
     private static final ScheduledExecutorService ENV_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "Roselogues-EnvScanner");
         t.setDaemon(true);
@@ -364,7 +362,6 @@ public class ClientDialogueHandler {
         }
     }
 
-# === ЧАСТЬ 7D-1: update.ps1 ===
     @SubscribeEvent
     public static void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
         lastThirst = -1;
@@ -462,7 +459,6 @@ public class ClientDialogueHandler {
         ModNetwork.sendToServer(new ClientSayPacket(category));
         cooldownUntil = System.currentTimeMillis() + 5000L;
     }
-# === ЧАСТЬ 7D-2: update.ps1 ===
     private static void scheduleVoiceSounds(Minecraft mc, Player speaker, VoiceProfile voice, String text, int typingSpeed, int everyN, float vol) {
         if (vol <= 0.0f || speaker == null) return;
         SoundManager soundManager = mc.getSoundManager();
