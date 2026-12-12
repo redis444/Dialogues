@@ -1,6 +1,7 @@
 package com.roselogues;
 
 import com.roselogues.client.ClientDialogueHandler;
+import com.roselogues.client.WorldDialogueRenderer;
 import com.roselogues.config.PhraseManager;
 import com.roselogues.config.RoseloguesConfig;
 import com.roselogues.network.ModNetwork;
@@ -35,16 +36,23 @@ public class RoseloguesMod {
     }
 
     private void onConfigLoad(final ModConfigEvent.Loading event) {
-        if (event.getConfig().getSpec() == RoseloguesConfig.CLIENT_SPEC) {
-            PhraseManager.syncFromConfig();
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientDialogueHandler::syncVoiceToServer);
-        }
+        handleConfigSync(event.getConfig().getSpec());
     }
 
     private void onConfigReload(final ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() == RoseloguesConfig.CLIENT_SPEC) {
+        handleConfigSync(event.getConfig().getSpec());
+    }
+
+    private void handleConfigSync(Object spec) {
+        if (spec == RoseloguesConfig.COMMON_SPEC) {
+            RoseloguesConfig.COMMON.refreshCaches();
+        } else if (spec == RoseloguesConfig.CLIENT_SPEC) {
+            RoseloguesConfig.CLIENT.refreshCaches();
             PhraseManager.syncFromConfig();
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientDialogueHandler::syncVoiceToServer);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                WorldDialogueRenderer.refreshRenderCache();
+                ClientDialogueHandler.syncVoiceToServer();
+            });
         }
     }
 }

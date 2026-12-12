@@ -3,6 +3,7 @@ package com.roselogues.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.roselogues.RoseloguesMod;
 import com.roselogues.config.RoseloguesConfig;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -21,7 +22,6 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -29,20 +29,44 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = RoseloguesMod.MOD_ID, value = Dist.CLIENT)
 public class WorldDialogueRenderer {
 
-    private record ScreenPos(float x, float y) {}
-    private record LosCacheEntry(boolean visible, long expiresAtMs) {}
+    private static final class MutablePos {
+        float x, y;
+        boolean active;
+    }
 
-    private static final Map<UUID, ScreenPos> projectedPositions = new HashMap<>();
-    private static final Map<UUID, LosCacheEntry> losCache = new HashMap<>();
+    private static final class LosCacheEntry {
+        boolean visible;
+        long expiresAtMs;
+    }
+
+    private static final Map<UUID, MutablePos> projectedPositions = new Object2ObjectOpenHashMap<>();
+    private static final Map<UUID, LosCacheEntry> losCache = new Object2ObjectOpenHashMap<>();
     private static final Vector4f tempVec = new Vector4f();
     private static final Matrix4f combinedMatrix = new Matrix4f();
 
     private static long lastItemNameRenderMs = 0L;
+    private static boolean hasActiveProjections = false;
+
+    private static volatile boolean cachedEnableWorld = true;
+    private static volatile double cachedMaxDistSq = 256.0;
+    private static volatile double cachedHeightMult = 0.72;
+    private static volatile float cachedScale = 1.0f;
+    private static volatile int cachedOffsetY = 0;
+
+    public static void refreshRenderCache() {
+        cachedEnableWorld = RoseloguesConfig.CLIENT.enableWorldSubtitles.get();
+        double dist = RoseloguesConfig.CLIENT.worldSubtitleDistance.get();
+        cachedMaxDistSq = dist * dist;
+        cachedHeightMult = RoseloguesConfig.CLIENT.worldSubtitleHeight.get();
+        cachedScale = RoseloguesConfig.CLIENT.worldSubtitleScale.get().floatValue();
+        cachedOffsetY = RoseloguesConfig.CLIENT.ownSubtitleOffsetY.get();
+    }
 
     public static void clearCache() {
         projectedPositions.clear();
         losCache.clear();
         lastItemNameRenderMs = 0L;
+        hasActiveProjections = false;
     }
 
     private static boolean checkLineOfSightCached(Player viewer, Player target, long nowMs) {
@@ -52,7 +76,12 @@ public class WorldDialogueRenderer {
             return cached.visible;
         }
         boolean visible = viewer.hasLineOfSight(target);
-        losCache.put(targetUuid, new LosCacheEntry(visible, nowMs + 150L));
+        if (cached == null) {
+            cached = new LosCacheEntry();
+            losCache.put(targetUuid, cached);
+        }
+        cached.visible = visible;
+        cached.expiresAtMs = nowMs + 150L;
         return visible;
     }
 
@@ -65,7 +94,7 @@ public class WorldDialogueRenderer {
             barHeight = 25;
         }
         int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
-        return barHeight + 36 + itemNameShift + RoseloguesConfig.CLIENT.ownSubtitleOffsetY.get();
+        return barHeight + 36 + itemNameShift + cachedOffsetY;
     }
 
     @SubscribeEvent
@@ -78,8 +107,12 @@ public class WorldDialogueRenderer {
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
-        projectedPositions.clear();
-        if (!ClientDialogueHandler.hasWorldDialogues() || !RoseloguesConfig.CLIENT.enableWorldSubtitles.get()) {
+        hasActiveProjections = false;
+        if (!projectedPositions.isEmpty()) {
+            for (MutablePos mp : projectedPositions.values()) mp.active = false;
+        }
+
+        if (!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) {
             if (!losCache.isEmpty()) losCache.clear();
             return;
         }
@@ -96,14 +129,16 @@ public class WorldDialogueRenderer {
 
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
-        double maxDist = RoseloguesConfig.CLIENT.worldSubtitleDistance.get();
-        double maxDistSq = maxDist * maxDist;
-        double heightMult = RoseloguesConfig.CLIENT.worldSubtitleHeight.get();
+        double maxDistSq = cachedMaxDistSq;
+        double heightMult = cachedHeightMult;
         long nowMs = System.currentTimeMillis();
 
-        for (Player player : mc.level.players()) {
+        List<? extends Player> players = mc.level.players();
+        for (int i = 0, size = players.size(); i < size; i++) {
+            Player player = players.get(i);
             if (player == mc.player || !player.isAlive() || player.isDeadOrDying()) continue;
-            if (ClientDialogueHandler.getCachedWorldLines(player.getUUID(), mc) == null) continue;
+            UUID uuid = player.getUUID();
+            if (ClientDialogueHandler.getCachedWorldLines(uuid, mc) == null) continue;
             if (player.distanceToSqr(mc.player) > maxDistSq) continue;
             if (!checkLineOfSightCached(mc.player, player, nowMs)) continue;
 
@@ -118,12 +153,13 @@ public class WorldDialogueRenderer {
 
             float ndcX = tempVec.x / tempVec.w;
             float ndcY = tempVec.y / tempVec.w;
-
             if (ndcX < -1.2f || ndcX > 1.2f || ndcY < -1.2f || ndcY > 1.2f) continue;
 
-            float sx = (ndcX * 0.5f + 0.5f) * screenWidth;
-            float sy = (0.5f - ndcY * 0.5f) * screenHeight;
-            projectedPositions.put(player.getUUID(), new ScreenPos(sx, sy));
+            MutablePos mp = projectedPositions.computeIfAbsent(uuid, k -> new MutablePos());
+            mp.x = (ndcX * 0.5f + 0.5f) * screenWidth;
+            mp.y = (0.5f - ndcY * 0.5f) * screenHeight;
+            mp.active = true;
+            hasActiveProjections = true;
         }
     }
 
@@ -132,7 +168,7 @@ public class WorldDialogueRenderer {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
 
         Component ownComponent = ClientDialogueHandler.getOwnVisibleComponent();
-        if (ownComponent == null && projectedPositions.isEmpty()) return;
+        if (ownComponent == null && !hasActiveProjections) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -152,11 +188,14 @@ public class WorldDialogueRenderer {
             }
         }
 
-        if (!projectedPositions.isEmpty()) {
+        if (hasActiveProjections) {
             PoseStack poseStack = guiGraphics.pose();
-            float scale = RoseloguesConfig.CLIENT.worldSubtitleScale.get().floatValue();
+            float scale = cachedScale;
 
-            for (Map.Entry<UUID, ScreenPos> entry : projectedPositions.entrySet()) {
+            for (Map.Entry<UUID, MutablePos> entry : projectedPositions.entrySet()) {
+                MutablePos pos = entry.getValue();
+                if (!pos.active) continue;
+
                 UUID uuid = entry.getKey();
                 List<FormattedCharSequence> lines = ClientDialogueHandler.getCachedWorldLines(uuid, mc);
                 if (lines == null || lines.isEmpty()) continue;
@@ -165,20 +204,16 @@ public class WorldDialogueRenderer {
                 if (alpha <= 4) continue;
                 int color = ((alpha & 0xFF) << 24) | baseRgb;
 
-                ScreenPos pos = entry.getValue();
                 int lineCount = Math.min(lines.size(), 3);
                 int startY = -((lineCount - 1) * 5);
 
                 poseStack.pushPose();
                 poseStack.translate(pos.x, pos.y, 0.0f);
-                if (scale != 1.0f) {
-                    poseStack.scale(scale, scale, 1.0f);
-                }
+                if (scale != 1.0f) poseStack.scale(scale, scale, 1.0f);
 
                 for (int i = 0; i < lineCount; i++) {
                     guiGraphics.drawCenteredString(font, lines.get(i), 0, startY + i * 10, color);
                 }
-
                 poseStack.popPose();
             }
         }

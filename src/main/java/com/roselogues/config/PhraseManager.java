@@ -3,6 +3,7 @@ package com.roselogues.config;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.slf4j.Logger;
 
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class PhraseManager {
@@ -21,23 +23,9 @@ public class PhraseManager {
     private static final int MAX_PHRASE_LENGTH = 256;
     private static final int MAX_PHRASES_PER_CATEGORY = 64;
 
-    private static final Map<String, Map<String, List<String>>> FALLBACK_PHRASES = Map.of(
-            "en", Map.of(
-                    "hurt", List.of("Ouch!"),
-                    "low_hp", List.of("I need to heal..."),
-                    "hunger", List.of("I'm hungry."),
-                    "darkness", List.of("It's dark here.")
-            ),
-            "ru", Map.of(
-                    "hurt", List.of("\u0410\u0439!"),
-                    "low_hp", List.of("\u041d\u0443\u0436\u043d\u043e \u043f\u043e\u0434\u043b\u0435\u0447\u0438\u0442\u044c\u0441\u044f..."),
-                    "hunger", List.of("\u042f \u043f\u0440\u043e\u0433\u043e\u043b\u043e\u0434\u0430\u043b\u0441\u044f."),
-                    "darkness", List.of("\u0422\u0435\u043c\u043d\u043e.")
-            )
-    );
-
-    private static volatile Map<String, Map<String, List<String>>> defaultPhrases = new HashMap<>();
-    private static volatile Map<String, Map<String, List<String>>> activePhrases = new HashMap<>();
+    private static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
+    private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
+    private static volatile Map<String, Map<String, List<String>>> roseGoldLorePhrases = Map.of();
 
     private static List<String> sanitizeList(List<? extends String> raw) {
         if (raw == null || raw.isEmpty()) return Collections.emptyList();
@@ -55,23 +43,14 @@ public class PhraseManager {
         return Collections.unmodifiableList(clean);
     }
 
-    public static void loadDefaults() {
-        try (InputStream is = PhraseManager.class.getResourceAsStream("/assets/roselogues/roselogues.json")) {
-            if (is == null) {
-                LOGGER.error("Roselogues: could not find /assets/roselogues/roselogues.json, using fallback phrases.");
-                defaultPhrases = FALLBACK_PHRASES;
-                activePhrases = FALLBACK_PHRASES;
-                return;
-            }
+    private static Map<String, Map<String, List<String>>> loadJsonResource(String path) {
+        try (InputStream is = PhraseManager.class.getResourceAsStream(path)) {
+            if (is == null) return Map.of();
             InputStreamReader reader = new InputStreamReader(is, StandardCharsets.UTF_8);
             Type type = new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType();
             Map<String, Map<String, List<String>>> parsed = new Gson().fromJson(reader, type);
-            if (parsed == null || parsed.isEmpty()) {
-                LOGGER.error("Roselogues: roselogues.json is empty or invalid, using fallback phrases.");
-                defaultPhrases = FALLBACK_PHRASES;
-                activePhrases = FALLBACK_PHRASES;
-                return;
-            }
+            if (parsed == null || parsed.isEmpty()) return Map.of();
+
             Map<String, Map<String, List<String>>> sanitizedMap = new HashMap<>();
             for (var langEntry : parsed.entrySet()) {
                 Map<String, List<String>> catMap = new HashMap<>();
@@ -82,13 +61,17 @@ public class PhraseManager {
                 }
                 sanitizedMap.put(langEntry.getKey(), Collections.unmodifiableMap(catMap));
             }
-            defaultPhrases = Collections.unmodifiableMap(sanitizedMap);
-            activePhrases = defaultPhrases;
+            return Collections.unmodifiableMap(sanitizedMap);
         } catch (Exception e) {
-            LOGGER.error("Roselogues: failed to parse roselogues.json, using fallback phrases.", e);
-            defaultPhrases = FALLBACK_PHRASES;
-            activePhrases = FALLBACK_PHRASES;
+            LOGGER.error("Roselogues: failed to parse {}", path, e);
+            return Map.of();
         }
+    }
+
+    public static void loadDefaults() {
+        defaultPhrases = loadJsonResource("/assets/roselogues/roselogues.json");
+        activePhrases = defaultPhrases;
+        roseGoldLorePhrases = loadJsonResource("/assets/roselogues/rosegold_lore.json");
     }
 
     public static List<String> getDefaultList(String lang, String category) {
@@ -100,24 +83,62 @@ public class PhraseManager {
 
     public static void syncFromConfig() {
         Map<String, Map<String, List<String>>> next = new HashMap<>();
-        next.put("en", readLangMap(RoseloguesConfig.CLIENT.phrasesEn));
-        next.put("ru", readLangMap(RoseloguesConfig.CLIENT.phrasesRu));
+        next.put("en", readLangMap(RoseloguesConfig.CLIENT.phrasesEn, "en"));
+        next.put("ru", readLangMap(RoseloguesConfig.CLIENT.phrasesRu, "ru"));
         activePhrases = Collections.unmodifiableMap(next);
     }
 
-    private static Map<String, List<String>> readLangMap(Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> configMap) {
+    private static Map<String, List<String>> readLangMap(Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> configMap, String lang) {
         Map<String, List<String>> result = new HashMap<>();
+        Map<String, List<String>> defaultsForLang = defaultPhrases.getOrDefault(lang, Map.of());
+        for (var defEntry : defaultsForLang.entrySet()) {
+            result.put(defEntry.getKey(), defEntry.getValue());
+        }
         for (var entry : configMap.entrySet()) {
             result.put(entry.getKey(), sanitizeList(entry.getValue().get()));
         }
         return Collections.unmodifiableMap(result);
     }
 
-    public static String pickPhrase(String lang, String category, int seedIndex) {
+    public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) {
+        if (targetId != null) {
+            List<String> custom = switch (category) {
+                case "rare_ore" -> RoseloguesConfig.CLIENT.getCustomOrePhrases(targetId);
+                case "attack", "victory", "boss_kill" -> RoseloguesConfig.CLIENT.getCustomKillPhrases(targetId);
+                case "hurt" -> RoseloguesConfig.CLIENT.getCustomHurtByPhrases(targetId);
+                default -> null;
+            };
+            if (custom != null && !custom.isEmpty()) {
+                return custom.get(Math.floorMod(seedIndex, custom.size()));
+            }
+        }
+
         Map<String, List<String>> langMap = activePhrases.getOrDefault(lang, activePhrases.get("en"));
         if (langMap == null) return null;
-        List<String> list = langMap.get(category);
-        if (list == null || list.isEmpty()) return null;
-        return list.get(Math.floorMod(seedIndex, list.size()));
+
+        List<String> pool = new ArrayList<>();
+        if (personality != null && !"default".equalsIgnoreCase(personality)) {
+            List<String> persList = langMap.get(category + "_" + personality.toLowerCase(Locale.ROOT));
+            if (persList != null && !persList.isEmpty()) {
+                pool.addAll(persList);
+            }
+        }
+        if (pool.isEmpty()) {
+            List<String> baseList = langMap.get(category);
+            if (baseList != null) pool.addAll(baseList);
+        }
+
+        if (RoseloguesConfig.CLIENT.enableRoseGoldLore.get()) {
+            Map<String, List<String>> loreLang = roseGoldLorePhrases.getOrDefault(lang, roseGoldLorePhrases.get("en"));
+            if (loreLang != null) {
+                List<String> loreList = loreLang.get(category);
+                if (loreList != null && !loreList.isEmpty()) {
+                    pool.addAll(loreList);
+                }
+            }
+        }
+
+        if (pool.isEmpty()) return null;
+        return pool.get(Math.floorMod(seedIndex, pool.size()));
     }
 }

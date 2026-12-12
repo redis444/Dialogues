@@ -3,6 +3,7 @@ package com.roselogues.client;
 import com.roselogues.RoseloguesMod;
 import com.roselogues.config.RoseloguesConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.gui.widget.ForgeSlider;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -24,6 +26,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.awt.Color;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -55,10 +58,6 @@ public class ClientConfigPreview {
         reflectionChecked = true;
         try {
             configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
-        } catch (Exception ignored) {
-            return;
-        }
-        try {
             configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
             Class<?> iConfigValueClass = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
             for (Field f : configItemClass.getDeclaredFields()) {
@@ -75,7 +74,6 @@ public class ClientConfigPreview {
                     break;
                 }
             }
-
             Class<?> forgeValueClass = Class.forName("com.mrcrayfish.configured.impl.forge.ForgeValue");
             for (Field f : forgeValueClass.getDeclaredFields()) {
                 if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) {
@@ -89,21 +87,16 @@ public class ClientConfigPreview {
 
     private static Component buildColorButtonLabel(boolean isRu, int rgb) {
         String prefix = isRu ? RU_COLOR_LABEL : "Color: ";
-        return Component.literal(prefix)
-                .append(Component.literal("\u25a0").withStyle(Style.EMPTY.withColor(rgb)));
+        return Component.literal(prefix).append(Component.literal("\u25a0").withStyle(Style.EMPTY.withColor(rgb)));
     }
 
     private static int parseHexOrDefault(String raw, int fallback) {
         if (!RoseloguesConfig.Client.isValidHex(raw)) return fallback;
         String clean = raw.trim();
         if (clean.startsWith("#")) clean = clean.substring(1);
-        try {
-            return Integer.parseInt(clean, 16) & 0xFFFFFF;
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
+        try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
-
+# === ЧАСТЬ 6B: update.ps1 ===
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         activeColorButton = null;
@@ -115,6 +108,9 @@ public class ClientConfigPreview {
 
         String titleLower = screen.getTitle().getString().toLowerCase(Locale.ROOT);
         if (!titleLower.contains("roselogues")) return;
+
+        replaceEnumButtonsWithSliders(screen);
+
         if (!titleLower.contains("audio") || !titleLower.contains("display")) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -122,36 +118,81 @@ public class ClientConfigPreview {
         boolean isRu = langCode != null && langCode.equalsIgnoreCase("ru_ru");
         activeIsRu = isRu;
 
-        int voiceBtnWidth = isRu ? 116 : 96;
-        int voiceBtnX = screen.width - voiceBtnWidth - 8;
-        event.addListener(Button.builder(Component.literal(isRu ? RU_PREVIEW_LABEL : "Voice Preview"), btn -> triggerPreview(screen))
-                .bounds(voiceBtnX, 6, voiceBtnWidth, 20)
-                .build());
-
+        int btnY = screen.height - 27;
         int colorBtnWidth = isRu ? 64 : 68;
-        int colorBtnX = voiceBtnX - colorBtnWidth - 4;
         Button colorBtn = Button.builder(buildColorButtonLabel(isRu, RoseloguesConfig.CLIENT.getSubtitleRgb()), btn -> {
                     int rgb = randomizeColor(screen);
                     btn.setMessage(buildColorButtonLabel(isRu, rgb));
                 })
-                .bounds(colorBtnX, 6, colorBtnWidth, 20)
+                .bounds(10, btnY, colorBtnWidth, 20)
                 .build();
         activeColorButton = colorBtn;
         event.addListener(colorBtn);
+
+        int voiceBtnWidth = isRu ? 116 : 96;
+        event.addListener(Button.builder(Component.literal(isRu ? RU_PREVIEW_LABEL : "Voice Preview"), btn -> triggerPreview(screen))
+                .bounds(screen.width - voiceBtnWidth - 10, btnY, voiceBtnWidth, 20)
+                .build());
+
         syncColorButtonFromScreen(screen);
     }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void replaceEnumButtonsWithSliders(Screen screen) {
+        if (configItemClass == null || valueHolderField == null || specValueField == null || holderGetMethod == null || holderSetMethod == null) return;
+        try {
+            for (GuiEventListener child : screen.children()) {
+                if (!(child instanceof ContainerEventHandler listHandler)) continue;
+                for (GuiEventListener item : listHandler.children()) {
+                    if (!configItemClass.isInstance(item) || !(item instanceof ContainerEventHandler itemHandler)) continue;
+                    Object holder = valueHolderField.get(item);
+                    if (holder == null || !specValueField.getDeclaringClass().isInstance(holder)) continue;
+                    Object specVal = specValueField.get(holder);
+                    if (!(specVal instanceof ForgeConfigSpec.EnumValue<?>)) continue;
+
+                    Object current = holderGetMethod.invoke(holder);
+                    if (!(current instanceof Enum<?> currentEnum)) continue;
+                    Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
+                    if (constants == null || constants.length < 2) continue;
+
+                    List<GuiEventListener> subChildren = (List<GuiEventListener>) itemHandler.children();
+                    for (int i = 0; i < subChildren.size(); i++) {
+                        if (subChildren.get(i) instanceof AbstractWidget w && w.getWidth() >= 55) {
+                            ForgeSlider slider = new ForgeSlider(
+                                    w.getX(), w.getY(), w.getWidth(), w.getHeight(),
+                                    Component.empty(), Component.empty(),
+                                    0, constants.length - 1, currentEnum.ordinal(), 1, 0, false
+                            ) {
+                                @Override
+                                protected void updateMessage() {
+                                    int idx = Math.max(0, Math.min(constants.length - 1, this.getValueInt()));
+                                    setMessage(Component.literal(constants[idx].name()));
+                                }
+
+                                @Override
+                                protected void applyValue() {
+                                    int idx = Math.max(0, Math.min(constants.length - 1, this.getValueInt()));
+                                    try { holderSetMethod.invoke(holder, constants[idx]); } catch (Exception ignored) {}
+                                }
+                            };
+                            subChildren.set(i, slider);
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+# === ЧАСТЬ 6C: update.ps1 ===
     @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
-        if (activeColorButton != null) {
-            syncColorButtonFromScreen(event.getScreen());
-        }
+        if (activeColorButton != null) syncColorButtonFromScreen(event.getScreen());
     }
 
     @SubscribeEvent
     public static void onKeyReleased(ScreenEvent.KeyReleased.Post event) {
-        if (activeColorButton != null) {
-            syncColorButtonFromScreen(event.getScreen());
-        }
+        if (activeColorButton != null) syncColorButtonFromScreen(event.getScreen());
     }
 
     private static void syncColorButtonFromScreen(Screen screen) {
@@ -163,15 +204,11 @@ public class ClientConfigPreview {
                         if (!configItemClass.isInstance(item)) continue;
                         Object holder = valueHolderField.get(item);
                         if (holder == null || !specValueField.getDeclaringClass().isInstance(holder)) continue;
-                        Object specVal = specValueField.get(holder);
-                        if (specVal == RoseloguesConfig.CLIENT.subtitleColor) {
+                        if (specValueField.get(holder) == RoseloguesConfig.CLIENT.subtitleColor) {
                             String currentHex = null;
                             if (item instanceof ContainerEventHandler itemHandler) {
                                 for (GuiEventListener sub : itemHandler.children()) {
-                                    if (sub instanceof EditBox box) {
-                                        currentHex = box.getValue();
-                                        break;
-                                    }
+                                    if (sub instanceof EditBox box) { currentHex = box.getValue(); break; }
                                 }
                             }
                             if ((currentHex == null || currentHex.isEmpty()) && holderGetMethod != null) {
@@ -203,14 +240,11 @@ public class ClientConfigPreview {
                             if (!configItemClass.isInstance(item)) continue;
                             Object holder = valueHolderField.get(item);
                             if (holder == null || !specValueField.getDeclaringClass().isInstance(holder)) continue;
-                            Object specVal = specValueField.get(holder);
-                            if (specVal == RoseloguesConfig.CLIENT.subtitleColor) {
+                            if (specValueField.get(holder) == RoseloguesConfig.CLIENT.subtitleColor) {
                                 holderSetMethod.invoke(holder, hex);
                                 if (item instanceof ContainerEventHandler itemHandler) {
                                     for (GuiEventListener sub : itemHandler.children()) {
-                                        if (sub instanceof EditBox box) {
-                                            box.setValue(hex);
-                                        }
+                                        if (sub instanceof EditBox box) box.setValue(hex);
                                     }
                                 }
                             }
@@ -237,22 +271,15 @@ public class ClientConfigPreview {
                             if (!configItemClass.isInstance(item)) continue;
                             Object holder = valueHolderField.get(item);
                             if (holder == null || !specValueField.getDeclaringClass().isInstance(holder)) continue;
-
                             Object specVal = specValueField.get(holder);
                             Object liveVal = holderGetMethod.invoke(holder);
                             if (liveVal == null) continue;
 
-                            if (specVal == RoseloguesConfig.CLIENT.voiceType) {
-                                voiceType = liveVal.toString().toLowerCase(Locale.ROOT);
-                            } else if (specVal == RoseloguesConfig.CLIENT.voicePitch && liveVal instanceof Number n) {
-                                voicePitch = n.floatValue();
-                            } else if (specVal == RoseloguesConfig.CLIENT.voiceVolume && liveVal instanceof Number n) {
-                                voiceVol = n.floatValue();
-                            } else if (specVal == RoseloguesConfig.CLIENT.typingSpeedTicks && liveVal instanceof Number n) {
-                                typingSpeed = n.intValue();
-                            } else if (specVal == RoseloguesConfig.CLIENT.soundEveryNChars && liveVal instanceof Number n) {
-                                everyN = n.intValue();
-                            }
+                            if (specVal == RoseloguesConfig.CLIENT.voiceType) voiceType = liveVal.toString().toLowerCase(Locale.ROOT);
+                            else if (specVal == RoseloguesConfig.CLIENT.voicePitch && liveVal instanceof Number n) voicePitch = n.floatValue();
+                            else if (specVal == RoseloguesConfig.CLIENT.voiceVolume && liveVal instanceof Number n) voiceVol = n.floatValue();
+                            else if (specVal == RoseloguesConfig.CLIENT.typingSpeedTicks && liveVal instanceof Number n) typingSpeed = n.intValue();
+                            else if (specVal == RoseloguesConfig.CLIENT.soundEveryNChars && liveVal instanceof Number n) everyN = n.intValue();
                         }
                     }
                 }
