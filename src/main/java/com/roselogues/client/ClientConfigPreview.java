@@ -56,6 +56,7 @@ public class ClientConfigPreview {
 
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
+    private static final java.util.Map<Object, String> ORIGINAL_LIST_STRINGS = new IdentityHashMap<>();
     private static ContainerEventHandler activeListHandler = null;
     private static Button activeColorButton = null;
     private static AbstractWidget activeColorWidget = null;
@@ -323,27 +324,49 @@ public class ClientConfigPreview {
 
     private static void truncateLongListEntries(Screen screen) {
         try {
-            int maxTextWidth = Math.max(80, screen.width - 170);
             var font = Minecraft.getInstance().font;
             for (GuiEventListener child : screen.children()) {
                 if (!(child instanceof ContainerEventHandler listHandler)) continue;
                 for (GuiEventListener entry : listHandler.children()) {
-                    Class<?> cls = entry.getClass();
-                    while (cls != null && cls != Object.class) {
-                        for (Field f : cls.getDeclaredFields()) {
-                            if (f.getType() == String.class) {
-                                f.setAccessible(true);
-                                String val = (String) f.get(entry);
-                                if (val != null && !val.endsWith("...") && font.width(val) > maxTextWidth) {
-                                    f.set(entry, font.plainSubstrByWidth(val, maxTextWidth - 12) + "...");
-                                }
-                            }
+                    int minBtnX = Integer.MAX_VALUE;
+                    if (entry instanceof ContainerEventHandler eh) {
+                        for (GuiEventListener sub : eh.children()) {
+                            if (sub instanceof AbstractWidget w && w.getX() > 0 && w.getX() < minBtnX) minBtnX = w.getX();
                         }
-                        cls = cls.getSuperclass();
                     }
+                    int listLeft = (screen.width / 2) - 145;
+                    int maxTextWidth = (minBtnX != Integer.MAX_VALUE && minBtnX > listLeft + 40)
+                            ? (minBtnX - listLeft - 14)
+                            : Math.min(200, Math.max(80, screen.width - 180));
+
+                    truncateStringFieldsRecursive(entry, font, maxTextWidth, 0);
                 }
             }
         } catch (Exception ignored) {}
+    }
+
+    private static void truncateStringFieldsRecursive(Object obj, net.minecraft.client.gui.Font font, int maxW, int depth) {
+        if (obj == null || depth > 2) return;
+        Class<?> cls = obj.getClass();
+        while (cls != null && cls != Object.class) {
+            for (Field f : cls.getDeclaredFields()) {
+                try {
+                    f.setAccessible(true);
+                    Object val = f.get(obj);
+                    if (val instanceof String s) {
+                        ORIGINAL_LIST_STRINGS.putIfAbsent(obj, s);
+                        String full = ORIGINAL_LIST_STRINGS.getOrDefault(obj, s);
+                        if (font.width(full) > maxW) {
+                            String cut = font.plainSubstrByWidth(full, Math.max(20, maxW - 10)) + "...";
+                            if (!cut.equals(s)) f.set(obj, cut);
+                        }
+                    } else if (val != null && depth < 2 && val.getClass().getName().contains("configured")) {
+                        truncateStringFieldsRecursive(val, font, maxW, depth + 1);
+                    }
+                } catch (Exception ignored) {}
+            }
+            cls = cls.getSuperclass();
+        }
     }
 
     private static int randomizeColor(Screen screen) {
