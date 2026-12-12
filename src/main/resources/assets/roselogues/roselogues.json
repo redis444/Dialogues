@@ -343,7 +343,55 @@
                "raid_start_solo":  [
                                        "Pillagers! A raid is starting, I have to protect the village!",
                                        "Hear that horn? Time to defend the villagers!"
-                                   ]
+                                   ],
+               "victory_cynic":  [
+                                     "Well, that\u0027s one less annoyance.",
+                                     "Took long enough."
+                                 ],
+               "reply_hurt_cynic":  [
+                                        "Try dodging next time, maybe?",
+                                        "You walked right into that one."
+                                    ],
+               "reply_hurt_reckless":  [
+                                           "Hit them back twice as hard!",
+                                           "Don\u0027t let them push you around!"
+                                       ],
+               "reply_hurt_optimist":  [
+                                           "Shake it off, you\u0027ve got this!",
+                                           "You\u0027re tougher than they look!"
+                                       ],
+               "reply_hurt_cautious":  [
+                                           "Fall back! Watch your health!",
+                                           "Stay behind me if you\u0027re hurt!"
+                                       ],
+               "solo_idle_cynic":  [
+                                       "Walking around in circles again...",
+                                       "Quiet. Too quiet. Something\u0027s gonna blow up."
+                                   ],
+               "victory_reckless":  [
+                                        "Haha! Bring on the next wave!",
+                                        "Too easy! Who\u0027s next?!"
+                                    ],
+               "victory_cautious":  [
+                                        "Area clear. Stay sharp for more.",
+                                        "Threat neutralized. Check your health."
+                                    ],
+               "victory_optimist":  [
+                                        "We did it! Easy win!",
+                                        "Another victory for the books!"
+                                    ],
+               "solo_idle_cautious":  [
+                                          "Better keep an eye on the shadows.",
+                                          "Should make sure my gear is in top shape."
+                                      ],
+               "solo_idle_reckless":  [
+                                          "Where\u0027s the action? I\u0027m getting bored!",
+                                          "I could take on a whole cave right now!"
+                                      ],
+               "solo_idle_optimist":  [
+                                          "What a peaceful day to explore!",
+                                          "Everything is going great so far!"
+                                      ]
            },
     "ru":  {
                "hand":  [
@@ -689,6 +737,54 @@
                "raid_start_solo":  [
                                        "Разбойники! Начался рейд, нужно защитить деревню!",
                                        "Слышу горн! Пора вставать на защиту жителей!"
-                                   ]
+                                   ],
+               "victory_cynic":  [
+                                     "Ну, одним раздражителем меньше.",
+                                     "Могло быть и быстрее."
+                                 ],
+               "reply_hurt_cynic":  [
+                                        "В следующий раз попробуй увернуться, а?",
+                                        "Ты сам подставился."
+                                    ],
+               "reply_hurt_reckless":  [
+                                           "Врежь им вдвое сильнее!",
+                                           "Не давай им спуску!"
+                                       ],
+               "reply_hurt_optimist":  [
+                                           "Держись, ты справишься!",
+                                           "Ты крепче, чем они думают!"
+                                       ],
+               "reply_hurt_cautious":  [
+                                           "Отходи! Следи за здоровьем!",
+                                           "Держись позади, если ранен!"
+                                       ],
+               "solo_idle_cynic":  [
+                                       "Снова брожу кругами...",
+                                       "Тихо. Слишком тихо. Сейчас точно что-то рванёт."
+                                   ],
+               "victory_reckless":  [
+                                        "Ха-ха! Давайте следующую волну!",
+                                        "Слишком легко! Кто следующий?!"
+                                    ],
+               "victory_cautious":  [
+                                        "Чисто. Но не расслабляемся.",
+                                        "Угроза устранена. Проверьте здоровье."
+                                    ],
+               "victory_optimist":  [
+                                        "Получилось! Отличная победа!",
+                                        "Ещё одна победа в копилку!"
+                                    ],
+               "solo_idle_cautious":  [
+                                          "Надо поглядывать по сторонам и в тени.",
+                                          "Стоит проверить, в порядке ли снаряжение."
+                                      ],
+               "solo_idle_reckless":  [
+                                          "Где весь движ? Скучно!",
+                                          "Я бы сейчас хоть целую пещеру зачистил!"
+                                      ],
+               "solo_idle_optimist":  [
+                                          "Какой чудесный день для исследований!",
+                                          "Пока что всё идёт просто отлично!"
+                                      ]
            }
 }

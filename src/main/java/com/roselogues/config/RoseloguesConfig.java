@@ -74,6 +74,13 @@ public class RoseloguesConfig {
             "vial_revive", "vial_miss"
     );
 
+    public static final List<String> PERSONALITY_KEYS = List.of(
+            "idle_chat_optimist", "idle_chat_cynic", "idle_chat_cautious", "idle_chat_reckless",
+            "solo_idle_optimist", "solo_idle_cynic", "solo_idle_cautious", "solo_idle_reckless",
+            "hurt_optimist", "hurt_cynic", "hurt_cautious", "hurt_reckless",
+            "victory_optimist", "victory_cynic", "victory_cautious", "victory_reckless",
+            "reply_hurt_optimist", "reply_hurt_cynic", "reply_hurt_cautious", "reply_hurt_reckless"
+    );
     public static final List<String> ACTIVE_TRIGGERS = buildActiveTriggers();
 
     private static List<String> buildActiveTriggers() {
@@ -300,11 +307,17 @@ public class RoseloguesConfig {
             for (String key : ACTIVE_TRIGGERS) {
                 phrasesEn.put(key, builder.translation("roselogues.config.trigger." + key).defineListAllowEmpty(List.of(key), () -> PhraseManager.getDefaultList("en", key), obj -> obj instanceof String));
             }
+            for (String pKey : PERSONALITY_KEYS) {
+                phrasesEn.put(pKey, builder.defineListAllowEmpty(List.of(pKey), () -> PhraseManager.getDefaultList("en", pKey), obj -> obj instanceof String));
+            }
             builder.pop();
 
             builder.push("phrases_ru");
             for (String key : ACTIVE_TRIGGERS) {
                 phrasesRu.put(key, builder.translation("roselogues.config.trigger." + key).defineListAllowEmpty(List.of(key), () -> PhraseManager.getDefaultList("ru", key), obj -> obj instanceof String));
+            }
+            for (String pKey : PERSONALITY_KEYS) {
+                phrasesRu.put(pKey, builder.defineListAllowEmpty(List.of(pKey), () -> PhraseManager.getDefaultList("ru", pKey), obj -> obj instanceof String));
             }
             builder.pop();
         }
