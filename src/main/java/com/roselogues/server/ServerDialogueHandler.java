@@ -128,11 +128,11 @@ public class ServerDialogueHandler {
             "vial_revive", "raid_start", "raid_victory", "raid_defeat"
     );
 
-    private static final Map<String, String> REPLY_TRIGGERS = Map.of(
-            "hurt", "reply_hurt", "low_hp", "reply_low_hp", "call_help", "reply_help",
-            "rare_ore", "reply_rare_ore", "boss_kill", "reply_boss_kill",
-            "totem_used", "reply_totem", "totem_last", "reply_totem",
-            "handover_give", "reply_handover", "attack_passive", "reply_attack_passive", "dimension_overworld", "reply_dimension_overworld", "raid_start", "reply_raid_start", "raid_victory", "reply_raid_victory"
+    private static final Map<String, String> REPLY_TRIGGERS = Map.ofEntries(
+            Map.entry("hurt", "reply_hurt"), Map.entry("low_hp", "reply_low_hp"), Map.entry("call_help", "reply_help"),
+            Map.entry("rare_ore", "reply_rare_ore"), Map.entry("boss_kill", "reply_boss_kill"),
+            Map.entry("totem_used", "reply_totem"), Map.entry("totem_last", "reply_totem"),
+            Map.entry("handover_give", "reply_handover"), Map.entry("attack_passive", "reply_attack_passive"), Map.entry("dimension_overworld", "reply_dimension_overworld"), Map.entry("raid_start", "reply_raid_start"), Map.entry("raid_victory", "reply_raid_victory")
     );
 
     private static final Set<String> BAD_FOOD_IDS = Set.of(
