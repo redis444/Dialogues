@@ -296,7 +296,7 @@ public class RoseloguesConfig {
             worldSubtitleDistance = builder.defineInRange("worldSubtitleDistance", 16, 4, 64);
             worldSubtitleHeight = builder.defineInRange("worldSubtitleHeight", 0.72, 0.0, 1.5);
             worldSubtitleScale = builder.defineInRange("worldSubtitleScale", 1.0, 0.5, 2.0);
-            textAnimation = TEXT_ANIMATOR_LOADED ? builder.defineEnum("textAnimation", TextAnimationType.NONE) : null;
+            textAnimation = net.minecraftforge.fml.ModList.get().isLoaded("textanimator") ? builder.defineEnum("textAnimation", TextAnimationType.NONE) : null;
             builder.pop();
 
             builder.push("custom_id_reactions");
