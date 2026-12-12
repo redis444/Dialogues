@@ -289,7 +289,7 @@ public class RoseloguesConfig {
             builder.pop();
 
             builder.push("subtitles");
-            subtitleColor = builder.define("subtitleColor", "#FFFFFF", Client::isValidHex);
+            subtitleColor = builder.define("subtitleColor", "#FFFFFF", o -> o instanceof String s && Client.isValidHex(s));
             stayDurationTicks = builder.defineInRange("stayDurationTicks", 50, 5, 200);
             ownSubtitleOffsetY = builder.defineInRange("ownSubtitleOffsetY", 0, -50, 100);
             enableWorldSubtitles = builder.define("enableWorldSubtitles", true);
