@@ -163,7 +163,7 @@ public class ClientConfigPreview {
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onScreenInit(ScreenEvent.Init.Post event) {
-        overlays.clear();
+        overlays.clear(); ORIGINAL_LIST_STRINGS.clear();
         activeListHandler = null;
         activeColorButton = null;
         activeColorWidget = null;
