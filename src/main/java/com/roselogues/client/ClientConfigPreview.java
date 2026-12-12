@@ -325,7 +325,7 @@ public class ClientConfigPreview {
                             Object liveVal = holderGetMethod.invoke(holder);
                             if (liveVal == null) continue;
 
-                            if (specVal == RoseloguesConfig.CLIENT.voiceType) voiceType = liveVal.toString().toLowerCase(Locale.ROOT);
+                            if (liveVal instanceof RoseloguesConfig.VoiceType vt) voiceType = vt.name().toLowerCase(Locale.ROOT);
                             else if (specVal == RoseloguesConfig.CLIENT.voicePitch && liveVal instanceof Number n) voicePitch = n.floatValue();
                             else if (specVal == RoseloguesConfig.CLIENT.voiceVolume && liveVal instanceof Number n) voiceVol = n.floatValue();
                             else if (specVal == RoseloguesConfig.CLIENT.typingSpeedTicks && liveVal instanceof Number n) typingSpeed = n.intValue();
@@ -341,7 +341,7 @@ public class ClientConfigPreview {
         previewSound = ClientDialogueHandler.getPreviewSound(uuid, voiceType);
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
         previewBasePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : ClientDialogueHandler.getPreviewDefaultPitch(uuid, voiceType);
-        previewVolume = Math.max(0.15f, Math.min(1.0f, voiceVol));
+        previewVolume = Math.max(0.0f, Math.min(2.0f, voiceVol));
         previewStepTicks = Math.max(1, typingSpeed * everyN);
         previewNotesLeft = 5;
         previewTickCounter = 0;
@@ -353,7 +353,7 @@ public class ClientConfigPreview {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || previewNotesLeft <= 0 || previewSound == null) return;
-        if (previewTickCounter <= 0) {
+        if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewTickCounter <= 0) {
             float pitch = previewBasePitch + RNG.nextFloat() * 0.12f;
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(previewSound, pitch, previewVolume));
             previewNotesLeft--;
