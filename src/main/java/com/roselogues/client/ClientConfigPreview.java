@@ -19,6 +19,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.gui.widget.ForgeSlider;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -31,25 +32,23 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
 
 @Mod.EventBusSubscriber(modid = RoseloguesMod.MOD_ID, value = Dist.CLIENT)
 public class ClientConfigPreview {
 
     private static final boolean CONFIGURED_LOADED = ModList.get().isLoaded("configured");
     private static final UUID FALLBACK_UUID = UUID.randomUUID();
+    private static final Random RNG = new Random();
 
     private record TrackedOverlay(GuiEventListener parentItem, AbstractWidget anchor, AbstractWidget overlay, int rightMargin, int targetWidth, int listTop, int listBottom) {}
     private record NumRange(double min, double max, double step, boolean isInt) {}
 
-    private static boolean reflectionChecked = false;
+    private static boolean initDone = false;
     private static Class<?> configScreenClass = null;
     private static Class<?> configItemClass = null;
-    private static Class<?> iConfigValueClass = null;
+    private static Field itemHolderField = null;
     private static Method holderGetMethod = null;
     private static Method holderSetMethod = null;
 
@@ -59,91 +58,67 @@ public class ClientConfigPreview {
     private static Button activeColorButton = null;
     private static AbstractWidget activeColorWidget = null;
     private static Object activeColorHolder = null;
-    private static long voicePreviewCooldownUntil = 0L;
+    private static long voiceCooldownMs = 0L;
 
-    private static void initKnownRanges() {
-        if (!KNOWN_RANGES.isEmpty()) return;
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.voicePitch, new NumRange(0.0, 1.5, 0.05, false));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.voiceVolume, new NumRange(0.0, 2.0, 0.05, false));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.typingSpeedTicks, new NumRange(1, 10, 1, true));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.soundEveryNChars, new NumRange(1, 10, 1, true));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.stayDurationTicks, new NumRange(5, 200, 1, true));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.ownSubtitleOffsetY, new NumRange(-50, 100, 1, true));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleHeight, new NumRange(0.0, 1.5, 0.02, false));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleScale, new NumRange(0.5, 2.0, 0.05, false));
-        KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleDistance, new NumRange(4, 64, 1, true));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.hearRadius, new NumRange(1.0, 64.0, 1.0, false));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 120000, 500, true));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 120000, 500, true));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 120000, 500, true));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 6, 1, true));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
-        KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
-        for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
-        for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 600000, 1000, true));
-    }
+    private static SoundEvent previewSound = null;
+    private static float previewBasePitch = 1.0f;
+    private static float previewVolume = 0.65f;
+    private static int previewStepTicks = 2;
+    private static int previewNotesLeft = 0;
+    private static int previewTickCounter = 0;
 
-    private static void ensureReflection() {
-        initKnownRanges();
-        if (reflectionChecked) return;
-        reflectionChecked = true;
+    private static void setup() {
+        if (KNOWN_RANGES.isEmpty()) {
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.voicePitch, new NumRange(0.0, 1.5, 0.05, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.voiceVolume, new NumRange(0.0, 2.0, 0.05, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.typingSpeedTicks, new NumRange(1, 10, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.soundEveryNChars, new NumRange(1, 10, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.stayDurationTicks, new NumRange(5, 200, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.ownSubtitleOffsetY, new NumRange(-50, 100, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleHeight, new NumRange(0.0, 1.5, 0.02, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleScale, new NumRange(0.5, 2.0, 0.05, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleDistance, new NumRange(4, 64, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.hearRadius, new NumRange(1.0, 64.0, 1.0, false));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 6, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
+            for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
+            for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 600000, 1000, true));
+        }
+        if (initDone) return;
+        initDone = true;
         try {
             configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
             configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
-            iConfigValueClass = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
-            holderGetMethod = iConfigValueClass.getMethod("get");
-            for (Method m : iConfigValueClass.getMethods()) {
+            Class<?> iVal = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
+            for (Field f : configItemClass.getDeclaredFields()) {
+                if (iVal.isAssignableFrom(f.getType())) { f.setAccessible(true); itemHolderField = f; break; }
+            }
+            holderGetMethod = iVal.getMethod("get");
+            for (Method m : iVal.getMethods()) {
                 if (m.getName().equals("set") && m.getParameterCount() == 1) { holderSetMethod = m; break; }
             }
         } catch (Exception ignored) {}
     }
 
-    private static Object getValueHolder(Object item) {
-        if (item == null || iConfigValueClass == null) return null;
-        Class<?> cls = item.getClass();
-        while (cls != null && cls != Object.class) {
-            for (Field f : cls.getDeclaredFields()) {
-                if (iConfigValueClass.isAssignableFrom(f.getType())) {
-                    try { f.setAccessible(true); return f.get(item); } catch (Exception ignored) {}
-                }
-            }
-            cls = cls.getSuperclass();
-        }
-        return null;
-    }
-
     private static Object getSpecValue(Object holder) {
         if (holder == null) return null;
-        Class<?> cls = holder.getClass();
-        while (cls != null && cls != Object.class) {
-            for (Field f : cls.getDeclaredFields()) {
-                if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) {
-                    try { f.setAccessible(true); return f.get(holder); } catch (Exception ignored) {}
-                }
+        for (Field f : holder.getClass().getDeclaredFields()) {
+            if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) {
+                try { f.setAccessible(true); return f.get(holder); } catch (Exception ignored) {}
             }
-            cls = cls.getSuperclass();
         }
         return null;
     }
 
-    private static AbstractWidget findMainWidgetInItem(Object item) {
+    private static AbstractWidget findMainWidget(Object item) {
         if (item instanceof ContainerEventHandler handler) {
             for (GuiEventListener child : handler.children()) {
                 if (child instanceof AbstractWidget w && w.getWidth() >= 30) return w;
             }
-        }
-        Class<?> cls = item.getClass();
-        while (cls != null && cls != Object.class) {
-            for (Field f : cls.getDeclaredFields()) {
-                if (AbstractWidget.class.isAssignableFrom(f.getType())) {
-                    try {
-                        f.setAccessible(true);
-                        AbstractWidget w = (AbstractWidget) f.get(item);
-                        if (w != null && w.getWidth() >= 30) return w;
-                    } catch (Exception ignored) {}
-                }
-            }
-            cls = cls.getSuperclass();
         }
         return null;
     }
@@ -167,13 +142,13 @@ public class ClientConfigPreview {
         activeColorWidget = null;
         activeColorHolder = null;
         if (!CONFIGURED_LOADED) return;
-        ensureReflection();
+        setup();
 
         Screen screen = event.getScreen();
         String titleLower = screen.getTitle().getString().toLowerCase(Locale.ROOT);
         if (configScreenClass == null || !configScreenClass.isInstance(screen)) return;
         if (!titleLower.contains("roselogues")) return;
-        if (configItemClass == null || holderGetMethod == null || holderSetMethod == null) return;
+        if (configItemClass == null || itemHolderField == null || holderGetMethod == null || holderSetMethod == null) return;
 
         if (titleLower.contains("voice")) {
             EditBox searchBox = null;
@@ -184,7 +159,7 @@ public class ClientConfigPreview {
                 int btnW = 58;
                 int newSearchW = Math.max(80, searchBox.getWidth() - btnW - 4);
                 searchBox.setWidth(newSearchW);
-                event.addListener(Button.builder(Component.literal("\u25b6 Voice"), btn -> triggerPreview(screen))
+                event.addListener(Button.builder(Component.literal("\u25b6 Voice"), btn -> startPreview(screen))
                         .bounds(searchBox.getX() + newSearchW + 4, searchBox.getY() - 1, btnW, 20)
                         .build());
             }
@@ -200,12 +175,12 @@ public class ClientConfigPreview {
                 activeListHandler = listHandler;
                 for (GuiEventListener item : listHandler.children()) {
                     if (!configItemClass.isInstance(item)) continue;
-                    Object holder = getValueHolder(item);
+                    Object holder = itemHolderField.get(item);
                     if (holder == null) continue;
 
                     Object current = holderGetMethod.invoke(holder);
                     Object specVal = getSpecValue(holder);
-                    AbstractWidget mainW = findMainWidgetInItem(item);
+                    AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
                     if (current instanceof Enum<?> currentEnum) {
@@ -267,7 +242,7 @@ public class ClientConfigPreview {
                         String initVal = (mainW instanceof EditBox eb) ? eb.getValue() : String.valueOf(current);
                         int initRgb = parseHexOrDefault(initVal, RoseloguesConfig.CLIENT.getSubtitleRgb());
                         Button colorBtn = Button.builder(buildColorIcon(initRgb), btn -> {
-                                    int rgb = randomizeColor(screen);
+                                    int rgb = randomizeColor();
                                     btn.setMessage(buildColorIcon(rgb));
                                 })
                                 .bounds(mainW.getX() - 24, mainW.getY(), 20, mainW.getHeight()).build();
@@ -314,10 +289,10 @@ public class ClientConfigPreview {
         }
     }
 
-    private static int randomizeColor(Screen screen) {
-        float hue = ThreadLocalRandom.current().nextFloat();
-        float sat = 0.45f + ThreadLocalRandom.current().nextFloat() * 0.50f;
-        float bri = 0.88f + ThreadLocalRandom.current().nextFloat() * 0.12f;
+    private static int randomizeColor() {
+        float hue = RNG.nextFloat();
+        float sat = 0.45f + RNG.nextFloat() * 0.50f;
+        float bri = 0.88f + RNG.nextFloat() * 0.12f;
         int rgb = Color.HSBtoRGB(hue, sat, bri) & 0xFFFFFF;
         String hex = String.format(Locale.ROOT, "#%06X", rgb);
 
@@ -328,10 +303,10 @@ public class ClientConfigPreview {
         return rgb;
     }
 
-    private static void triggerPreview(Screen screen) {
+    private static void startPreview(Screen screen) {
         long now = System.currentTimeMillis();
-        if (now < voicePreviewCooldownUntil) return;
-        voicePreviewCooldownUntil = now + 1500L;
+        if (now < voiceCooldownMs) return;
+        voiceCooldownMs = now + 1500L;
 
         String voiceType = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(Locale.ROOT);
         float voicePitch = RoseloguesConfig.CLIENT.voicePitch.get().floatValue();
@@ -339,13 +314,13 @@ public class ClientConfigPreview {
         int typingSpeed = RoseloguesConfig.CLIENT.typingSpeedTicks.get();
         int everyN = RoseloguesConfig.CLIENT.soundEveryNChars.get();
 
-        if (configItemClass != null && holderGetMethod != null) {
+        if (configItemClass != null && itemHolderField != null && holderGetMethod != null) {
             try {
                 for (GuiEventListener child : screen.children()) {
                     if (child instanceof ContainerEventHandler listHandler) {
                         for (GuiEventListener item : listHandler.children()) {
                             if (!configItemClass.isInstance(item)) continue;
-                            Object holder = getValueHolder(item);
+                            Object holder = itemHolderField.get(item);
                             Object specVal = getSpecValue(holder);
                             Object liveVal = holderGetMethod.invoke(holder);
                             if (liveVal == null) continue;
@@ -363,24 +338,28 @@ public class ClientConfigPreview {
 
         Minecraft mc = Minecraft.getInstance();
         UUID uuid = mc.player != null ? mc.player.getUUID() : FALLBACK_UUID;
-        SoundEvent sound = ClientDialogueHandler.getPreviewSound(uuid, voiceType);
-
+        previewSound = ClientDialogueHandler.getPreviewSound(uuid, voiceType);
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
-        float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : ClientDialogueHandler.getPreviewDefaultPitch(uuid, voiceType);
-        float volume = Math.max(0.15f, Math.min(1.0f, voiceVol));
-        long stepMs = Math.max(1, typingSpeed * everyN) * 50L;
+        previewBasePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : ClientDialogueHandler.getPreviewDefaultPitch(uuid, voiceType);
+        previewVolume = Math.max(0.15f, Math.min(1.0f, voiceVol));
+        previewStepTicks = Math.max(1, typingSpeed * everyN);
+        previewNotesLeft = 5;
+        previewTickCounter = 0;
 
         SoundManager soundManager = mc.getSoundManager();
-        soundManager.stop(sound.getLocation(), SoundSource.MASTER);
+        soundManager.stop(previewSound.getLocation(), SoundSource.MASTER);
+    }
 
-        for (int i = 0; i < 5; i++) {
-            float pitch = basePitch + ThreadLocalRandom.current().nextFloat() * 0.12f;
-            long delayMs = i * stepMs;
-            if (delayMs == 0L) soundManager.play(SimpleSoundInstance.forUI(sound, pitch, volume));
-            else {
-                Executor delayed = CompletableFuture.delayedExecutor(delayMs, TimeUnit.MILLISECONDS, mc);
-                CompletableFuture.runAsync(() -> soundManager.play(SimpleSoundInstance.forUI(sound, pitch, volume)), delayed);
-            }
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || previewNotesLeft <= 0 || previewSound == null) return;
+        if (previewTickCounter <= 0) {
+            float pitch = previewBasePitch + RNG.nextFloat() * 0.12f;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(previewSound, pitch, previewVolume));
+            previewNotesLeft--;
+            previewTickCounter = previewStepTicks;
+        } else {
+            previewTickCounter--;
         }
     }
 }
