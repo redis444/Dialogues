@@ -373,11 +373,11 @@
                                         "Too easy! Who\u0027s next?!"
                                     ],
                "victory_cautious":  [
-                                        "Area clear. Stay sharp for more.",
-                                        "Threat neutralized. Check your health."
+                                        "Area clear. Better stay sharp.",
+                                        "Threat neutralized. Time to regroup."
                                     ],
                "victory_optimist":  [
-                                        "We did it! Easy win!",
+                                        "I did it! Easy win!",
                                         "Another victory for the books!"
                                     ],
                "solo_idle_cautious":  [
@@ -767,8 +767,8 @@
                                         "Слишком легко! Кто следующий?!"
                                     ],
                "victory_cautious":  [
-                                        "Чисто. Но не расслабляемся.",
-                                        "Угроза устранена. Проверьте здоровье."
+                                        "Чисто. Но расслабляться рано.",
+                                        "Угроза устранена. Надо быть начеку."
                                     ],
                "victory_optimist":  [
                                         "Получилось! Отличная победа!",
