@@ -185,23 +185,36 @@ public class ClientDialogueHandler {
         float volume = Math.max(0.0f, Math.min(2.0f, RoseloguesConfig.CLIENT.voiceVolume.get().floatValue()));
         if (volume <= 0.001f) return;
 
-        float distScale = 1.0f;
-        if (!speakerId.equals(mc.player.getUUID())) {
-            Player speaker = mc.level.getPlayerByUUID(speakerId);
-            if (speaker == null) return;
-            double maxDist = Math.max(4.0, RoseloguesConfig.COMMON.hearRadius.get());
-            double dist = Math.sqrt(mc.player.distanceToSqr(speaker));
-            if (dist > maxDist) return;
-            distScale = (float) Math.max(0.10, 1.0 - (dist / maxDist));
-        }
-
         SoundEvent sound = getPreviewSound(speakerId, voiceType);
         lastPlayedSound = sound;
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
         float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : getPreviewDefaultPitch(speakerId, voiceType);
         float pitch = basePitch + RNG.nextFloat() * 0.12f;
 
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * distScale));
+        if (speakerId.equals(mc.player.getUUID())) {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        } else {
+            Player speaker = mc.level.getPlayerByUUID(speakerId);
+            if (speaker == null) return;
+            double maxDist = Math.max(4.0, RoseloguesConfig.COMMON.hearRadius.get());
+            double dist = Math.sqrt(mc.player.distanceToSqr(speaker));
+            if (dist > maxDist) return;
+            float distScale = (float) Math.max(0.10, 1.0 - (dist / maxDist));
+            mc.getSoundManager().play(new SimpleSoundInstance(
+                    sound.getLocation(),
+                    SoundSource.PLAYERS,
+                    volume * distScale,
+                    pitch,
+                    net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom(),
+                    false,
+                    0,
+                    net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE,
+                    speaker.getX(),
+                    speaker.getEyeY(),
+                    speaker.getZ(),
+                    false
+            ));
+        }
     }
 
     public static SoundEvent getPreviewSound(UUID uuid, String voiceType) {
@@ -258,6 +271,10 @@ public class ClientDialogueHandler {
         return getAlpha(activeDialogues.get(uuid));
     }
 
+    public static boolean hasActiveDialogue(UUID uuid) {
+        return uuid != null && activeDialogues.containsKey(uuid);
+    }
+
     public static boolean hasWorldDialogues() {
         Minecraft mc = Minecraft.getInstance();
         UUID self = mc.player != null ? mc.player.getUUID() : null;
@@ -290,7 +307,7 @@ public class ClientDialogueHandler {
         if (pers.contains("|")) pers = pers.split("\\|")[1];
         String actualVoice = (voiceType != null && voiceType.contains("|")) ? voiceType.split("\\|")[0] : voiceType;
         String text = com.roselogues.config.PhraseManager.pickPhrase(lang, key, pers, targetId, phraseIndex);
-        int prio = (key != null && (key.equals("low_hp") || key.equals("totem_used") || key.equals("totem_last") || key.equals("ally_death") || key.equals("call_help"))) ? 3 : 1;
+        int prio = (key != null && com.roselogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1;
         handleDialoguePacket(speakerId, "", text, actualVoice, voicePitch, prio);
     }
 

@@ -39,15 +39,19 @@ public class RoseloguesConfig {
         public static final List<String> ALL_TRIGGERS = List.of(
                 "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
                 "explosion", "magic", "attack", "attack_passive", "sniper_hit",
-                "friendly_fire_attack", "friendly_fire_hurt", "kill_mob", "kill_boss",
-                "kill_player", "ally_death", "player_death", "rare_ore", "loot_chest",
-                "craft_item", "enchant_item", "anvil_use", "advancement", "level_up",
-                "eat_bad", "eat", "drink", "thirst", "hunger",
-                "darkness", "warden_darkness", "poison", "freeze", "warm_up", "heat",
-                "cool_down", "stuck", "scuba_dive", "sleep", "wake_up", "weather_rain",
-                "weather_thunder", "weather_clear", "dimension_nether", "dimension_end",
-                "dimension_overworld", "raid_start", "raid_victory", "handover_give",
-                "handover_receive", "idle_chat", "solo_idle", "hand"
+                "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
+                "item_broken", "ally_death", "ally_kill", "vial_revive", "vial_miss",
+                "rare_ore", "loot_chest", "eat", "eat_bad", "drink", "hand",
+                "thirst", "hunger", "darkness", "warden_darkness", "poison",
+                "freeze", "warm_up", "heat", "cool_down", "stuck", "scuba_dive",
+                "fishing", "tame", "weather_rain", "weather_thunder",
+                "dimension_nether", "dimension_end", "dimension_overworld",
+                "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
+                "raid_defeat", "raid_defeat_solo", "handover_give",
+                "idle_chat", "solo_idle",
+                "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
+                "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
+                "reply_raid_start", "reply_raid_victory", "reply_rare_ore", "reply_totem"
         );
 
         public final ForgeConfigSpec.DoubleValue hearRadius;
@@ -78,7 +82,7 @@ public class RoseloguesConfig {
             globalReplyCooldownMs = builder.defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
             treatAllPlayersAsAllies = builder.define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.define("enableMultiplayerReplies", true);
-            maxBanterTurns = builder.defineInRange("maxBanterTurns", 4, 2, 6);
+            maxBanterTurns = builder.defineInRange("maxBanterTurns", 3, 2, 4);
             replyDelayMinMs = builder.defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             enableRoseGoldLore = builder.define("enable_rosegold_lore", false);

@@ -140,7 +140,7 @@ public class WorldDialogueRenderer {
             Player player = players.get(i);
             if (player == mc.player || !player.isAlive() || player.isDeadOrDying()) continue;
             UUID uuid = player.getUUID();
-            if (ClientDialogueHandler.getCachedWorldLines(uuid, mc) == null) continue;
+            if (!ClientDialogueHandler.hasActiveDialogue(uuid)) { projectedPositions.remove(uuid); losCache.remove(uuid); continue; }
             if (player.distanceToSqr(mc.player) > maxDistSq) continue;
             if (!checkLineOfSightCached(mc.player, player, nowMs)) continue;
 

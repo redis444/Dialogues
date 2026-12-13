@@ -82,7 +82,7 @@ public class ClientConfigPreview {
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 120000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 120000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 120000, 500, true));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 6, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 4, 1, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
             for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));

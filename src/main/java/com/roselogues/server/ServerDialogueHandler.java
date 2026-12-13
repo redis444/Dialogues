@@ -134,10 +134,6 @@ public class ServerDialogueHandler {
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
     private static final Set<String> VALID_PERSONALITIES = Set.of("default", "optimist", "cynic", "cautious", "reckless");
-    private static final Set<String> ALLOWED_CLIENT_KEYS = Set.of(
-            "hand", "drink", "thirst", "hunger", "darkness", "poison",
-            "freeze", "warm_up", "heat", "cool_down", "stuck", "warden_darkness", "scuba_dive"
-    );
 
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
@@ -146,7 +142,7 @@ public class ServerDialogueHandler {
             "raid_start", "raid_victory", "raid_defeat"
     );
 
-    private static final Set<String> CRITICAL_KEYS = Set.of(
+    public static final Set<String> CRITICAL_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "ally_death", "ally_kill",
             "vial_revive", "raid_start", "raid_victory", "raid_defeat"
     );
@@ -256,7 +252,14 @@ public class ServerDialogueHandler {
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
         boolean isBanterStep = key.startsWith("banter_step_");
-        String baseConfigKey = isBanterStep ? "idle_chat" : (key.endsWith("_solo") ? key.substring(0, key.length() - 5) : key);
+        if (!isBanterStep && !RoseloguesConfig.COMMON.isTriggerEnabled(key)) return;
+        if ("idle_chat".equals(key)) {
+            long nowB = System.currentTimeMillis();
+            for (ServerPlayer sp : sender.serverLevel().players()) {
+                if (4096.0 >= sp.distanceToSqr(sender) && nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return;
+            }
+        }
+        String baseConfigKey = isBanterStep ? "idle_chat" : key;
 
         if (!isBanterStep) {
             long personalCd = RoseloguesConfig.COMMON.getCooldownMs(baseConfigKey);
@@ -288,7 +291,7 @@ public class ServerDialogueHandler {
         double radius = RoseloguesConfig.COMMON.hearRadius.get();
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
-        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { long nowB = System.currentTimeMillis(); for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) { if (nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return; GROUP_BANTER_CD.put(sp.getUUID(), nowB + 45000L); } } int topicIdx = Math.floorMod(phraseIndex, 6); if (topicIdx == LAST_BANTER_TOPIC) { topicIdx = (topicIdx + 1) % 6; } LAST_BANTER_TOPIC = topicIdx; phraseIndex = topicIdx; ACTIVE_BANTER_TOPIC.put(sender.getUUID(), topicIdx); }
+        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { long untilB = System.currentTimeMillis() + 45000L; for (ServerPlayer sp : sender.serverLevel().players()) { if (4096.0 >= sp.distanceToSqr(sender)) GROUP_BANTER_CD.put(sp.getUUID(), untilB); } int topicIdx = Math.floorMod(phraseIndex, 6); if (topicIdx == LAST_BANTER_TOPIC) { topicIdx = (topicIdx + 1) % 6; } LAST_BANTER_TOPIC = topicIdx; phraseIndex = topicIdx; ACTIVE_BANTER_TOPIC.put(sender.getUUID(), topicIdx); }
 
         ServerBroadcastPacket packet = new ServerBroadcastPacket(
                 key, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
@@ -311,7 +314,7 @@ public class ServerDialogueHandler {
         if (!RoseloguesConfig.COMMON.enableMultiplayerReplies.get() || nearbyAllies == null || nearbyAllies.isEmpty()) return;
 
         if ("idle_chat".equals(key)) {
-            int maxTurns = RoseloguesConfig.COMMON.maxBanterTurns.get();
+            int maxTurns = Math.min(4, Math.max(2, RoseloguesConfig.COMMON.maxBanterTurns.get()));
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
@@ -382,6 +385,29 @@ public class ServerDialogueHandler {
     private static java.lang.reflect.Method serverGetThirstMethod = null;
     private static final Map<UUID, Integer> LAST_PLAYER_THIRST = new ConcurrentHashMap<>();
 
+    private static boolean coldSweatReflectInit = false;
+    private static java.lang.reflect.Method csGetTempMethod = null;
+    private static Object csBodyTrait = null;
+    private static final Map<UUID, Double> LAST_PLAYER_TEMP = new ConcurrentHashMap<>();
+
+    private static double getColdSweatBodyTemp(ServerPlayer player) {
+        if (!COLD_SWEAT_LOADED || player == null) return 0.0;
+        try {
+            if (!coldSweatReflectInit) {
+                coldSweatReflectInit = true;
+                Class<?> tempUtilClass = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature");
+                Class<?> traitClass = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature$Trait");
+                csBodyTrait = Enum.valueOf((Class<Enum>) traitClass, "BODY");
+                csGetTempMethod = tempUtilClass.getMethod("get", LivingEntity.class, traitClass);
+            }
+            if (csGetTempMethod != null && csBodyTrait != null) {
+                Object val = csGetTempMethod.invoke(null, player, csBodyTrait);
+                if (val instanceof Number n) return n.doubleValue();
+            }
+        } catch (Throwable ignored) {}
+        return 0.0;
+    }
+
     private static int getServerThirstLevel(ServerPlayer player) {
         if (!THIRST_MOD_LOADED || player == null) return 20;
         try {
@@ -405,30 +431,6 @@ public class ServerDialogueHandler {
         } catch (Throwable ignored) {
             return 20;
         }
-    }
-
-    public static void handleClientRequest(ServerPlayer player, String key) {
-        if (player == null || !ALLOWED_CLIENT_KEYS.contains(key)) return;
-        if (!player.isAlive() || player.isDeadOrDying() || player.isCreative() || player.isSpectator() || !canSpeakUnderwater(player)) return;
-        if (!canTrigger(player, "net_say_rate", 500L)) return;
-
-        if ("hunger".equals(key) && player.getFoodData().getFoodLevel() > 6) return;
-        if ("thirst".equals(key) && (!THIRST_MOD_LOADED || getServerThirstLevel(player) > 6)) return;
-        if ("warden_darkness".equals(key) && !player.hasEffect(MobEffects.DARKNESS)) return;
-        if ("poison".equals(key) && !player.hasEffect(MobEffects.POISON) && !player.hasEffect(MobEffects.WITHER)) return;
-        if ("scuba_dive".equals(key) && (!SCUBA_MOD_LOADED || !player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()))) return;
-        if ("stuck".equals(key)) {
-            BlockState state = player.level().getBlockState(player.blockPosition());
-            if (!state.is(Blocks.COBWEB) && !state.is(Blocks.SWEET_BERRY_BUSH)) return;
-        }
-        if ("freeze".equals(key) && !COLD_SWEAT_LOADED && player.getTicksFrozen() <= 0) return;
-        if ("darkness".equals(key)) {
-            ServerLevel lvl = player.serverLevel();
-            if (lvl.dimensionType().hasCeiling() || lvl.dimensionType().hasFixedTime()) return;
-            if (player.hasEffect(MobEffects.NIGHT_VISION)) return;
-            if (lvl.getBrightness(LightLayer.BLOCK, player.blockPosition()) > 4) return;
-        }
-        tryTriggerDialogue(player, key);
     }
 
     private static int countServerTotems(Player player) {
@@ -499,12 +501,13 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onVialEntityLeave(EntityLeaveLevelEvent event) {
         if (!VIAL_MOD_LOADED || event.getLevel().isClientSide()) return;
+        if (event.getEntity().getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.DISCARDED && event.getEntity().getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.KILLED) return;
         if (!(event.getEntity() instanceof Projectile proj) || !(proj.getOwner() instanceof ServerPlayer thrower)) return;
 
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(proj.getType());
         if (entityId != null && "vialofrevival".equals(entityId.getNamespace())) {
             long now = System.currentTimeMillis();
-            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 1500L);
+            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 500L);
             synchronized (recentVialImpacts) {
                 recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
                 recentVialImpacts.add(impact);
@@ -568,15 +571,17 @@ public class ServerDialogueHandler {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBlockBroken(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
+        if (event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
+        if (!player.hasCorrectToolForDrops(event.getState())) return;
         ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(event.getState().getBlock());
         if (RoseloguesConfig.COMMON.isValuableOre(blockId)) tryTriggerDialogue(player, "rare_ore", blockId);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.isCanceled() || event.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity container && hasUnopenedLootTable(container)) {
             tryTriggerDialogue(player, "loot_chest");
@@ -643,6 +648,20 @@ public class ServerDialogueHandler {
                     tryTriggerDialogue(p, triggerKey);
                     if (currentRaidState.equals("victory") || currentRaidState.equals("defeat")) raidStateById.remove(raid.getId());
                     break;
+                }
+            }
+        }
+
+        if (COLD_SWEAT_LOADED && time % 40 == 0 && !level.players().isEmpty()) {
+            for (ServerPlayer p : level.players()) {
+                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+                double curT = getColdSweatBodyTemp(p);
+                Double prevT = LAST_PLAYER_TEMP.put(p.getUUID(), curT);
+                if (prevT != null) {
+                    if (curT >= 100.0 && prevT < 100.0) tryTriggerDialogue(p, "heat");
+                    else if (curT <= -100.0 && prevT > -100.0) tryTriggerDialogue(p, "freeze");
+                    else if (prevT >= 80.0 && curT <= 35.0) tryTriggerDialogue(p, "cool_down");
+                    else if (prevT <= -80.0 && curT >= -35.0) tryTriggerDialogue(p, "warm_up");
                 }
             }
         }
@@ -812,6 +831,7 @@ public class ServerDialogueHandler {
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
+        LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid);
     }
@@ -825,6 +845,7 @@ public class ServerDialogueHandler {
         playerCooldowns.clear();
         playerProfiles.clear();
         LAST_PLAYER_THIRST.clear();
+        LAST_PLAYER_TEMP.clear();
         weatherStateByDim.clear();
         raidStateById.clear();
         GROUP_BANTER_CD.clear();

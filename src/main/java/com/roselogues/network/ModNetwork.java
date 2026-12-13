@@ -19,11 +19,6 @@ public class ModNetwork {
 
     public static void register() {
         int id = 0;
-        CHANNEL.messageBuilder(ClientSayPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(ClientSayPacket::decode)
-                .encoder(ClientSayPacket::encode)
-                .consumerMainThread(ClientSayPacket::handle)
-                .add();
 
         CHANNEL.messageBuilder(ServerBroadcastPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(ServerBroadcastPacket::decode)
