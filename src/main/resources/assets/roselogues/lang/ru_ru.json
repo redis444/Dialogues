@@ -54,7 +54,6 @@
     "roselogues.config.trigger.vial_miss":  "Бросок склянки воскрешения в пустоту",
     "roselogues.config.enable_rosegold_lore":  "Включить лор сборки RoseGold",
     "roselogues.config.trigger.solo_idle":  "Случайные мысли в одиночку",
-    "roselogues.config.trigger.drink_rain":  "Питьё дождевой воды",
     "roselogues.config.trigger.scuba_dive":  "Погружение с аквалангом",
     "roselogues.config.trigger.raid_start":  "Начало рейда (Мультиплеер)",
     "roselogues.config.trigger.raid_victory":  "Победа в рейде (Мультиплеер)",

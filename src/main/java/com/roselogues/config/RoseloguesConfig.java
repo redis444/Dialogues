@@ -42,7 +42,7 @@ public class RoseloguesConfig {
                 "friendly_fire_attack", "friendly_fire_hurt", "kill_mob", "kill_boss",
                 "kill_player", "ally_death", "player_death", "rare_ore", "loot_chest",
                 "craft_item", "enchant_item", "anvil_use", "advancement", "level_up",
-                "eat_bad", "eat_good", "drink", "drink_rain", "thirst", "hunger",
+                "eat_bad", "eat_good", "drink", "thirst", "hunger",
                 "darkness", "warden_darkness", "poison", "freeze", "warm_up", "heat",
                 "cool_down", "stuck", "scuba_dive", "sleep", "wake_up", "weather_rain",
                 "weather_thunder", "weather_clear", "dimension_nether", "dimension_end",
@@ -99,7 +99,7 @@ public class RoseloguesConfig {
                 double defChance = switch (key) {
                     case "solo_idle" -> 0.22;
                     case "idle_chat" -> 0.35;
-                    case "drink_rain", "drink", "eat_good" -> 0.75;
+                    case "drink", "eat_good" -> 0.75;
                     case "hurt", "fall", "attack", "attack_passive", "kill_mob" -> 0.45;
                     case "craft_item", "loot_chest", "rare_ore" -> 0.65;
                     default -> 0.85;
@@ -113,7 +113,6 @@ public class RoseloguesConfig {
                 int defCd = switch (key) {
                     case "solo_idle" -> 90000;
                     case "idle_chat" -> 60000;
-                    case "drink_rain" -> 35000;
                     case "totem_last", "totem_used", "ally_death", "player_death", "kill_boss" -> 5000;
                     case "low_hp", "call_help", "warden_darkness" -> 12000;
                     default -> 25000;

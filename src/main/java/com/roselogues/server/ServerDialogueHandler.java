@@ -135,7 +135,7 @@ public class ServerDialogueHandler {
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
     private static final Set<String> VALID_PERSONALITIES = Set.of("default", "optimist", "cynic", "cautious", "reckless");
     private static final Set<String> ALLOWED_CLIENT_KEYS = Set.of(
-            "hand", "drink", "drink_rain", "thirst", "hunger", "darkness", "poison",
+            "hand", "drink", "thirst", "hunger", "darkness", "poison",
             "freeze", "warm_up", "heat", "cool_down", "stuck", "warden_darkness", "scuba_dive"
     );
 
@@ -382,7 +382,6 @@ public class ServerDialogueHandler {
         if ("warden_darkness".equals(key) && !player.hasEffect(MobEffects.DARKNESS)) return;
         if ("poison".equals(key) && !player.hasEffect(MobEffects.POISON) && !player.hasEffect(MobEffects.WITHER)) return;
         if ("scuba_dive".equals(key) && (!SCUBA_MOD_LOADED || !player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()))) return;
-        if ("drink_rain".equals(key) && ((!THIRST_MOD_LOADED && !COLD_SWEAT_LOADED) || !player.level().isRainingAt(player.blockPosition().above()))) return;
         if ("stuck".equals(key)) {
             BlockState state = player.level().getBlockState(player.blockPosition());
             if (!state.is(Blocks.COBWEB) && !state.is(Blocks.SWEET_BERRY_BUSH)) return;
@@ -521,17 +520,6 @@ public class ServerDialogueHandler {
     public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
         if (event.getItem().isEdible()) tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
-    }
-
-    @SubscribeEvent
-    public static void onSoundAtEntity(net.minecraftforge.event.PlayLevelSoundEvent.AtEntity event) {
-        if (!THIRST_MOD_LOADED) return;
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
-        if (event.getSound() == null || event.getSound().value() != net.minecraft.sounds.SoundEvents.GENERIC_DRINK) return;
-        if (player.isUsingItem()) return;
-        if (player.level().isRainingAt(player.blockPosition().above())) {
-            tryTriggerDialogue(player, "drink_rain");
-        }
     }
 
     @SubscribeEvent

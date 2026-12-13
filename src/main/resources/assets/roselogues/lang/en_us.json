@@ -54,7 +54,6 @@
     "roselogues.config.trigger.vial_miss":  "Threw Vial of Revival at Nobody",
     "roselogues.config.enable_rosegold_lore":  "Enable RoseGold Lore",
     "roselogues.config.trigger.solo_idle":  "Idle Thoughts (Solo)",
-    "roselogues.config.trigger.drink_rain":  "Drinking Rainwater",
     "roselogues.config.trigger.scuba_dive":  "Scuba Diving",
     "roselogues.config.trigger.raid_start":  "Village Raid Started (Multiplayer)",
     "roselogues.config.trigger.raid_victory":  "Village Raid Victory (Multiplayer)",
