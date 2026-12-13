@@ -147,10 +147,6 @@ public class ClientDialogueHandler {
         if (mc.player == null || mc.level == null || !isDialogueAllowedInCurrentMode(mc)) return;
         if (!mc.player.getMainHandItem().isEmpty()) return;
         if (!mc.level.isRainingAt(mc.player.blockPosition().above())) return;
-        double dx = event.getSound().getX() - mc.player.getX();
-        double dy = event.getSound().getY() - mc.player.getY();
-        double dz = event.getSound().getZ() - mc.player.getZ();
-        if ((dx * dx + dy * dy + dz * dz) > 6.25) return;
         long now = System.currentTimeMillis();
         if (now - lastRainDrinkSentMs < 3000L) return;
         lastRainDrinkSentMs = now;

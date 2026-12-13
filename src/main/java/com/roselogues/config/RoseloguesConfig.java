@@ -118,7 +118,7 @@ public class RoseloguesConfig {
                     case "low_hp", "call_help", "warden_darkness" -> 12000;
                     default -> 25000;
                 };
-                triggerCooldowns.put(key, builder.defineInRange(key, defCd, 0, 600000));
+                triggerCooldowns.put(key, builder.defineInRange(key, defCd, 0, 120000));
             }
             builder.pop();
         }
