@@ -33,6 +33,10 @@ public class ClientDialogueHandler {
     private static final Queue<QueuedSpeech> SPEECH_QUEUE = new ConcurrentLinkedQueue<>();
     public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>();
     private static SoundEvent lastPlayedSound = null;
+    private static int syncCheckTicks = 0;
+    private static String lastSyncedVoice = "";
+    private static float lastSyncedPitch = -1f;
+    private static String lastSyncedPers = "";
 
     public static class ActiveDialogue {
         public final UUID speakerId;
@@ -106,6 +110,7 @@ public class ClientDialogueHandler {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
+        if (++syncCheckTicks >= 20) { syncCheckTicks = 0; String curV = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(java.util.Locale.ROOT); float curP = RoseloguesConfig.CLIENT.voicePitch.get().floatValue(); String curPers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(java.util.Locale.ROOT); if (!curV.equals(lastSyncedVoice) || curP != lastSyncedPitch || !curPers.equals(lastSyncedPers)) { lastSyncedVoice = curV; lastSyncedPitch = curP; lastSyncedPers = curPers; syncVoiceToServer(); } }
         if (mc.isPaused()) return;
 
         int typingSpeed = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get());
@@ -165,22 +170,24 @@ public class ClientDialogueHandler {
     public static SoundEvent getPreviewSound(UUID uuid, String voiceType) {
         String type = voiceType == null ? "auto" : voiceType.toLowerCase(java.util.Locale.ROOT);
         if ("auto".equals(type)) {
-            int hash = Math.abs(uuid.hashCode()) % 4;
+            int hash = Math.abs(uuid.hashCode()) % 6;
             type = switch (hash) {
-                case 0 -> "villager";
-                case 1 -> "allay";
-                case 2 -> "amethyst";
-                default -> "note_harp";
+                case 0 -> "harp";
+                case 1 -> "flute";
+                case 2 -> "guitar";
+                case 3 -> "xylophone";
+                case 4 -> "banjo";
+                default -> "bass";
             };
         }
         return switch (type) {
-            case "villager" -> SoundEvents.VILLAGER_AMBIENT;
-            case "allay" -> SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
-            case "amethyst" -> SoundEvents.AMETHYST_BLOCK_CHIME;
-            case "note_bass" -> SoundEvents.NOTE_BLOCK_BASS.value();
-            case "note_bell" -> SoundEvents.NOTE_BLOCK_BELL.value();
-            case "note_chime" -> SoundEvents.NOTE_BLOCK_CHIME.value();
-            case "note_flute" -> SoundEvents.NOTE_BLOCK_FLUTE.value();
+            case "flute" -> SoundEvents.NOTE_BLOCK_FLUTE.value();
+            case "guitar" -> SoundEvents.NOTE_BLOCK_GUITAR.value();
+            case "xylophone" -> SoundEvents.NOTE_BLOCK_XYLOPHONE.value();
+            case "banjo" -> SoundEvents.NOTE_BLOCK_BANJO.value();
+            case "bass", "note_bass" -> SoundEvents.NOTE_BLOCK_BASS.value();
+            case "bell", "note_bell" -> SoundEvents.NOTE_BLOCK_BELL.value();
+            case "chime", "note_chime" -> SoundEvents.NOTE_BLOCK_CHIME.value();
             default -> SoundEvents.NOTE_BLOCK_HARP.value();
         };
     }
