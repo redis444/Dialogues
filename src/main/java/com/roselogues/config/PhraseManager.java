@@ -95,7 +95,7 @@ public class PhraseManager {
             result.put(defEntry.getKey(), defEntry.getValue());
         }
         for (var entry : configMap.entrySet()) {
-            List<String> clean = sanitizeList(entry.getValue().get()); boolean outdated = clean.stream().anyMatch(s -> s.contains("catch breath") || s.contains("catch our breath") || s.contains("\u043f\u0435\u0440\u0435\u0432\u0435\u0441\u0442\u0438 \u0434\u0443\u0445") || s.contains("\u0432\u0435\u0440\u043d\u0435\u043c\u0441\u044f \u043d\u0430 \u0431\u0430\u0437\u0443")); if (!outdated && !clean.isEmpty()) result.put(entry.getKey(), clean);
+            List<String> clean = sanitizeList(entry.getValue().get()); if (!clean.isEmpty()) result.put(entry.getKey(), clean);
         }
         return Collections.unmodifiableMap(result);
     }
