@@ -188,7 +188,7 @@ public class ClientConfigPreview {
                         if (constants != null && constants.length >= 2) {
                             mainW.visible = false;
                             mainW.active = false;
-                            int rightEdge = mainW.getX() + mainW.getWidth();
+                            int sliderWidth = mainW.getWidth(); int rightEdge = mainW.getX() + sliderWidth;
 
                             ForgeSlider slider = new ForgeSlider(
                                     rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
@@ -214,7 +214,7 @@ public class ClientConfigPreview {
                         int precision = r.isInt ? 0 : 2;
                         mainW.visible = false;
                         mainW.active = false;
-                        int rightEdge = mainW.getX() + mainW.getWidth();
+                        int sliderWidth = mainW.getWidth(); int rightEdge = mainW.getX() + sliderWidth;
 
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
@@ -257,7 +257,7 @@ public class ClientConfigPreview {
         } catch (Exception ignored) {}
     }
     @SubscribeEvent
-    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
+    public static void onScreenRenderPre(ScreenEvent.Render.Pre event) { for (TrackedOverlay ov : overlays) { if (ov.widget instanceof net.minecraftforge.client.gui.widget.ForgeSlider fs && !fs.isDragging()) { try { Object h = itemHolderField.get(ov.item); Object val = holderGetMethod.invoke(h); if (val instanceof Enum<?> e && fs.getValueInt() != e.ordinal()) { fs.setValue(e.ordinal()); } else if (val instanceof Number n && Math.abs(fs.getValue() - n.doubleValue()) > 0.0001) { fs.setValue(n.doubleValue()); } } catch (Exception ignored) {} } }
         if (overlays.isEmpty()) return;
         List<? extends GuiEventListener> currentListChildren = (activeListHandler != null) ? activeListHandler.children() : List.of();
         for (int i = 0; i < overlays.size(); i++) {
