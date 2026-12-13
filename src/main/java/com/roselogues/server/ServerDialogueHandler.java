@@ -100,6 +100,7 @@ public class ServerDialogueHandler {
     private static final Map<Integer, String> raidStateById = new ConcurrentHashMap<>();
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
+    private static final java.util.Map<UUID, Long> RECENT_DEATHS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> ACTIVE_CONVERSATION_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
     private static final ScheduledExecutorService REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -723,5 +724,14 @@ public class ServerDialogueHandler {
     public static void onServerStopping(ServerStoppingEvent event) {
         playerCooldowns.clear(); playerProfiles.clear(); weatherStateByDim.clear(); raidStateById.clear();
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
+    }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onPlayerDeathEvent(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            RECENT_DEATHS.put(sp.getUUID(), System.currentTimeMillis());
+            ACTIVE_BANTER_TOPIC.remove(sp.getUUID());
+            ACTIVE_CONVERSATION_UNTIL.remove(sp.getUUID());
+        }
     }
 }
