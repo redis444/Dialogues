@@ -384,6 +384,7 @@ public class ServerDialogueHandler {
     private static net.minecraftforge.common.capabilities.Capability<?> serverThirstCap = null;
     private static java.lang.reflect.Method serverGetThirstMethod = null;
     private static final Map<UUID, Integer> LAST_PLAYER_THIRST = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_PLAYER_HUNGER = new ConcurrentHashMap<>();
 
     private static boolean coldSweatReflectInit = false;
     private static java.lang.reflect.Method csGetTempMethod = null;
@@ -397,7 +398,7 @@ public class ServerDialogueHandler {
                 coldSweatReflectInit = true;
                 Class<?> tempUtilClass = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature");
                 Class<?> traitClass = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature$Trait");
-                csBodyTrait = Enum.valueOf((Class<Enum>) traitClass, "BODY");
+                try { csBodyTrait = Enum.valueOf((Class<Enum>) traitClass, "BODY"); } catch (IllegalArgumentException e) { csBodyTrait = Enum.valueOf((Class<Enum>) traitClass, "CORE"); }
                 csGetTempMethod = tempUtilClass.getMethod("get", LivingEntity.class, traitClass);
             }
             if (csGetTempMethod != null && csBodyTrait != null) {
@@ -647,7 +648,6 @@ public class ServerDialogueHandler {
                     boolean solo = !hasNearbyAlly(p); String triggerKey = switch (currentRaidState) { case "victory" -> solo ? "raid_victory_solo" : "raid_victory"; case "defeat" -> solo ? "raid_defeat_solo" : "raid_defeat"; default -> solo ? "raid_start_solo" : "raid_start"; };
                     tryTriggerDialogue(p, triggerKey);
                     if (currentRaidState.equals("victory") || currentRaidState.equals("defeat")) raidStateById.remove(raid.getId());
-                    break;
                 }
             }
         }
@@ -662,6 +662,25 @@ public class ServerDialogueHandler {
                     else if (curT <= -100.0 && prevT > -100.0) tryTriggerDialogue(p, "freeze");
                     else if (prevT >= 80.0 && curT <= 35.0) tryTriggerDialogue(p, "cool_down");
                     else if (prevT <= -80.0 && curT >= -35.0) tryTriggerDialogue(p, "warm_up");
+                }
+            }
+        }
+
+        if (time % 40 == 0 && !level.players().isEmpty()) {
+            boolean canBeDark = !level.dimensionType().hasCeiling() && !level.dimensionType().hasFixedTime();
+            for (ServerPlayer p : level.players()) {
+                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+                int curFood = p.getFoodData().getFoodLevel();
+                Integer prevFood = LAST_PLAYER_HUNGER.put(p.getUUID(), curFood);
+                if (prevFood != null && prevFood > 6 && curFood <= 6) {
+                    tryTriggerDialogue(p, "hunger");
+                }
+                BlockState state = level.getBlockState(p.blockPosition());
+                if (state.is(Blocks.COBWEB) || state.is(Blocks.SWEET_BERRY_BUSH)) {
+                    tryTriggerDialogue(p, "stuck");
+                }
+                if (canBeDark && !p.hasEffect(MobEffects.NIGHT_VISION) && level.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= 4 && level.getBrightness(LightLayer.SKY, p.blockPosition()) <= 4) {
+                    tryTriggerDialogue(p, "darkness");
                 }
             }
         }
@@ -826,11 +845,23 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
+    public static void onEffectAdded(net.minecraftforge.event.entity.living.MobEffectEvent.Added event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        var effect = event.getEffectInstance().getEffect();
+        if (effect == MobEffects.POISON || effect == MobEffects.WITHER) {
+            tryTriggerDialogue(player, "poison");
+        } else if (effect == MobEffects.DARKNESS) {
+            tryTriggerDialogue(player, "warden_darkness");
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.getEntity().getUUID();
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
+        LAST_PLAYER_HUNGER.remove(uuid);
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid);
@@ -845,6 +876,7 @@ public class ServerDialogueHandler {
         playerCooldowns.clear();
         playerProfiles.clear();
         LAST_PLAYER_THIRST.clear();
+        LAST_PLAYER_HUNGER.clear();
         LAST_PLAYER_TEMP.clear();
         weatherStateByDim.clear();
         raidStateById.clear();

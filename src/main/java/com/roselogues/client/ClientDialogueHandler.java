@@ -103,7 +103,9 @@ public class ClientDialogueHandler {
             return;
         }
 
-        if (!activeDialogues.isEmpty() && priority < 3) {
+        if (priority >= 3) {
+            SPEECH_QUEUE.removeIf(q -> q.speakerId().equals(speakerId));
+        } else if (activeDialogues.containsKey(speakerId)) {
             if (SPEECH_QUEUE.size() < 4) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
             }
@@ -172,7 +174,7 @@ public class ClientDialogueHandler {
             }
         }
 
-        if (activeDialogues.isEmpty() && !SPEECH_QUEUE.isEmpty()) {
+        if (!SPEECH_QUEUE.isEmpty() && !activeDialogues.containsKey(SPEECH_QUEUE.peek().speakerId())) {
             QueuedSpeech next = SPEECH_QUEUE.poll();
             if (next != null) {
                 startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
@@ -208,7 +210,7 @@ public class ClientDialogueHandler {
                     net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom(),
                     false,
                     0,
-                    net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE,
+                    net.minecraft.client.resources.sounds.SoundInstance.Attenuation.LINEAR,
                     speaker.getX(),
                     speaker.getEyeY(),
                     speaker.getZ(),

@@ -104,8 +104,8 @@ public class RoseloguesConfig {
                     case "solo_idle" -> 0.22;
                     case "idle_chat" -> 0.35;
                     case "drink", "eat", "fall" -> 0.75;
-                    case "hurt", "attack", "attack_passive", "kill_mob" -> 0.45;
-                    case "craft_item", "loot_chest", "rare_ore" -> 0.65;
+                    case "hurt", "attack", "attack_passive", "victory" -> 0.45;
+                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.65;
                     default -> 0.85;
                 };
                 triggerChances.put(key, builder.defineInRange(key, defChance, 0.0, 1.0));
@@ -117,7 +117,7 @@ public class RoseloguesConfig {
                 int defCd = switch (key) {
                     case "solo_idle" -> 90000;
                     case "idle_chat" -> 60000;
-                    case "totem_last", "totem_used", "ally_death", "player_death", "kill_boss" -> 5000;
+                    case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
                     case "low_hp", "call_help", "warden_darkness", "fall" -> 15000;
                     default -> 25000;
                 };

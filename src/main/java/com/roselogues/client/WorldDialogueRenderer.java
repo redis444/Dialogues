@@ -170,7 +170,7 @@ public class WorldDialogueRenderer {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
 
         Component ownComponent = ClientDialogueHandler.getOwnVisibleComponent();
-        if (ownComponent == null && !hasActiveProjections) return;
+        if (ownComponent.getString().isEmpty() && !hasActiveProjections) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
