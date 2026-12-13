@@ -45,7 +45,7 @@ public class RoseloguesMod {
 
     private void handleConfigSync(Object spec) {
         if (spec == RoseloguesConfig.COMMON_SPEC) {
-            if (spec.getValues() instanceof com.electronwill.nightconfig.core.CommentedConfig cfg) {
+            if (RoseloguesConfig.COMMON_SPEC.getValues() instanceof com.electronwill.nightconfig.core.CommentedConfig cfg) {
                 if (cfg.contains("general.enableRoseGoldLore")) {
                     Object oldLore = cfg.get("general.enableRoseGoldLore");
                     if (oldLore instanceof Boolean b) RoseloguesConfig.COMMON.enableRoseGoldLore.set(b);
