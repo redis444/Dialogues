@@ -287,6 +287,11 @@
                                      "Watch out! Taking hits here!",
                                      "Need to be more careful!"
                                  ],
+               "drink_rain":  [
+                                  "Fresh rainwater, not bad!",
+                                  "Catching rain straight from the sky.",
+                                  "A bit cold, but it quenches thirst."
+                              ],
                "hurt_reckless":  [
                                      "Ha! Is that all you\u0027ve got?!",
                                      "Come on, hit harder!"
@@ -1020,6 +1025,11 @@
                                      "Осторожно! По мне попали!",
                                      "Надо действовать аккуратнее!"
                                  ],
+               "drink_rain":  [
+                                  "Свежая дождевая вода, неплохо!",
+                                  "Пью дождь прямо с неба.",
+                                  "Прохладно, зато жажду утоляет."
+                              ],
                "hurt_reckless":  [
                                      "Ха! И это всё, на что ты способен?!",
                                      "Давай, бей сильнее!"

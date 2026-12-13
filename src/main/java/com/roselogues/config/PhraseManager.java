@@ -23,7 +23,7 @@ public class PhraseManager {
     private static final int MAX_PHRASE_LENGTH = 256;
     private static final int MAX_PHRASES_PER_CATEGORY = 64;
 
-    static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
+    private static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> roseGoldLorePhrases = Map.of();
 
@@ -95,7 +95,7 @@ public class PhraseManager {
             result.put(defEntry.getKey(), defEntry.getValue());
         }
         for (var entry : configMap.entrySet()) {
-            List<String> clean = sanitizeList(entry.getValue().get()); result.put(entry.getKey(), clean);
+            List<String> clean = sanitizeList(entry.getValue().get()); if (!clean.isEmpty()) result.put(entry.getKey(), clean);
         }
         return Collections.unmodifiableMap(result);
     }
@@ -114,34 +114,32 @@ public class PhraseManager {
             }
         }
 
-        boolean isBanterCat = "idle_chat".equals(category) || category.startsWith("banter_step_");
-        Map<String, List<String>> langMap = activePhrases.getOrDefault(lang, activePhrases.get("en"));
+        boolean isBanterCat = "idle_chat".equals(category) || category.startsWith("banter_step_"); Map<String, Map<String, List<String>>> srcMap = isBanterCat ? defaultPhrases : activePhrases; Map<String, List<String>> langMap = srcMap.getOrDefault(lang, srcMap.get("en"));
         if (langMap == null) return null;
 
-        List<String> basePool = List.of();
+        List<String> pool = new ArrayList<>();
         if (personality != null && !"default".equalsIgnoreCase(personality)) {
             List<String> persList = langMap.get(category + "_" + personality.toLowerCase(Locale.ROOT));
             if (persList != null && !persList.isEmpty()) {
-                basePool = persList;
+                pool.addAll(persList);
             }
         }
-        if (basePool.isEmpty()) {
+        if (pool.isEmpty()) {
             List<String> baseList = langMap.get(category);
-            if (baseList != null) basePool = baseList;
+            if (baseList != null) pool.addAll(baseList);
         }
 
-        if (RoseloguesConfig.COMMON.enableRoseGoldLore.get() && !isBanterCat) {
+        if (RoseloguesConfig.COMMON.enableRoseGoldLore.get() && !"idle_chat".equals(category) && !category.startsWith("banter_step_")) {
             Map<String, List<String>> loreLang = roseGoldLorePhrases.getOrDefault(lang, roseGoldLorePhrases.get("en"));
-            List<String> loreList = (loreLang != null) ? loreLang.get(category) : null;
-            if (loreList != null && !loreList.isEmpty()) {
-                List<String> combined = new ArrayList<>(basePool.size() + loreList.size());
-                combined.addAll(basePool);
-                combined.addAll(loreList);
-                return combined.get(Math.floorMod(seedIndex, combined.size()));
+            if (loreLang != null) {
+                List<String> loreList = loreLang.get(category);
+                if (loreList != null && !loreList.isEmpty()) {
+                    pool.addAll(loreList);
+                }
             }
         }
 
-        if (basePool.isEmpty()) return null;
-        return basePool.get(Math.floorMod(seedIndex, basePool.size()));
+        if (pool.isEmpty()) return null;
+        return pool.get(Math.floorMod(seedIndex, pool.size()));
     }
 }

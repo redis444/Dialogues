@@ -8,6 +8,7 @@
     "roselogues.config.trigger.hurt":  "Taking Combat Damage",
     "roselogues.config.trigger.fall":  "Taking Fall Damage",
     "roselogues.config.trigger.fire":  "Burning / Lava Damage",
+    "roselogues.config.trigger.drown":  "Drowning / Suffocating",
     "roselogues.config.trigger.explosion":  "Nearby Explosion",
     "roselogues.config.trigger.magic":  "Magic / Wither / Thorns Damage",
     "roselogues.config.trigger.low_hp":  "Critical Low Health",
@@ -53,8 +54,6 @@
     "roselogues.config.trigger.vial_revive":  "Revived Ally with Vial of Revival",
     "roselogues.config.trigger.vial_miss":  "Threw Vial of Revival at Nobody",
     "roselogues.config.enable_rosegold_lore":  "Enable RoseGold Lore",
-    "roselogues.config.trigger.solo_idle":  "Idle Thoughts (Solo)",
-    "roselogues.config.trigger.scuba_dive":  "Scuba Diving",
     "roselogues.config.trigger.raid_start":  "Village Raid Started (Multiplayer)",
     "roselogues.config.trigger.raid_victory":  "Village Raid Victory (Multiplayer)",
     "roselogues.config.trigger.raid_defeat":  "Village Raid Defeat (Multiplayer)",
@@ -64,6 +63,5 @@
     "roselogues.config.trigger.attack_passive":  "Attacking Passive Mob",
     "roselogues.config.trigger.reply_attack_passive":  "Reply: Ally Hit Passive Mob",
     "roselogues.config.trigger.dimension_overworld":  "Returned to Overworld",
-    "roselogues.config.trigger.reply_dimension_overworld":  "Reply: Returned to Overworld",
-    "roselogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Allow Underwater Speech Without Scuba"
+    "roselogues.config.trigger.reply_dimension_overworld":  "Reply: Returned to Overworld"
 }

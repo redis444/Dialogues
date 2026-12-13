@@ -22,7 +22,6 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -114,7 +113,6 @@ public class WorldDialogueRenderer {
         }
 
         if (!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) {
-            if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;
         }
@@ -140,7 +138,7 @@ public class WorldDialogueRenderer {
             Player player = players.get(i);
             if (player == mc.player || !player.isAlive() || player.isDeadOrDying()) continue;
             UUID uuid = player.getUUID();
-            if (!ClientDialogueHandler.hasActiveDialogue(uuid)) { projectedPositions.remove(uuid); losCache.remove(uuid); continue; }
+            if (ClientDialogueHandler.getCachedWorldLines(uuid, mc) == null) continue;
             if (player.distanceToSqr(mc.player) > maxDistSq) continue;
             if (!checkLineOfSightCached(mc.player, player, nowMs)) continue;
 
@@ -169,28 +167,24 @@ public class WorldDialogueRenderer {
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
 
+        Component ownComponent = ClientDialogueHandler.getOwnVisibleComponent();
+        if (ownComponent == null && !hasActiveProjections) return;
+
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-
-        List<FormattedCharSequence> ownLines = ClientDialogueHandler.getOwnWrappedLines(mc);
-        if (ownLines.isEmpty() && !hasActiveProjections) return;
 
         GuiGraphics guiGraphics = event.getGuiGraphics();
         Font font = mc.font;
         long nowMs = System.currentTimeMillis();
         int baseRgb = RoseloguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF;
 
-        if (!ownLines.isEmpty()) {
+        if (ownComponent != null) {
             int alpha = ClientDialogueHandler.getOwnAlpha();
             if (alpha > 4) {
                 int color = ((alpha & 0xFF) << 24) | baseRgb;
                 int centerX = mc.getWindow().getGuiScaledWidth() / 2;
                 int bottomY = mc.getWindow().getGuiScaledHeight() - getDynamicBottomOffset(mc, nowMs);
-                int totalLines = ownLines.size();
-                int topY = bottomY - ((totalLines - 1) * 10);
-                for (int i = 0; i < totalLines; i++) {
-                    guiGraphics.drawCenteredString(font, ownLines.get(i), centerX, topY + i * 10, color);
-                }
+                guiGraphics.drawCenteredString(font, ownComponent, centerX, bottomY, color);
             }
         }
 
@@ -198,14 +192,9 @@ public class WorldDialogueRenderer {
             PoseStack poseStack = guiGraphics.pose();
             float scale = cachedScale;
 
-            Iterator<Map.Entry<UUID, MutablePos>> it = projectedPositions.entrySet().iterator();
-            while (it.hasNext()) {
-                Map.Entry<UUID, MutablePos> entry = it.next();
+            for (Map.Entry<UUID, MutablePos> entry : projectedPositions.entrySet()) {
                 MutablePos pos = entry.getValue();
-                if (!pos.active) {
-                    it.remove();
-                    continue;
-                }
+                if (!pos.active) continue;
 
                 UUID uuid = entry.getKey();
                 List<FormattedCharSequence> lines = ClientDialogueHandler.getCachedWorldLines(uuid, mc);
@@ -215,25 +204,17 @@ public class WorldDialogueRenderer {
                 if (alpha <= 4) continue;
                 int color = ((alpha & 0xFF) << 24) | baseRgb;
 
-                int lineCount = lines.size();
+                int lineCount = Math.min(lines.size(), 3);
                 int startY = -((lineCount - 1) * 5);
 
                 poseStack.pushPose();
                 poseStack.translate(pos.x, pos.y, 0.0f);
                 if (scale != 1.0f) poseStack.scale(scale, scale, 1.0f);
+
                 for (int i = 0; i < lineCount; i++) {
                     guiGraphics.drawCenteredString(font, lines.get(i), 0, startY + i * 10, color);
                 }
                 poseStack.popPose();
-            }
-        }
-
-        if (!losCache.isEmpty()) {
-            Iterator<LosCacheEntry> losIt = losCache.values().iterator();
-            while (losIt.hasNext()) {
-                if (nowMs >= losIt.next().expiresAtMs) {
-                    losIt.remove();
-                }
             }
         }
     }

@@ -82,11 +82,11 @@ public class ClientConfigPreview {
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 120000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 120000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 120000, 500, true));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 4, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 6, 1, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
             for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
-            for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 120000, 1000, true));
+            for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 600000, 1000, true));
         }
         if (initDone) return;
         initDone = true;
@@ -133,25 +133,14 @@ public class ClientConfigPreview {
         try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
 
-    private static void clearTrackedState() {
+    @SubscribeEvent
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
         overlays.clear();
         activeListHandler = null;
         activeColorButton = null;
         activeColorWidget = null;
         activeColorHolder = null;
-    }
-
-    @SubscribeEvent
-    public static void onScreenClosing(ScreenEvent.Closing event) {
-        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen())) {
-            clearTrackedState();
-        }
-    }
-
-    @SubscribeEvent
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
-        clearTrackedState();
         if (!CONFIGURED_LOADED) return;
         setup();
 
@@ -364,7 +353,7 @@ public class ClientConfigPreview {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || previewNotesLeft <= 0 || previewSound == null) return;
-        if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewTickCounter <= 0) {
+        if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewTickCounter <= 0) {
             float pitch = previewBasePitch + RNG.nextFloat() * 0.12f;
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(previewSound, pitch, previewVolume));
             previewNotesLeft--;

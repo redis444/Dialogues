@@ -65,7 +65,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -87,7 +86,6 @@ public class ServerDialogueHandler {
     }
 
     private static final boolean COLD_SWEAT_LOADED = ModList.get().isLoaded("cold_sweat");
-    private static final boolean THIRST_MOD_LOADED = ModList.get().isLoaded("thirst");
     private static final boolean VIAL_MOD_LOADED = ModList.get().isLoaded("vialofrevival");
     private static final boolean HANDOVER_MOD_LOADED = ModList.get().isLoaded("handoveryouritems");
     private static final boolean SCUBA_MOD_LOADED = ModList.get().isLoaded("scuba_gear");
@@ -99,52 +97,41 @@ public class ServerDialogueHandler {
     private static final Map<UUID, PlayerProfile> playerProfiles = new ConcurrentHashMap<>();
     private static final Map<UUID, Map<String, Long>> playerCooldowns = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, String> weatherStateByDim = new ConcurrentHashMap<>();
-    private static final Map<String, String> raidStateById = new ConcurrentHashMap<>();
+    private static final Map<Integer, String> raidStateById = new ConcurrentHashMap<>();
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
-    private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Long> GROUP_BANTER_CD = new java.util.concurrent.ConcurrentHashMap<>();
     private static volatile int LAST_BANTER_TOPIC = -1;
-    private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Long> RECENT_DEATHS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Long> ACTIVE_CONVERSATION_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
     private static final ScheduledExecutorService REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "Roselogues-ReplyScheduler");
         t.setDaemon(true);
         return t;
     });
-    private static final Set<ScheduledFuture<?>> PENDING_TASKS = ConcurrentHashMap.newKeySet();
-
-    private static void scheduleOnServerThread(MinecraftServer server, long delayMs, Runnable task) {
-        if (server == null || !server.isRunning()) return;
-        final ScheduledFuture<?>[] holder = new ScheduledFuture<?>[1];
-        ScheduledFuture<?> future = REPLY_SCHEDULER.schedule(() -> {
-            try {
-                if (server.isRunning()) {
-                    server.execute(task);
-                }
-            } finally {
-                if (holder[0] != null) PENDING_TASKS.remove(holder[0]);
-            }
-        }, delayMs, TimeUnit.MILLISECONDS);
-        holder[0] = future;
-        if (future.isDone()) PENDING_TASKS.remove(future);
-        else PENDING_TASKS.add(future);
-    }
 
     private static Field lootTableField = null;
     private static boolean lootFieldChecked = false;
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
     private static final Set<String> VALID_PERSONALITIES = Set.of("default", "optimist", "cynic", "cautious", "reckless");
+    private static final Set<String> ALLOWED_CLIENT_KEYS = Set.of(
+            "hand", "drink", "drink_rain", "thirst", "hunger", "darkness", "poison",
+            "freeze", "warm_up", "heat", "cool_down", "stuck", "warden_darkness", "scuba_dive"
+    );
 
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
             "explosion", "magic", "attack", "attack_passive", "sniper_hit", "friendly_fire_attack", "friendly_fire_hurt",
             "victory", "boss_kill", "item_broken", "ally_death", "ally_kill", "vial_revive",
-            "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo", "raid_defeat", "raid_defeat_solo"
+            "raid_start", "raid_victory", "raid_defeat"
     );
 
-    public static final Set<String> CRITICAL_KEYS = Set.of(
+    private static final Set<String> CRITICAL_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "ally_death", "ally_kill",
-            "vial_revive", "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo", "raid_defeat", "raid_defeat_solo"
+            "vial_revive", "raid_start", "raid_victory", "raid_defeat"
     );
 
     private static final Map<String, String> REPLY_TRIGGERS = Map.ofEntries(
@@ -159,20 +146,15 @@ public class ServerDialogueHandler {
             "minecraft:chicken", "minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:rabbit", "minecraft:cod", "minecraft:salmon"
     );
 
-    public static boolean hasScubaHelmetEquipped(Player player) {
-        if (!SCUBA_MOD_LOADED || player == null) return false;
+    public static boolean canSpeakUnderwater(Player player) {
+        if (!player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) return true;
+        if (!SCUBA_MOD_LOADED) return false;
         if (!scubaItemChecked) {
             scubaItemChecked = true;
             cachedScubaHelmet = ForgeRegistries.ITEMS.getValue(new ResourceLocation("scuba_gear", "scuba_helmet"));
         }
         if (cachedScubaHelmet == null || cachedScubaHelmet == Items.AIR) return false;
         return player.getItemBySlot(EquipmentSlot.HEAD).is(cachedScubaHelmet);
-    }
-
-    public static boolean canSpeakUnderwater(Player player) {
-        if (!player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) return true;
-        if (RoseloguesConfig.COMMON.allowUnderwaterSpeechWithoutScuba.get()) return true;
-        return hasScubaHelmetEquipped(player);
     }
 
     private static boolean areAllies(Player a, Player b) {
@@ -253,14 +235,7 @@ public class ServerDialogueHandler {
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
         boolean isBanterStep = key.startsWith("banter_step_");
-        if (!isBanterStep && !RoseloguesConfig.COMMON.isTriggerEnabled(key)) return;
-        if ("idle_chat".equals(key)) {
-            long nowB = System.currentTimeMillis();
-            for (ServerPlayer sp : sender.serverLevel().players()) {
-                if (sp.equals(sender) && nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return;
-            }
-        }
-        String baseConfigKey = isBanterStep ? "idle_chat" : key;
+        String baseConfigKey = isBanterStep ? "idle_chat" : (key.endsWith("_solo") ? key.substring(0, key.length() - 5) : key);
 
         if (!isBanterStep) {
             long personalCd = RoseloguesConfig.COMMON.getCooldownMs(baseConfigKey);
@@ -282,7 +257,7 @@ public class ServerDialogueHandler {
 
             commitCooldown(sender, baseConfigKey, personalCd);
             if (isReply) commitCooldown(sender, "global_reply", globalReplyCd);
-            if (!isCritical) commitCooldown(sender, globalChannel, globalCd); if (isCombat) { commitCooldown(sender, "idle_chat", 45000L); long untilB = System.currentTimeMillis() + 45000L; for (ServerPlayer sp : sender.serverLevel().players()) { if (areAllies(sender, sp) && sp.distanceToSqr(sender) <= (RoseloguesConfig.COMMON.hearRadius.get() * RoseloguesConfig.COMMON.hearRadius.get())) GROUP_BANTER_CD.put(sp.getUUID(), untilB); } }
+            if (!isCritical) commitCooldown(sender, globalChannel, globalCd); if (isCombat) { commitCooldown(sender, "idle_chat", 45000L); long untilB = System.currentTimeMillis() + 45000L; for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) GROUP_BANTER_CD.put(sp.getUUID(), untilB); } }
         }
 
         ServerLevel level = sender.serverLevel();
@@ -292,7 +267,7 @@ public class ServerDialogueHandler {
         double radius = RoseloguesConfig.COMMON.hearRadius.get();
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
-        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { int topicIdx = Math.floorMod(phraseIndex, 6); if (topicIdx == LAST_BANTER_TOPIC) { topicIdx = (topicIdx + 1) % 6; } LAST_BANTER_TOPIC = topicIdx; phraseIndex = topicIdx; ACTIVE_BANTER_TOPIC.put(sender.getUUID(), topicIdx); GROUP_BANTER_CD.put(sender.getUUID(), System.currentTimeMillis() + 45000L); }
+        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { long nowB = System.currentTimeMillis(); for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) { if (nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return; GROUP_BANTER_CD.put(sp.getUUID(), nowB + 45000L); } } int topicIdx = Math.floorMod(phraseIndex, 6); if (topicIdx == LAST_BANTER_TOPIC) { topicIdx = (topicIdx + 1) % 6; } LAST_BANTER_TOPIC = topicIdx; phraseIndex = topicIdx; ACTIVE_BANTER_TOPIC.put(sender.getUUID(), topicIdx); }
 
         ServerBroadcastPacket packet = new ServerBroadcastPacket(
                 key, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
@@ -315,11 +290,11 @@ public class ServerDialogueHandler {
         if (!RoseloguesConfig.COMMON.enableMultiplayerReplies.get() || nearbyAllies == null || nearbyAllies.isEmpty()) return;
 
         if ("idle_chat".equals(key)) {
-            int maxTurns = Math.min(4, Math.max(2, RoseloguesConfig.COMMON.maxBanterTurns.get()));
+            int maxTurns = RoseloguesConfig.COMMON.maxBanterTurns.get();
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
-                long untilBanter = System.currentTimeMillis() + 45000L; for (ServerPlayer ally : nearbyAllies) { participants.add(ally.getUUID()); ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex); GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); }
+                for (ServerPlayer ally : nearbyAllies) { participants.add(ally.getUUID()); ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex); }
                 scheduleBanterTurn(sender.getServer(), level, participants, sender.getUUID(), 2, maxTurns, radiusSq);
             }
         } else if (replyKey != null) {
@@ -331,11 +306,11 @@ public class ServerDialogueHandler {
     private static void scheduleBanterTurn(MinecraftServer server, ServerLevel level, List<UUID> participants,
                                            UUID lastSpeakerUuid, int turnNumber, int maxTurns, double maxDistSq) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
-        int minDelay = Math.max(0, RoseloguesConfig.COMMON.replyDelayMinMs.get());
+        int minDelay = Math.max(3500, RoseloguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
-        scheduleOnServerThread(server, delayMs, () -> {
+        REPLY_SCHEDULER.schedule(() -> server.execute(() -> {
             if (!RoseloguesConfig.COMMON.isTriggerEnabled("idle_chat")) return;
             ServerPlayer prevSpeaker = level.getServer().getPlayerList().getPlayer(lastSpeakerUuid);
             if (prevSpeaker == null || !prevSpeaker.isAlive() || prevSpeaker.level() != level) return;
@@ -360,17 +335,17 @@ public class ServerDialogueHandler {
 
             tryTriggerDialogue(nextSpeaker, "banter_step_" + turnNumber, null);
             if (turnNumber < maxTurns) scheduleBanterTurn(server, level, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq);
-        });
+        }), delayMs, TimeUnit.MILLISECONDS);
     }
 
     private static void scheduleDelayedDialogue(MinecraftServer server, ServerLevel level, UUID responderUuid,
                                                 UUID targetUuid, String key, ResourceLocation targetId, double maxDistSq) {
         if (server == null) return;
-        int minDelay = Math.max(0, RoseloguesConfig.COMMON.replyDelayMinMs.get());
+        int minDelay = Math.max(3500, RoseloguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
-        scheduleOnServerThread(server, delayMs, () -> {
+        REPLY_SCHEDULER.schedule(() -> server.execute(() -> {
             ServerPlayer responder = level.getServer().getPlayerList().getPlayer(responderUuid);
             if (responder == null || !responder.isAlive() || responder.isDeadOrDying() || responder.level() != level) return;
             if (targetUuid != null) {
@@ -378,75 +353,31 @@ public class ServerDialogueHandler {
                 if (target == null || !target.isAlive() || target.isDeadOrDying() || target.level() != level || responder.distanceToSqr(target) > maxDistSq) return;
             }
             tryTriggerDialogue(responder, key, targetId);
-        });
+        }), delayMs, TimeUnit.MILLISECONDS);
     }
 
-    private enum ReflectState { UNINITIALIZED, READY, FAILED }
-    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    public static void handleClientRequest(ServerPlayer player, String key) {
+        if (player == null || !ALLOWED_CLIENT_KEYS.contains(key)) return;
+        if (!player.isAlive() || player.isDeadOrDying() || player.isCreative() || player.isSpectator() || !canSpeakUnderwater(player)) return;
+        if (!canTrigger(player, "net_say_rate", 500L)) return;
 
-    private static volatile ReflectState thirstReflectState = ReflectState.UNINITIALIZED;
-    private static net.minecraftforge.common.capabilities.Capability<?> serverThirstCap = null;
-    private static java.lang.reflect.Method serverGetThirstMethod = null;
-    private static final Map<UUID, Integer> LAST_PLAYER_THIRST = new ConcurrentHashMap<>();
-    private static final Map<UUID, Integer> LAST_PLAYER_HUNGER = new ConcurrentHashMap<>();
-
-    private static volatile ReflectState coldSweatReflectState = ReflectState.UNINITIALIZED;
-    private static java.lang.reflect.Method csGetTempMethod = null;
-    private static Object csBodyTrait = null;
-    private static final Map<UUID, Double> LAST_PLAYER_TEMP = new ConcurrentHashMap<>();
-
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Double getColdSweatBodyTemp(ServerPlayer player) {
-        if (!COLD_SWEAT_LOADED || player == null || coldSweatReflectState == ReflectState.FAILED) return null;
-        try {
-            if (coldSweatReflectState == ReflectState.UNINITIALIZED) {
-                Class<?> tempUtilClass = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature");
-                Class<?> traitClass = Class.forName("com.momosoftworks.coldsweat.api.util.Temperature$Trait");
-                try {
-                    csBodyTrait = Enum.valueOf((Class<Enum>) traitClass, "BODY");
-                } catch (IllegalArgumentException e) {
-                    csBodyTrait = Enum.valueOf((Class<Enum>) traitClass, "CORE");
-                }
-                csGetTempMethod = tempUtilClass.getMethod("get", LivingEntity.class, traitClass);
-                coldSweatReflectState = ReflectState.READY;
-            }
-            Object val = csGetTempMethod.invoke(null, player, csBodyTrait);
-            return (val instanceof Number n) ? n.doubleValue() : null;
-        } catch (Throwable t) {
-            coldSweatReflectState = ReflectState.FAILED;
-            LOGGER.warn("Roselogues: Cold Sweat temperature API unavailable, disabling temperature triggers.", t);
-            return null;
+        if ("hunger".equals(key) && player.getFoodData().getFoodLevel() > 6) return;
+        if ("warden_darkness".equals(key) && !player.hasEffect(MobEffects.DARKNESS)) return;
+        if ("poison".equals(key) && !player.hasEffect(MobEffects.POISON) && !player.hasEffect(MobEffects.WITHER)) return;
+        if ("scuba_dive".equals(key) && (!SCUBA_MOD_LOADED || !player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()))) return;
+        if ("drink_rain".equals(key) && (!COLD_SWEAT_LOADED || !player.level().isRainingAt(player.blockPosition().above()))) return;
+        if ("stuck".equals(key)) {
+            BlockState state = player.level().getBlockState(player.blockPosition());
+            if (!state.is(Blocks.COBWEB) && !state.is(Blocks.SWEET_BERRY_BUSH)) return;
         }
-    }
-
-    private static Integer getServerThirstLevel(ServerPlayer player) {
-        if (!THIRST_MOD_LOADED || player == null || thirstReflectState == ReflectState.FAILED) return null;
-        try {
-            if (thirstReflectState == ReflectState.UNINITIALIZED) {
-                Class<?> capsClass = Class.forName("cn.mlus.thirst.foundation.common.capability.ModCapabilities");
-                serverThirstCap = (net.minecraftforge.common.capabilities.Capability<?>) capsClass.getField("PLAYER_THIRST").get(null);
-                if (serverThirstCap == null) throw new IllegalStateException("PLAYER_THIRST capability is null");
-                thirstReflectState = ReflectState.READY;
-            }
-            final Integer[] result = {null};
-            player.getCapability(serverThirstCap).ifPresent(cap -> {
-                try {
-                    if (serverGetThirstMethod == null) {
-                        serverGetThirstMethod = cap.getClass().getMethod("getThirst");
-                    }
-                    Object val = serverGetThirstMethod.invoke(cap);
-                    if (val instanceof Number n) result[0] = n.intValue();
-                } catch (Throwable t) {
-                    thirstReflectState = ReflectState.FAILED;
-                    LOGGER.warn("Roselogues: Thirst capability read failed, disabling thirst triggers.", t);
-                }
-            });
-            return result[0];
-        } catch (Throwable t) {
-            thirstReflectState = ReflectState.FAILED;
-            LOGGER.warn("Roselogues: Thirst Was Reclaimed API unavailable, disabling thirst triggers.", t);
-            return null;
+        if ("freeze".equals(key) && !COLD_SWEAT_LOADED && player.getTicksFrozen() <= 0) return;
+        if ("darkness".equals(key)) {
+            ServerLevel lvl = player.serverLevel();
+            if (lvl.dimensionType().hasCeiling() || lvl.dimensionType().hasFixedTime()) return;
+            if (player.hasEffect(MobEffects.NIGHT_VISION)) return;
+            if (lvl.getBrightness(LightLayer.BLOCK, player.blockPosition()) > 4) return;
         }
+        tryTriggerDialogue(player, key);
     }
 
     private static int countServerTotems(Player player) {
@@ -517,30 +448,24 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onVialEntityLeave(EntityLeaveLevelEvent event) {
         if (!VIAL_MOD_LOADED || event.getLevel().isClientSide()) return;
-        if (event.getEntity().getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.DISCARDED && event.getEntity().getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.KILLED) return;
         if (!(event.getEntity() instanceof Projectile proj) || !(proj.getOwner() instanceof ServerPlayer thrower)) return;
 
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(proj.getType());
         if (entityId != null && "vialofrevival".equals(entityId.getNamespace())) {
             long now = System.currentTimeMillis();
-            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 550L);
+            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 1500L);
             synchronized (recentVialImpacts) {
                 recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
                 recentVialImpacts.add(impact);
             }
             MinecraftServer server = thrower.getServer();
             if (server != null) {
-                scheduleOnServerThread(server, 600L, () -> {
-                    boolean shouldTriggerMiss;
-                    synchronized (recentVialImpacts) {
-                        recentVialImpacts.remove(impact);
-                        shouldTriggerMiss = !impact.revivedSomeone;
-                    }
-                    if (shouldTriggerMiss) {
+                REPLY_SCHEDULER.schedule(() -> server.execute(() -> {
+                    if (!impact.revivedSomeone) {
                         ServerPlayer p = server.getPlayerList().getPlayer(impact.throwerUuid);
                         if (p != null && p.isAlive()) tryTriggerDialogue(p, "vial_miss");
                     }
-                });
+                }), 400L, TimeUnit.MILLISECONDS);
             }
         }
     }
@@ -556,21 +481,16 @@ public class ServerDialogueHandler {
 
         synchronized (recentVialImpacts) {
             recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
-            VialImpact best = null;
-            double bestDistSq = 256.0;
-            for (VialImpact impact : recentVialImpacts) {
-                if (impact.revivedSomeone || !impact.dim.equals(dim) || impact.throwerUuid.equals(revived.getUUID())) continue;
+            for (int i = recentVialImpacts.size() - 1; i >= 0; i--) {
+                VialImpact impact = recentVialImpacts.get(i);
+                if (!impact.dim.equals(dim) || impact.throwerUuid.equals(revived.getUUID())) continue;
                 double dx = revived.getX() - impact.x, dy = revived.getY() - impact.y, dz = revived.getZ() - impact.z;
-                double dSq = dx * dx + dy * dy + dz * dz;
-                if (dSq <= bestDistSq) {
-                    bestDistSq = dSq;
-                    best = impact;
+                if (dx * dx + dy * dy + dz * dz <= 256.0) {
+                    impact.revivedSomeone = true;
+                    reviverUuid = impact.throwerUuid;
+                    recentVialImpacts.remove(i);
+                    break;
                 }
-            }
-            if (best != null) {
-                best.revivedSomeone = true;
-                reviverUuid = best.throwerUuid;
-                recentVialImpacts.remove(best);
             }
         }
 
@@ -583,11 +503,7 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
-        if (event.getItem().isEdible()) {
-            tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
-        } else if (event.getItem().getUseAnimation() == net.minecraft.world.item.UseAnim.DRINK) {
-            tryTriggerDialogue(player, "drink");
-        }
+        if (event.getItem().isEdible()) tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
     }
 
     @SubscribeEvent
@@ -597,17 +513,15 @@ public class ServerDialogueHandler {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent
     public static void onBlockBroken(BlockEvent.BreakEvent event) {
-        if (event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
-        if (!player.hasCorrectToolForDrops(event.getState())) return;
+        if (!(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
         ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(event.getState().getBlock());
         if (RoseloguesConfig.COMMON.isValuableOre(blockId)) tryTriggerDialogue(player, "rare_ore", blockId);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.isCanceled() || event.getUseBlock() == net.minecraftforge.eventbus.api.Event.Result.DENY) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity container && hasUnopenedLootTable(container)) {
             tryTriggerDialogue(player, "loot_chest");
@@ -661,81 +575,19 @@ public class ServerDialogueHandler {
             }
         }
 
-        if (time % 100 == 0) {
-            String dimPrefix = level.dimension().location().toString() + ":";
-            java.util.Set<String> activeRaidKeys = new java.util.HashSet<>();
+        if (time % 100 == 0 && !level.players().isEmpty()) {
             for (ServerPlayer p : level.players()) {
                 if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
                 Raid raid = level.getRaidAt(p.blockPosition());
                 if (raid == null) continue;
-                String rKey = dimPrefix + raid.getId();
-                activeRaidKeys.add(rKey);
                 String currentRaidState = raid.isVictory() ? "victory" : (raid.isLoss() ? "defeat" : (raid.isActive() ? "active" : null));
                 if (currentRaidState == null) continue;
-                String prevRaidState = raidStateById.put(rKey, currentRaidState);
+                String prevRaidState = raidStateById.put(raid.getId(), currentRaidState);
                 if (!currentRaidState.equals(prevRaidState)) {
-                    boolean solo = !hasNearbyAlly(p);
-                    String triggerKey = switch (currentRaidState) {
-                        case "victory" -> solo ? "raid_victory_solo" : "raid_victory";
-                        case "defeat" -> solo ? "raid_defeat_solo" : "raid_defeat";
-                        default -> solo ? "raid_start_solo" : "raid_start";
-                    };
-                    for (ServerPlayer participant : level.players()) {
-                        if (!participant.isCreative() && !participant.isSpectator() && participant.isAlive() && level.getRaidAt(participant.blockPosition()) == raid) {
-                            tryTriggerDialogue(participant, triggerKey);
-                        }
-                    }
-                }
-            }
-            raidStateById.keySet().removeIf(k -> k.startsWith(dimPrefix) && !activeRaidKeys.contains(k));
-        }
-
-        if (COLD_SWEAT_LOADED && coldSweatReflectState != ReflectState.FAILED && time % 40 == 0 && !level.players().isEmpty()) {
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                Double curT = getColdSweatBodyTemp(p);
-                if (curT == null) continue;
-                Double prevT = LAST_PLAYER_TEMP.put(p.getUUID(), curT);
-                if (prevT != null) {
-                    if (curT >= 100.0 && prevT < 100.0) tryTriggerDialogue(p, "heat");
-                    else if (curT <= -100.0 && prevT > -100.0) tryTriggerDialogue(p, "freeze");
-                    else if (prevT >= 80.0 && curT <= 35.0) tryTriggerDialogue(p, "cool_down");
-                    else if (prevT <= -80.0 && curT >= -35.0) tryTriggerDialogue(p, "warm_up");
-                }
-            }
-        }
-
-        if (time % 40 == 0 && !level.players().isEmpty()) {
-            boolean canBeDark = !level.dimensionType().hasCeiling() && !level.dimensionType().hasFixedTime();
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                int curFood = p.getFoodData().getFoodLevel();
-                Integer prevFood = LAST_PLAYER_HUNGER.put(p.getUUID(), curFood);
-                if (prevFood != null && prevFood > 6 && curFood <= 6) {
-                    tryTriggerDialogue(p, "hunger");
-                }
-                BlockState state = level.getBlockState(p.blockPosition());
-                if (state.is(Blocks.COBWEB) || state.is(Blocks.SWEET_BERRY_BUSH)) {
-                    tryTriggerDialogue(p, "stuck");
-                }
-                if (canBeDark && !p.hasEffect(MobEffects.NIGHT_VISION) && level.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= 4 && level.getBrightness(LightLayer.SKY, p.blockPosition()) <= 4) {
-                    tryTriggerDialogue(p, "darkness");
-                }
-            }
-        }
-
-        if (THIRST_MOD_LOADED && thirstReflectState != ReflectState.FAILED && time % 40 == 0 && !level.players().isEmpty()) {
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                Integer cur = getServerThirstLevel(p);
-                if (cur == null) continue;
-                Integer prev = LAST_PLAYER_THIRST.put(p.getUUID(), cur);
-                if (prev != null) {
-                    if (cur > prev && !p.isUsingItem()) {
-                        tryTriggerDialogue(p, "hand");
-                    } else if (prev > 6 && cur <= 6) {
-                        tryTriggerDialogue(p, "thirst");
-                    }
+                    boolean solo = !hasNearbyAlly(p); String triggerKey = switch (currentRaidState) { case "victory" -> solo ? "raid_victory_solo" : "raid_victory"; case "defeat" -> solo ? "raid_defeat_solo" : "raid_defeat"; default -> solo ? "raid_start_solo" : "raid_start"; };
+                    tryTriggerDialogue(p, triggerKey);
+                    if (currentRaidState.equals("victory") || currentRaidState.equals("defeat")) raidStateById.remove(raid.getId());
+                    break;
                 }
             }
         }
@@ -800,7 +652,7 @@ public class ServerDialogueHandler {
                     if (6.0f >= remHp && isCombatOrFall) tryTriggerHelpOrSelf(player, "low_hp");
                     else if (dmgType.contains("cold") || dmgType.equals("freeze")) tryTriggerDialogue(player, "freeze");
                     else if (dmgType.contains("hot")) tryTriggerDialogue(player, "heat");
-                    else if ((dmgType.equals("fall") || dmgType.equals("stalagmite") || dmgType.equals("flyIntoWall")) && event.getAmount() >= 1.5f) tryTriggerDialogue(player, "fall");
+                    else if ((dmgType.equals("fall") || dmgType.equals("stalagmite") || dmgType.equals("flyIntoWall")) && event.getAmount() >= 3.0f) tryTriggerDialogue(player, "fall");
                     else if (dmgType.equals("inFire") || dmgType.equals("onFire") || dmgType.equals("lava") || dmgType.equals("hotFloor")) tryTriggerDialogue(player, "fire");
                     else if ((dmgType.equals("magic") || dmgType.equals("indirectMagic") || dmgType.equals("wither") || dmgType.equals("thorns")) && event.getAmount() >= 2.0f) tryTriggerDialogue(player, "magic");
                     else if ((source.getEntity() != null || dmgType.equals("arrow") || dmgType.equals("trident") || dmgType.equals("fireball") || dmgType.equals("mob_projectile")) && event.getAmount() >= 2.0f) tryTriggerDialogue(player, "hurt", attackerEntityId);
@@ -833,7 +685,6 @@ public class ServerDialogueHandler {
         ServerPlayer killer = (event.getSource().getEntity() instanceof ServerPlayer sp) ? sp : null;
 
         if (victim instanceof ServerPlayer deadPlayer && deadPlayer.level() instanceof ServerLevel level) {
-            ACTIVE_BANTER_TOPIC.remove(deadPlayer.getUUID());
             double radius = RoseloguesConfig.COMMON.hearRadius.get();
             double radiusSq = radius * radius;
             ServerPlayer closestAlly = null;
@@ -866,63 +717,24 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
-    public static void onEquipmentChange(net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent event) {
-        if (!SCUBA_MOD_LOADED) return;
-        if (event.getSlot() != EquipmentSlot.HEAD) return;
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
-        if (hasScubaHelmetEquipped(player) && player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) {
-            tryTriggerDialogue(player, "scuba_dive");
-        }
-    }
-
-    @SubscribeEvent
-    public static void onLivingBreathe(net.minecraftforge.event.entity.living.LivingBreatheEvent event) {
-        if (!SCUBA_MOD_LOADED) return;
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
-        if (player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()) && hasScubaHelmetEquipped(player)) {
-            tryTriggerDialogue(player, "scuba_dive");
-        }
-    }
-
-    @SubscribeEvent
-    public static void onEffectAdded(net.minecraftforge.event.entity.living.MobEffectEvent.Added event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
-        var effect = event.getEffectInstance().getEffect();
-        if (effect == MobEffects.POISON || effect == MobEffects.WITHER) {
-            tryTriggerDialogue(player, "poison");
-        } else if (effect == MobEffects.DARKNESS) {
-            tryTriggerDialogue(player, "warden_darkness");
-        }
-    }
-
-    @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.getEntity().getUUID();
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
-        LAST_PLAYER_THIRST.remove(uuid);
-        LAST_PLAYER_HUNGER.remove(uuid);
-        LAST_PLAYER_TEMP.remove(uuid);
-        GROUP_BANTER_CD.remove(uuid);
-        ACTIVE_BANTER_TOPIC.remove(uuid);
     }
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        for (ScheduledFuture<?> task : PENDING_TASKS) {
-            task.cancel(false);
-        }
-        PENDING_TASKS.clear();
-        playerCooldowns.clear();
-        playerProfiles.clear();
-        LAST_PLAYER_THIRST.clear();
-        LAST_PLAYER_HUNGER.clear();
-        LAST_PLAYER_TEMP.clear();
-        weatherStateByDim.clear();
-        raidStateById.clear();
-        GROUP_BANTER_CD.clear();
-        ACTIVE_BANTER_TOPIC.clear();
-        LAST_BANTER_TOPIC = -1;
+        playerCooldowns.clear(); playerProfiles.clear(); weatherStateByDim.clear(); raidStateById.clear();
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
+    }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onPlayerDeathEvent(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            RECENT_DEATHS.put(sp.getUUID(), System.currentTimeMillis());
+            ACTIVE_BANTER_TOPIC.remove(sp.getUUID());
+            ACTIVE_CONVERSATION_UNTIL.remove(sp.getUUID());
+        }
     }
 }

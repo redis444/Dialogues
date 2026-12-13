@@ -8,6 +8,7 @@
     "roselogues.config.trigger.hurt":  "Получение урона в бою",
     "roselogues.config.trigger.fall":  "Урон от падения",
     "roselogues.config.trigger.fire":  "Горение / урон от лавы",
+    "roselogues.config.trigger.drown":  "Утопление / удушье",
     "roselogues.config.trigger.explosion":  "Взрыв поблизости",
     "roselogues.config.trigger.magic":  "Урон от магии / иссушения / шипов",
     "roselogues.config.trigger.low_hp":  "Критически мало здоровья",
@@ -52,9 +53,7 @@
     "roselogues.config.trigger.reply_totem":  "Ответ на тотем союзника",
     "roselogues.config.trigger.vial_revive":  "Воскрешение союзника склянкой (Vial of Revival)",
     "roselogues.config.trigger.vial_miss":  "Бросок склянки воскрешения в пустоту",
-    "roselogues.config.enable_rosegold_lore":  "Включить лор сборки RoseGold",
-    "roselogues.config.trigger.solo_idle":  "Случайные мысли в одиночку",
-    "roselogues.config.trigger.scuba_dive":  "Погружение с аквалангом",
+    "roselogues.config.enable_rosegold_lore":  "Enable RoseGold Lore (Лор сборки RoseGold)",
     "roselogues.config.trigger.raid_start":  "Начало рейда (Мультиплеер)",
     "roselogues.config.trigger.raid_victory":  "Победа в рейде (Мультиплеер)",
     "roselogues.config.trigger.raid_defeat":  "Поражение в рейде (Мультиплеер)",
@@ -64,6 +63,5 @@
     "roselogues.config.trigger.attack_passive":  "Удар по мирному существу",
     "roselogues.config.trigger.reply_attack_passive":  "Ответ: Союзник ударил мирное существо",
     "roselogues.config.trigger.dimension_overworld":  "Возвращение в Верхний мир",
-    "roselogues.config.trigger.reply_dimension_overworld":  "Ответ: Возвращение в Верхний мир",
-    "roselogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Разрешить речь под водой без акваланга"
+    "roselogues.config.trigger.reply_dimension_overworld":  "Ответ: Возвращение в Верхний мир"
 }
