@@ -562,17 +562,6 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
-    public static void onDrinkByHand(PlayerInteractEvent.RightClickItem event) {
-        if (!THIRST_MOD_LOADED) return;
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
-        if (!player.isCrouching() || !player.getMainHandItem().isEmpty()) return;
-        net.minecraft.world.phys.HitResult hit = player.pick(5.0D, 0.0F, true);
-        if (hit instanceof net.minecraft.world.phys.BlockHitResult bhr && player.level().getFluidState(bhr.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
-            tryTriggerDialogue(player, "drink");
-        }
-    }
-
-    @SubscribeEvent
     public static void onItemBroken(PlayerDestroyItemEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !player.isCreative() && event.getOriginal().isDamageableItem()) {
             tryTriggerDialogue(player, "item_broken");
@@ -663,8 +652,12 @@ public class ServerDialogueHandler {
                 if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
                 int cur = getServerThirstLevel(p);
                 Integer prev = LAST_PLAYER_THIRST.put(p.getUUID(), cur);
-                if (cur <= 6 && (prev == null || prev > 6)) {
-                    tryTriggerDialogue(p, "thirst");
+                if (prev != null) {
+                    if (cur > prev) {
+                        tryTriggerDialogue(p, "drink");
+                    } else if (prev > 6 && cur <= 6) {
+                        tryTriggerDialogue(p, "thirst");
+                    }
                 }
             }
         }
