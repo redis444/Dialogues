@@ -1,17 +1,24 @@
 # Roselogues
 
-A client-server Minecraft Forge 1.20.1 mod that brings characters to life with contextual dialogue, typewriter text rendering, custom HEX colors, spatial 3D note-block voice audio, character personalities, and multi-turn ally conversations.
+A client-server Minecraft Forge 1.20.1 mod that brings your character to life with contextual reactions, typewriter subtitles, custom HEX colors, spatial 3D note-block voices, distinct personalities, and multi-turn ally conversations.
 
-## Features in 1.3.1
-* **Zero-Allocation Performance**: Cached configuration values, O(1) active dialogue filtering, and pooled render coordinates for high FPS/TPS stability.
-* **Character Personalities**: Choose between `DEFAULT`, `OPTIMIST`, `CYNIC`, `CAUTIOUS`, and `RECKLESS` profiles that dynamically shape solo lines, event replies, and every turn of multiplayer banter with live in-game synchronization.
-* **Coherent Multi-Turn Ally Banter & Solo Idle**: Topic-locked multi-turn conversations between nearby allies without topic repeats or overlapping speech queues, plus quiet solo thoughts when exploring alone.
-* **Per-Speaker Speech Queues & 3D Audio**: Independent per-player queues with priority interrupts for critical emergencies (`low_hp`, `totem_used`, `ally_death`), 3D spatial note-block voices for nearby players, and instant audio/subtitle mute on death.
-* **Custom ID Reactions**: Configure custom dialogue lines for specific mined ores, killed mobs, or attackers (`modid:id | Phrase`), or clear a category list to disable its default lines.
-* **Mod Integrations**: Native server-side event and API support for `Cold Sweat`, `Thirst Was Reclaimed`, `Scuba Gear`, `Hand Over Your Items`, and `Vial of Revival`.
-* **Underwater & Scuba Gear**: Characters cannot speak underwater by default unless wearing a `scuba_gear:scuba_helmet` (configurable via `allowUnderwaterSpeechWithoutScuba`).
-* **Configured GUI Enhancements**: Smooth sliders for enum and numeric settings, inline HEX color swatch button, and live Voice Preview button.
-* **Optional RoseGold Lore Pack**: Built-in modpack lore lines disabled by default in common config (`enable_rosegold_lore`).
+## Features
+* **65 Contextual Triggers**: Dynamic reactions to combat, low health, totems, raids, weather, dimensions, rare ores, loot chests, fishing, taming, hunger, darkness, and more — each individually toggleable with custom cooldowns and probabilities.
+* **Character Personalities**: Choose between `DEFAULT`, `OPTIMIST`, `CYNIC`, `CAUTIOUS`, and `RECKLESS` profiles that shape solo thoughts, event replies, and multi-turn ally banter with live server synchronization.
+* **Multi-Turn Ally Banter & Solo Thoughts**: Topic-locked 2–4 turn conversations between nearby allies without topic repeats or overlapping speech queues, plus quiet idle thoughts when exploring alone.
+* **Per-Speaker Queues & 3D Spatial Audio**: Independent per-player message queues with priority interrupts for emergencies (`low_hp`, `totem_used`, `ally_death`), 3D positional note-block voices for nearby players, and instant audio/subtitle mute on death.
+* **Full Singleplayer, LAN & Multiplayer Support**: Works out of the box in solo worlds, Open-to-LAN sessions, and dedicated servers with independent client toggles.
+* **Custom ID Reactions & Editable Phrase Pools**: Define custom lines for specific mined blocks, killed mobs, or attackers (`namespace:id | Phrase`), edit any built-in category in English or Russian, or clear a category list to disable its default lines.
+* **Optional Mod Integrations**: Native server-side compatibility for **Cold Sweat** (body temperature transitions), **Thirst Was Reclaimed** (dehydration, drinks, and hand-drinking), **Scuba Gear** (underwater speech rules & diving lines), **Hand Over Your Items** (item-gifting reactions), and **Vial of Revival** (revive & miss reactions).
+* **Underwater Speech Control**: Characters cannot speak underwater by default unless wearing a `scuba_gear:scuba_helmet` (configurable via `allowUnderwaterSpeechWithoutScuba`).
+* **Configured GUI Enhancements**: Smooth sliders for enum and numeric options, inline HEX color picker swatch, and live Voice Preview button (`▶ Voice`).
+* **Zero-Allocation Render Pipeline**: Cached configuration values, O(1) active dialogue checks, full Unicode/emoji support, and pooled render coordinates for high FPS and TPS stability.
+* **Optional RoseGold Lore Pack**: Built-in modpack lore lines disabled by default (`enable_rosegold_lore`).
+
+## Installation & Configuration
+1. Install **Minecraft 1.20.1** with **Minecraft Forge 47.4+**.
+2. Drop `roselogues-1.3.1.jar` into your `mods` folder (required on both client and server).
+3. Customize settings in `config/roselogues-common.toml` and `config/roselogues-client.toml` (or in-game via **Configured**).
 
 ## License
-MIT License - Created by 1accpermonth.
+MIT License — Created by **1accpermonth**.
