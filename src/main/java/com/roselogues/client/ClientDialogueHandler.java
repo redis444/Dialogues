@@ -137,22 +137,6 @@ public class ClientDialogueHandler {
             mc.getSoundManager().stop(lastPlayedSound.getLocation(), SoundSource.MASTER);
         }
     }
-    private static long lastRainDrinkSentMs = 0L;
-
-    @SubscribeEvent
-    public static void onClientPlaySound(net.minecraftforge.client.event.sound.PlaySoundEvent event) {
-        if (event.getSound() == null) return;
-        if (!"minecraft:entity.generic.drink".equals(event.getSound().getLocation().toString())) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || !isDialogueAllowedInCurrentMode(mc)) return;
-        if (!mc.player.getMainHandItem().isEmpty()) return;
-        if (!mc.level.isRainingAt(mc.player.blockPosition().above())) return;
-        long now = System.currentTimeMillis();
-        if (now - lastRainDrinkSentMs < 3000L) return;
-        lastRainDrinkSentMs = now;
-        com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientSayPacket("drink_rain"));
-    }
-
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;

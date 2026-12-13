@@ -524,6 +524,17 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
+    public static void onSoundAtEntity(net.minecraftforge.event.PlayLevelSoundEvent.AtEntity event) {
+        if (!THIRST_MOD_LOADED) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        if (event.getSound() == null || event.getSound().value() != net.minecraft.sounds.SoundEvents.GENERIC_DRINK) return;
+        if (player.isUsingItem()) return;
+        if (player.level().isRainingAt(player.blockPosition().above())) {
+            tryTriggerDialogue(player, "drink_rain");
+        }
+    }
+
+    @SubscribeEvent
     public static void onItemBroken(PlayerDestroyItemEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !player.isCreative() && event.getOriginal().isDamageableItem()) {
             tryTriggerDialogue(player, "item_broken");
