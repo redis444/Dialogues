@@ -100,6 +100,7 @@ public class ServerDialogueHandler {
     private static final Map<Integer, String> raidStateById = new ConcurrentHashMap<>();
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
+    private static final java.util.Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> RECENT_DEATHS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> ACTIVE_CONVERSATION_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
