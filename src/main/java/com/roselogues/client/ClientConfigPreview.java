@@ -188,7 +188,7 @@ public class ClientConfigPreview {
                         if (constants != null && constants.length >= 2) {
                             mainW.visible = false;
                             mainW.active = false;
-                            int sliderWidth = mainW.getWidth(); int rightEdge = mainW.getX() + sliderWidth;
+                            sliderWidth = mainW.getWidth(); int rightEdge = mainW.getX() + sliderWidth;
 
                             ForgeSlider slider = new ForgeSlider(
                                     rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
@@ -214,7 +214,7 @@ public class ClientConfigPreview {
                         int precision = r.isInt ? 0 : 2;
                         mainW.visible = false;
                         mainW.active = false;
-                        int sliderWidth = mainW.getWidth(); int rightEdge = mainW.getX() + sliderWidth;
+                        sliderWidth = mainW.getWidth(); int rightEdge = mainW.getX() + sliderWidth;
 
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
