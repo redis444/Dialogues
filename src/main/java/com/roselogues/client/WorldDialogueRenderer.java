@@ -169,24 +169,28 @@ public class WorldDialogueRenderer {
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
 
-        Component ownComponent = ClientDialogueHandler.getOwnVisibleComponent();
-        if (ownComponent.getString().isEmpty() && !hasActiveProjections) return;
-
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+
+        List<FormattedCharSequence> ownLines = ClientDialogueHandler.getOwnWrappedLines(mc);
+        if (ownLines.isEmpty() && !hasActiveProjections) return;
 
         GuiGraphics guiGraphics = event.getGuiGraphics();
         Font font = mc.font;
         long nowMs = System.currentTimeMillis();
         int baseRgb = RoseloguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF;
 
-        if (ownComponent != null) {
+        if (!ownLines.isEmpty()) {
             int alpha = ClientDialogueHandler.getOwnAlpha();
             if (alpha > 4) {
                 int color = ((alpha & 0xFF) << 24) | baseRgb;
                 int centerX = mc.getWindow().getGuiScaledWidth() / 2;
                 int bottomY = mc.getWindow().getGuiScaledHeight() - getDynamicBottomOffset(mc, nowMs);
-                guiGraphics.drawCenteredString(font, ownComponent, centerX, bottomY, color);
+                int totalLines = ownLines.size();
+                int topY = bottomY - ((totalLines - 1) * 10);
+                for (int i = 0; i < totalLines; i++) {
+                    guiGraphics.drawCenteredString(font, ownLines.get(i), centerX, topY + i * 10, color);
+                }
             }
         }
 
@@ -211,13 +215,18 @@ public class WorldDialogueRenderer {
                 if (alpha <= 4) continue;
                 int color = ((alpha & 0xFF) << 24) | baseRgb;
 
-                int lineCount = Math.min(lines.size(), 3);
+                int lineCount = lines.size();
                 int startY = -((lineCount - 1) * 5);
+                Component speakerNameComponent = ClientDialogueHandler.getSpeakerNameComponent(uuid);
 
                 poseStack.pushPose();
                 poseStack.translate(pos.x, pos.y, 0.0f);
                 if (scale != 1.0f) poseStack.scale(scale, scale, 1.0f);
 
+                if (speakerNameComponent != null) {
+                    int nameColor = ((alpha & 0xFF) << 24) | 0xD8D8D8;
+                    guiGraphics.drawCenteredString(font, speakerNameComponent, 0, startY - 12, nameColor);
+                }
                 for (int i = 0; i < lineCount; i++) {
                     guiGraphics.drawCenteredString(font, lines.get(i), 0, startY + i * 10, color);
                 }
