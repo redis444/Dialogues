@@ -201,12 +201,12 @@
                                  "Oh no... that was my fault..."
                              ],
                "idle_chat":  [
-                                 "A little too quiet out here... makes me nervous.",
-                                 "Wonder if there\u0027s a village or dungeon somewhere ahead.",
-                                 "My boots are worn out, could really use a break soon.",
-                                 "Look at that sky... hope it doesn\u0027t start pouring.",
-                                 "Hard to believe we\u0027re still standing after all this.",
-                                 "Did you hear that noise just now, or is it just me?"
+                                 "Kinda quiet out here... almost too quiet.",
+                                 "Think there\u0027s a village or a cave anywhere nearby?",
+                                 "Man, my legs are tired. Wouldn\u0027t mind a quick break.",
+                                 "Look at those clouds... hope we don\u0027t get rained on.",
+                                 "Still crazy we haven\u0027t died out here yet.",
+                                 "Hold up, did you hear that just now?"
                              ],
                "call_help":  [
                                  "Help! I\u0027m in trouble over here!",
@@ -333,25 +333,28 @@
                                      "Come on, hit harder!"
                                  ],
                "banter_step_3":  [
-                                     "Good, let\u0027s stick together and watch the shadows.",
+                                     "Got it. Stick close so we don\u0027t get separated.",
                                      "Lead the way, I\u0027m right behind you.",
-                                     "Sounds like a solid plan to me.",
-                                     "Just don\u0027t complain if we get soaked!",
-                                     "Here\u0027s to surviving another day!",
-                                     "Fair enough, let\u0027s not stick around to find out."
+                                     "Sounds good to me. Let\u0027s keep our eyes peeled.",
+                                     "Just don\u0027t start complaining when we\u0027re soaked!",
+                                     "True that. Just gotta keep it up!",
+                                     "Good call, let\u0027s keep moving anyway."
                                  ],
                "banter_step_4":  [
-                                     "Fair point. Let\u0027s keep moving.",
-                                     "Alright, alright, eyes open.",
-                                     "Lead the way then."
+                                     "Nothing\u0027s sneaking up on us today.",
+                                     "Always ready! Let\u0027s see what we find.",
+                                     "Deal. I\u0027ll keep watch while we rest.",
+                                     "Fair enough, no complaining!",
+                                     "Nothing\u0027s stopping us now!",
+                                     "Agreed, let\u0027s not stick around to find out."
                                  ],
                "banter_step_2":  [
-                                     "Stay sharp, I\u0027m watching our backs just in case.",
-                                     "Only one way to find out — let\u0027s keep moving!",
-                                     "Agreed, let\u0027s find a safe spot to catch our breath.",
-                                     "A little rain won\u0027t slow us down, keep going.",
-                                     "We make a pretty good team, that\u0027s why!",
-                                     "Probably just the wind... keep your weapon ready anyway."
+                                     "Yeah, keep your eyes open just in case.",
+                                     "No idea, let\u0027s check over that ridge.",
+                                     "Same here. Let\u0027s find somewhere safe to sit for a bit.",
+                                     "Eh, a little rain won\u0027t hurt us.",
+                                     "Hey, we make a pretty solid team!",
+                                     "Probably just the wind... still, stay ready."
                                  ],
                "raid_defeat_solo":  [
                                         "No... I failed to protect them.",
@@ -680,12 +683,12 @@
                                  "Ох нет... это моя вина..."
                              ],
                "idle_chat":  [
-                                 "Что-то слишком тихо вокруг... настораживает.",
-                                 "Интересно, есть ли впереди деревня или данж?",
-                                 "Ноги уже гудят, не помешал бы небольшой привал.",
-                                 "Посмотри на небо... хоть бы ливень не начался.",
-                                 "Даже не верится, что мы всё ещё на ногах после всего этого.",
-                                 "Ты слышал этот звук только что, или мне показалось?"
+                                 "Что-то прям слишком тихо вокруг... не нравится мне это.",
+                                 "Как думаешь, деревня или пещера где-нибудь рядом есть?",
+                                 "Уф, ноги уже гудят. Не помешало бы немного передохнуть.",
+                                 "Глянь на тучи... хоть бы под ливень не попасть.",
+                                 "Всё ещё удивляюсь, что мы до сих пор живы.",
+                                 "Стоп, ты тоже это слышал?"
                              ],
                "call_help":  [
                                  "Помогите! Я тут влип!",
@@ -812,25 +815,28 @@
                                      "Давай, бей сильнее!"
                                  ],
                "banter_step_3":  [
-                                     "Это правильно, держимся вместе и следим за тенями.",
+                                     "Понял. Держимся рядом, чтобы не потеряться.",
                                      "Веди, я прямо за тобой.",
-                                     "Отличный план, так и сделаем.",
-                                     "Только потом не жалуйся, если промокнем!",
-                                     "За то, чтобы прожить ещё один день!",
-                                     "Точно, не будем задерживаться, чтобы проверять."
+                                     "Отлично, только без лишнего шума.",
+                                     "Только потом не ной, когда промокнем!",
+                                     "Это точно. Главное — не сбавлять темп!",
+                                     "Да, лучше пойдём отсюда подальше."
                                  ],
                "banter_step_4":  [
-                                     "Справедливо. Двигаем дальше.",
-                                     "Ладно-ладно, смотрим в оба.",
-                                     "Тогда веди, командир."
+                                     "Мимо нас сегодня никто не проскочит.",
+                                     "Всегда готов! Посмотрим, что найдём.",
+                                     "Договорились, я пока покараулю.",
+                                     "По рукам! Никто не ноет.",
+                                     "Нас теперь ничто не остановит!",
+                                     "Верно, не будем проверять, что это было."
                                  ],
                "banter_step_2":  [
-                                     "Не расслабляйся, я прикрываю спину.",
-                                     "Есть только один способ узнать — идём дальше!",
-                                     "Согласен, найдём тихое место и переведём дух.",
-                                     "Небольшой дождь нас не остановит, двигаемся.",
-                                     "Просто мы отличная команда, вот и всё!",
-                                     "Наверное, просто ветер... но оружие держи наготове."
+                                     "Ага, смотри в оба на всякий случай.",
+                                     "Хз, давай глянем за тем холмом.",
+                                     "Я только за. Найдём безопасное место и присядем.",
+                                     "Да ладно, не сахарные, не растаем.",
+                                     "Так мы просто отлично сработались!",
+                                     "Наверное, просто ветер... но оружие не убирай."
                                  ],
                "raid_defeat_solo":  [
                                         "Нет... я не смог их защитить.",
