@@ -101,6 +101,7 @@ public class ServerDialogueHandler {
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
     private static final java.util.Map<UUID, Long> GROUP_BANTER_CD = new java.util.concurrent.ConcurrentHashMap<>();
+    private static volatile int LAST_BANTER_TOPIC = -1;
     private static final java.util.Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> RECENT_DEATHS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
@@ -266,7 +267,7 @@ public class ServerDialogueHandler {
         double radius = RoseloguesConfig.COMMON.hearRadius.get();
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
-        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { long nowB = System.currentTimeMillis(); for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) { if (nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return; GROUP_BANTER_CD.put(sp.getUUID(), nowB + 45000L); } } ACTIVE_BANTER_TOPIC.put(sender.getUUID(), phraseIndex); }
+        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { long nowB = System.currentTimeMillis(); for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) { if (nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return; GROUP_BANTER_CD.put(sp.getUUID(), nowB + 45000L); } } int topicIdx = Math.floorMod(phraseIndex, 6); if (topicIdx == LAST_BANTER_TOPIC) { phraseIndex++; topicIdx = Math.floorMod(phraseIndex, 6); } LAST_BANTER_TOPIC = topicIdx; ACTIVE_BANTER_TOPIC.put(sender.getUUID(), phraseIndex); }
 
         ServerBroadcastPacket packet = new ServerBroadcastPacket(
                 key, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
