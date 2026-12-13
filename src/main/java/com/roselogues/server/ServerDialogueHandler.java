@@ -377,12 +377,43 @@ public class ServerDialogueHandler {
         });
     }
 
+    private static boolean serverThirstReflectInit = false;
+    private static net.minecraftforge.common.capabilities.Capability<?> serverThirstCap = null;
+    private static java.lang.reflect.Method serverGetThirstMethod = null;
+    private static final Map<UUID, Integer> LAST_PLAYER_THIRST = new ConcurrentHashMap<>();
+
+    private static int getServerThirstLevel(ServerPlayer player) {
+        if (!THIRST_MOD_LOADED || player == null) return 20;
+        try {
+            if (!serverThirstReflectInit) {
+                serverThirstReflectInit = true;
+                Class<?> capsClass = Class.forName("cn.mlus.thirst.foundation.common.capability.ModCapabilities");
+                serverThirstCap = (net.minecraftforge.common.capabilities.Capability<?>) capsClass.getField("PLAYER_THIRST").get(null);
+            }
+            if (serverThirstCap == null) return 20;
+            final int[] result = {20};
+            player.getCapability(serverThirstCap).ifPresent(cap -> {
+                try {
+                    if (serverGetThirstMethod == null) {
+                        serverGetThirstMethod = cap.getClass().getMethod("getThirst");
+                    }
+                    Object val = serverGetThirstMethod.invoke(cap);
+                    if (val instanceof Number n) result[0] = n.intValue();
+                } catch (Throwable ignored) {}
+            });
+            return result[0];
+        } catch (Throwable ignored) {
+            return 20;
+        }
+    }
+
     public static void handleClientRequest(ServerPlayer player, String key) {
         if (player == null || !ALLOWED_CLIENT_KEYS.contains(key)) return;
         if (!player.isAlive() || player.isDeadOrDying() || player.isCreative() || player.isSpectator() || !canSpeakUnderwater(player)) return;
         if (!canTrigger(player, "net_say_rate", 500L)) return;
 
         if ("hunger".equals(key) && player.getFoodData().getFoodLevel() > 6) return;
+        if ("thirst".equals(key) && (!THIRST_MOD_LOADED || getServerThirstLevel(player) > 6)) return;
         if ("warden_darkness".equals(key) && !player.hasEffect(MobEffects.DARKNESS)) return;
         if ("poison".equals(key) && !player.hasEffect(MobEffects.POISON) && !player.hasEffect(MobEffects.WITHER)) return;
         if ("scuba_dive".equals(key) && (!SCUBA_MOD_LOADED || !player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()))) return;
@@ -523,7 +554,22 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
-        if (event.getItem().isEdible()) tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
+        if (event.getItem().isEdible()) {
+            tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
+        } else if (event.getItem().getUseAnimation() == net.minecraft.world.item.UseAnim.DRINK) {
+            tryTriggerDialogue(player, "drink");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDrinkByHand(PlayerInteractEvent.RightClickItem event) {
+        if (!THIRST_MOD_LOADED) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
+        if (!player.isCrouching() || !player.getMainHandItem().isEmpty()) return;
+        net.minecraft.world.phys.BlockHitResult hit = net.minecraft.world.item.Item.getPlayerPOVHitResult(player.level(), player, net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY);
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && player.level().getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
+            tryTriggerDialogue(player, "drink");
+        }
     }
 
     @SubscribeEvent
@@ -608,6 +654,17 @@ public class ServerDialogueHandler {
                     tryTriggerDialogue(p, triggerKey);
                     if (currentRaidState.equals("victory") || currentRaidState.equals("defeat")) raidStateById.remove(raid.getId());
                     break;
+                }
+            }
+        }
+
+        if (THIRST_MOD_LOADED && time % 40 == 0 && !level.players().isEmpty()) {
+            for (ServerPlayer p : level.players()) {
+                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+                int cur = getServerThirstLevel(p);
+                Integer prev = LAST_PLAYER_THIRST.put(p.getUUID(), cur);
+                if (cur <= 6 && (prev == null || prev > 6)) {
+                    tryTriggerDialogue(p, "thirst");
                 }
             }
         }
@@ -761,6 +818,7 @@ public class ServerDialogueHandler {
         UUID uuid = event.getEntity().getUUID();
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
+        LAST_PLAYER_THIRST.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid);
     }
@@ -773,6 +831,7 @@ public class ServerDialogueHandler {
         PENDING_TASKS.clear();
         playerCooldowns.clear();
         playerProfiles.clear();
+        LAST_PLAYER_THIRST.clear();
         weatherStateByDim.clear();
         raidStateById.clear();
         GROUP_BANTER_CD.clear();
