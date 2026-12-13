@@ -163,15 +163,19 @@ public class ServerDialogueHandler {
             "minecraft:chicken", "minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:rabbit", "minecraft:cod", "minecraft:salmon"
     );
 
-    public static boolean canSpeakUnderwater(Player player) {
-        if (!player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) return true;
-        if (!SCUBA_MOD_LOADED) return false;
+    public static boolean hasScubaHelmetEquipped(Player player) {
+        if (!SCUBA_MOD_LOADED || player == null) return false;
         if (!scubaItemChecked) {
             scubaItemChecked = true;
             cachedScubaHelmet = ForgeRegistries.ITEMS.getValue(new ResourceLocation("scuba_gear", "scuba_helmet"));
         }
         if (cachedScubaHelmet == null || cachedScubaHelmet == Items.AIR) return false;
         return player.getItemBySlot(EquipmentSlot.HEAD).is(cachedScubaHelmet);
+    }
+
+    public static boolean canSpeakUnderwater(Player player) {
+        if (!player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) return true;
+        return hasScubaHelmetEquipped(player);
     }
 
     private static boolean areAllies(Player a, Player b) {
@@ -731,6 +735,25 @@ public class ServerDialogueHandler {
             if (m.isAlive() && !m.getUUID().equals(vUuid) && m.getTarget() != null && m.getTarget().getUUID().equals(kUuid)) return;
         }
         tryTriggerDialogue(killer, "victory", victimId);
+    }
+
+    @SubscribeEvent
+    public static void onEquipmentChange(net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent event) {
+        if (!SCUBA_MOD_LOADED) return;
+        if (event.getSlot() != EquipmentSlot.HEAD) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        if (hasScubaHelmetEquipped(player) && player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) {
+            tryTriggerDialogue(player, "scuba_dive");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingBreathe(net.minecraftforge.event.entity.living.LivingBreatheEvent event) {
+        if (!SCUBA_MOD_LOADED) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        if (player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()) && hasScubaHelmetEquipped(player)) {
+            tryTriggerDialogue(player, "scuba_dive");
+        }
     }
 
     @SubscribeEvent

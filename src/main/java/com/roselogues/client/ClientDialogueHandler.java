@@ -123,11 +123,42 @@ public class ClientDialogueHandler {
         playSpeechSound(mc, speakerId, voiceType, voicePitch);
     }
 
+    private static final boolean CLIENT_THIRST_LOADED = net.minecraftforge.fml.ModList.get().isLoaded("thirst");
+    private static boolean thirstReflectInit = false;
+    private static net.minecraftforge.common.capabilities.Capability<?> thirstCapability = null;
+    private static java.lang.reflect.Method getThirstMethod = null;
+
+    private static void checkThirstAndTrigger(Minecraft mc) {
+        if (!CLIENT_THIRST_LOADED || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) return;
+        try {
+            if (!thirstReflectInit) {
+                thirstReflectInit = true;
+                Class<?> capsClass = Class.forName("cn.mlus.thirst.foundation.common.capability.ModCapabilities");
+                java.lang.reflect.Field f = capsClass.getField("PLAYER_THIRST");
+                thirstCapability = (net.minecraftforge.common.capabilities.Capability<?>) f.get(null);
+            }
+            if (thirstCapability == null) return;
+            mc.player.getCapability(thirstCapability).ifPresent(cap -> {
+                try {
+                    if (getThirstMethod == null) {
+                        getThirstMethod = cap.getClass().getMethod("getThirst");
+                    }
+                    Object val = getThirstMethod.invoke(cap);
+                    if (val instanceof Number n && n.intValue() <= 6) {
+                        com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientSayPacket("thirst"));
+                    }
+                } catch (Throwable ignored) {}
+            });
+        } catch (Throwable ignored) {}
+    }
+
     private static boolean isDialogueAllowedInCurrentMode(Minecraft mc) {
         if (mc == null) return false;
-        return mc.hasSingleplayerServer()
-                ? RoseloguesConfig.CLIENT.enableInSingleplayer.get()
-                : RoseloguesConfig.CLIENT.enableInMultiplayer.get();
+        boolean isMultiplayer = !mc.hasSingleplayerServer()
+                || (mc.getSingleplayerServer() != null && mc.getSingleplayerServer().isPublished());
+        return isMultiplayer
+                ? RoseloguesConfig.CLIENT.enableInMultiplayer.get()
+                : RoseloguesConfig.CLIENT.enableInSingleplayer.get();
     }
 
     public static void clearAll(Minecraft mc) {
@@ -145,7 +176,7 @@ public class ClientDialogueHandler {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
-        if (++syncCheckTicks >= 20) { syncCheckTicks = 0; String curV = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(java.util.Locale.ROOT); float curP = RoseloguesConfig.CLIENT.voicePitch.get().floatValue(); String curPers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(java.util.Locale.ROOT); if (!curV.equals(lastSyncedVoice) || curP != lastSyncedPitch || !curPers.equals(lastSyncedPers)) { lastSyncedVoice = curV; lastSyncedPitch = curP; lastSyncedPers = curPers; syncVoiceToServer(); } }
+        if (++syncCheckTicks >= 20) { syncCheckTicks = 0; String curV = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(java.util.Locale.ROOT); float curP = RoseloguesConfig.CLIENT.voicePitch.get().floatValue(); String curPers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(java.util.Locale.ROOT); if (!curV.equals(lastSyncedVoice) || curP != lastSyncedPitch || !curPers.equals(lastSyncedPers)) { lastSyncedVoice = curV; lastSyncedPitch = curP; lastSyncedPers = curPers; syncVoiceToServer(); } checkThirstAndTrigger(mc); }
         if (mc.isPaused()) return;
 
         int typingSpeed = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get());
