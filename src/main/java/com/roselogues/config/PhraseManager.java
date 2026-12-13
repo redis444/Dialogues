@@ -114,32 +114,34 @@ public class PhraseManager {
             }
         }
 
-        boolean isBanterCat = "idle_chat".equals(category) || category.startsWith("banter_step_"); Map<String, Map<String, List<String>>> srcMap = isBanterCat ? defaultPhrases : activePhrases; Map<String, List<String>> langMap = srcMap.getOrDefault(lang, srcMap.get("en"));
+        boolean isBanterCat = "idle_chat".equals(category) || category.startsWith("banter_step_");
+        Map<String, List<String>> langMap = activePhrases.getOrDefault(lang, activePhrases.get("en"));
         if (langMap == null) return null;
 
-        List<String> pool = new ArrayList<>();
+        List<String> basePool = List.of();
         if (personality != null && !"default".equalsIgnoreCase(personality)) {
             List<String> persList = langMap.get(category + "_" + personality.toLowerCase(Locale.ROOT));
             if (persList != null && !persList.isEmpty()) {
-                pool.addAll(persList);
+                basePool = persList;
             }
         }
-        if (pool.isEmpty()) {
+        if (basePool.isEmpty()) {
             List<String> baseList = langMap.get(category);
-            if (baseList != null) pool.addAll(baseList);
+            if (baseList != null) basePool = baseList;
         }
 
-        if (RoseloguesConfig.COMMON.enableRoseGoldLore.get() && !"idle_chat".equals(category) && !category.startsWith("banter_step_")) {
+        if (RoseloguesConfig.COMMON.enableRoseGoldLore.get() && !isBanterCat) {
             Map<String, List<String>> loreLang = roseGoldLorePhrases.getOrDefault(lang, roseGoldLorePhrases.get("en"));
-            if (loreLang != null) {
-                List<String> loreList = loreLang.get(category);
-                if (loreList != null && !loreList.isEmpty()) {
-                    pool.addAll(loreList);
-                }
+            List<String> loreList = (loreLang != null) ? loreLang.get(category) : null;
+            if (loreList != null && !loreList.isEmpty()) {
+                List<String> combined = new ArrayList<>(basePool.size() + loreList.size());
+                combined.addAll(basePool);
+                combined.addAll(loreList);
+                return combined.get(Math.floorMod(seedIndex, combined.size()));
             }
         }
 
-        if (pool.isEmpty()) return null;
-        return pool.get(Math.floorMod(seedIndex, pool.size()));
+        if (basePool.isEmpty()) return null;
+        return basePool.get(Math.floorMod(seedIndex, basePool.size()));
     }
 }

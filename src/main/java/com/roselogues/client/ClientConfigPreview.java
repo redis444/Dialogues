@@ -133,14 +133,25 @@ public class ClientConfigPreview {
         try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
 
-    @SubscribeEvent
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public static void onScreenInit(ScreenEvent.Init.Post event) {
+    private static void clearTrackedState() {
         overlays.clear();
         activeListHandler = null;
         activeColorButton = null;
         activeColorWidget = null;
         activeColorHolder = null;
+    }
+
+    @SubscribeEvent
+    public static void onScreenClosing(ScreenEvent.Closing event) {
+        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen())) {
+            clearTrackedState();
+        }
+    }
+
+    @SubscribeEvent
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void onScreenInit(ScreenEvent.Init.Post event) {
+        clearTrackedState();
         if (!CONFIGURED_LOADED) return;
         setup();
 
@@ -353,7 +364,7 @@ public class ClientConfigPreview {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || previewNotesLeft <= 0 || previewSound == null) return;
-        if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewTickCounter <= 0) {
+        if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; } if (previewTickCounter <= 0) {
             float pitch = previewBasePitch + RNG.nextFloat() * 0.12f;
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(previewSound, pitch, previewVolume));
             previewNotesLeft--;

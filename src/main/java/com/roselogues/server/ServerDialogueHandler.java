@@ -65,6 +65,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -100,17 +101,32 @@ public class ServerDialogueHandler {
     private static final Map<Integer, String> raidStateById = new ConcurrentHashMap<>();
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
-    private static final java.util.Map<UUID, Long> GROUP_BANTER_CD = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>();
     private static volatile int LAST_BANTER_TOPIC = -1;
-    private static final java.util.Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Map<UUID, Long> RECENT_DEATHS = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.Map<UUID, Long> ACTIVE_CONVERSATION_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
     private static final ScheduledExecutorService REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "Roselogues-ReplyScheduler");
         t.setDaemon(true);
         return t;
     });
+    private static final Set<ScheduledFuture<?>> PENDING_TASKS = ConcurrentHashMap.newKeySet();
+
+    private static void scheduleOnServerThread(MinecraftServer server, long delayMs, Runnable task) {
+        if (server == null || !server.isRunning()) return;
+        final ScheduledFuture<?>[] holder = new ScheduledFuture<?>[1];
+        ScheduledFuture<?> future = REPLY_SCHEDULER.schedule(() -> {
+            try {
+                if (server.isRunning()) {
+                    server.execute(task);
+                }
+            } finally {
+                if (holder[0] != null) PENDING_TASKS.remove(holder[0]);
+            }
+        }, delayMs, TimeUnit.MILLISECONDS);
+        holder[0] = future;
+        if (future.isDone()) PENDING_TASKS.remove(future);
+        else PENDING_TASKS.add(future);
+    }
 
     private static Field lootTableField = null;
     private static boolean lootFieldChecked = false;
@@ -310,7 +326,7 @@ public class ServerDialogueHandler {
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
-        REPLY_SCHEDULER.schedule(() -> server.execute(() -> {
+        scheduleOnServerThread(server, delayMs, () -> {
             if (!RoseloguesConfig.COMMON.isTriggerEnabled("idle_chat")) return;
             ServerPlayer prevSpeaker = level.getServer().getPlayerList().getPlayer(lastSpeakerUuid);
             if (prevSpeaker == null || !prevSpeaker.isAlive() || prevSpeaker.level() != level) return;
@@ -335,7 +351,7 @@ public class ServerDialogueHandler {
 
             tryTriggerDialogue(nextSpeaker, "banter_step_" + turnNumber, null);
             if (turnNumber < maxTurns) scheduleBanterTurn(server, level, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq);
-        }), delayMs, TimeUnit.MILLISECONDS);
+        });
     }
 
     private static void scheduleDelayedDialogue(MinecraftServer server, ServerLevel level, UUID responderUuid,
@@ -345,7 +361,7 @@ public class ServerDialogueHandler {
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
-        REPLY_SCHEDULER.schedule(() -> server.execute(() -> {
+        scheduleOnServerThread(server, delayMs, () -> {
             ServerPlayer responder = level.getServer().getPlayerList().getPlayer(responderUuid);
             if (responder == null || !responder.isAlive() || responder.isDeadOrDying() || responder.level() != level) return;
             if (targetUuid != null) {
@@ -353,7 +369,7 @@ public class ServerDialogueHandler {
                 if (target == null || !target.isAlive() || target.isDeadOrDying() || target.level() != level || responder.distanceToSqr(target) > maxDistSq) return;
             }
             tryTriggerDialogue(responder, key, targetId);
-        }), delayMs, TimeUnit.MILLISECONDS);
+        });
     }
 
     public static void handleClientRequest(ServerPlayer player, String key) {
@@ -460,7 +476,7 @@ public class ServerDialogueHandler {
             }
             MinecraftServer server = thrower.getServer();
             if (server != null) {
-                REPLY_SCHEDULER.schedule(() -> server.execute(() -> {
+                scheduleOnServerThread(server, 400L, () -> {
                     if (!impact.revivedSomeone) {
                         ServerPlayer p = server.getPlayerList().getPlayer(impact.throwerUuid);
                         if (p != null && p.isAlive()) tryTriggerDialogue(p, "vial_miss");
@@ -685,6 +701,7 @@ public class ServerDialogueHandler {
         ServerPlayer killer = (event.getSource().getEntity() instanceof ServerPlayer sp) ? sp : null;
 
         if (victim instanceof ServerPlayer deadPlayer && deadPlayer.level() instanceof ServerLevel level) {
+            ACTIVE_BANTER_TOPIC.remove(deadPlayer.getUUID());
             double radius = RoseloguesConfig.COMMON.hearRadius.get();
             double radiusSq = radius * radius;
             ServerPlayer closestAlly = null;
@@ -721,20 +738,23 @@ public class ServerDialogueHandler {
         UUID uuid = event.getEntity().getUUID();
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
+        GROUP_BANTER_CD.remove(uuid);
+        ACTIVE_BANTER_TOPIC.remove(uuid);
     }
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        playerCooldowns.clear(); playerProfiles.clear(); weatherStateByDim.clear(); raidStateById.clear();
-        synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
-    }
-
-    @net.minecraftforge.eventbus.api.SubscribeEvent
-    public static void onPlayerDeathEvent(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) {
-            RECENT_DEATHS.put(sp.getUUID(), System.currentTimeMillis());
-            ACTIVE_BANTER_TOPIC.remove(sp.getUUID());
-            ACTIVE_CONVERSATION_UNTIL.remove(sp.getUUID());
+        for (ScheduledFuture<?> task : PENDING_TASKS) {
+            task.cancel(false);
         }
+        PENDING_TASKS.clear();
+        playerCooldowns.clear();
+        playerProfiles.clear();
+        weatherStateByDim.clear();
+        raidStateById.clear();
+        GROUP_BANTER_CD.clear();
+        ACTIVE_BANTER_TOPIC.clear();
+        LAST_BANTER_TOPIC = -1;
+        synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
     }
 }

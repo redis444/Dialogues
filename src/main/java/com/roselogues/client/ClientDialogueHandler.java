@@ -48,6 +48,10 @@ public class ClientDialogueHandler {
         public int visibleChars = 0;
         public int tickCounter = 0;
         public int stayTicksLeft;
+        private int cachedLen = -1;
+        private int cachedColor = Integer.MIN_VALUE;
+        private Component cachedComp = Component.empty();
+        private java.util.List<net.minecraft.util.FormattedCharSequence> cachedLines = java.util.List.of();
 
         public ActiveDialogue(UUID speakerId, String speakerName, String fullText, String voiceType, float voicePitch, int priority) {
             this.speakerId = speakerId;
@@ -57,6 +61,30 @@ public class ClientDialogueHandler {
             this.voicePitch = voicePitch;
             this.priority = priority;
             this.stayTicksLeft = RoseloguesConfig.CLIENT.stayDurationTicks.get();
+        }
+
+        private void ensureCache(int rgb) {
+            int len = Math.min(visibleChars, fullText.length());
+            if (len != cachedLen || rgb != cachedColor) {
+                cachedLen = len;
+                cachedColor = rgb;
+                String shown = fullText.substring(0, len);
+                cachedComp = Component.literal(shown).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(rgb));
+                cachedLines = null;
+            }
+        }
+
+        public Component getVisibleComponent(int rgb) {
+            ensureCache(rgb);
+            return cachedComp;
+        }
+
+        public java.util.List<net.minecraft.util.FormattedCharSequence> getWrappedLines(Minecraft mc, int rgb) {
+            ensureCache(rgb);
+            if (cachedLines == null) {
+                cachedLines = mc.font.split(cachedComp, 160);
+            }
+            return cachedLines;
         }
 
         public boolean isTyping() {
@@ -233,16 +261,13 @@ public class ClientDialogueHandler {
     public static Component getOwnVisibleComponent() {
         ActiveDialogue dlg = getOwnDialogue();
         if (dlg == null) return Component.empty();
-        String shown = dlg.fullText.substring(0, Math.min(dlg.visibleChars, dlg.fullText.length()));
-        return Component.literal(shown).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(RoseloguesConfig.CLIENT.getSubtitleRgb()));
+        return dlg.getVisibleComponent(RoseloguesConfig.CLIENT.getSubtitleRgb());
     }
 
     public static java.util.List<net.minecraft.util.FormattedCharSequence> getCachedWorldLines(UUID uuid, Minecraft mc) {
         ActiveDialogue dlg = activeDialogues.get(uuid);
         if (dlg == null) return java.util.List.of();
-        String shown = dlg.fullText.substring(0, Math.min(dlg.visibleChars, dlg.fullText.length()));
-        Component comp = Component.literal(shown).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(RoseloguesConfig.CLIENT.getSubtitleRgb()));
-        return mc.font.split(comp, 160);
+        return dlg.getWrappedLines(mc, RoseloguesConfig.CLIENT.getSubtitleRgb());
     }
 
     public static void onBroadcastReceived(String key, UUID speakerId, String voiceType, float voicePitch, String personality, ResourceLocation targetId, int phraseIndex) {
@@ -271,6 +296,15 @@ public class ClientDialogueHandler {
     @SubscribeEvent
     public static void onClientLogin(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
         syncVoiceToServer();
+    }
+
+    @SubscribeEvent
+    public static void onClientLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        clearAll(Minecraft.getInstance());
+        WorldDialogueRenderer.clearCache();
+        lastSyncedVoice = "";
+        lastSyncedPitch = -1f;
+        lastSyncedPers = "";
     }
 
     @SubscribeEvent

@@ -22,6 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -113,6 +114,7 @@ public class WorldDialogueRenderer {
         }
 
         if (!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) {
+            if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;
         }
@@ -192,9 +194,14 @@ public class WorldDialogueRenderer {
             PoseStack poseStack = guiGraphics.pose();
             float scale = cachedScale;
 
-            for (Map.Entry<UUID, MutablePos> entry : projectedPositions.entrySet()) {
+            Iterator<Map.Entry<UUID, MutablePos>> it = projectedPositions.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<UUID, MutablePos> entry = it.next();
                 MutablePos pos = entry.getValue();
-                if (!pos.active) continue;
+                if (!pos.active) {
+                    it.remove();
+                    continue;
+                }
 
                 UUID uuid = entry.getKey();
                 List<FormattedCharSequence> lines = ClientDialogueHandler.getCachedWorldLines(uuid, mc);
@@ -215,6 +222,15 @@ public class WorldDialogueRenderer {
                     guiGraphics.drawCenteredString(font, lines.get(i), 0, startY + i * 10, color);
                 }
                 poseStack.popPose();
+            }
+        }
+
+        if (!losCache.isEmpty()) {
+            Iterator<LosCacheEntry> losIt = losCache.values().iterator();
+            while (losIt.hasNext()) {
+                if (nowMs >= losIt.next().expiresAtMs) {
+                    losIt.remove();
+                }
             }
         }
     }
