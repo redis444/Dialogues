@@ -98,7 +98,7 @@ public class ClientDialogueHandler {
 
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) {
+        if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             clearAll(mc);
             return;
         }
@@ -123,6 +123,13 @@ public class ClientDialogueHandler {
         playSpeechSound(mc, speakerId, voiceType, voicePitch);
     }
 
+    private static boolean isDialogueAllowedInCurrentMode(Minecraft mc) {
+        if (mc == null) return false;
+        return mc.hasSingleplayerServer()
+                ? RoseloguesConfig.CLIENT.enableInSingleplayer.get()
+                : RoseloguesConfig.CLIENT.enableInMultiplayer.get();
+    }
+
     public static void clearAll(Minecraft mc) {
         SPEECH_QUEUE.clear();
         activeDialogues.clear();
@@ -134,7 +141,7 @@ public class ClientDialogueHandler {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) {
+        if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
@@ -271,6 +278,7 @@ public class ClientDialogueHandler {
     }
 
     public static void onBroadcastReceived(String key, UUID speakerId, String voiceType, float voicePitch, String personality, ResourceLocation targetId, int phraseIndex) {
+        if (!isDialogueAllowedInCurrentMode(Minecraft.getInstance())) return;
         String lang = RoseloguesConfig.CLIENT.languageMode.get().name().toLowerCase(java.util.Locale.ROOT);
         if ("auto".equals(lang)) {
             String mcLang = Minecraft.getInstance().getLanguageManager().getSelected();
@@ -309,6 +317,8 @@ public class ClientDialogueHandler {
 
     @SubscribeEvent
     public static void onConfigReload(net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!isDialogueAllowedInCurrentMode(mc)) clearAll(mc);
         if (event.getConfig().getType() == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
             syncVoiceToServer();
         }

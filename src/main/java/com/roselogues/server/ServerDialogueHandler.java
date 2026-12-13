@@ -87,6 +87,7 @@ public class ServerDialogueHandler {
     }
 
     private static final boolean COLD_SWEAT_LOADED = ModList.get().isLoaded("cold_sweat");
+    private static final boolean THIRST_MOD_LOADED = ModList.get().isLoaded("thirst");
     private static final boolean VIAL_MOD_LOADED = ModList.get().isLoaded("vialofrevival");
     private static final boolean HANDOVER_MOD_LOADED = ModList.get().isLoaded("handoveryouritems");
     private static final boolean SCUBA_MOD_LOADED = ModList.get().isLoaded("scuba_gear");
@@ -322,7 +323,7 @@ public class ServerDialogueHandler {
     private static void scheduleBanterTurn(MinecraftServer server, ServerLevel level, List<UUID> participants,
                                            UUID lastSpeakerUuid, int turnNumber, int maxTurns, double maxDistSq) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
-        int minDelay = Math.max(3500, RoseloguesConfig.COMMON.replyDelayMinMs.get());
+        int minDelay = Math.max(0, RoseloguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
@@ -357,7 +358,7 @@ public class ServerDialogueHandler {
     private static void scheduleDelayedDialogue(MinecraftServer server, ServerLevel level, UUID responderUuid,
                                                 UUID targetUuid, String key, ResourceLocation targetId, double maxDistSq) {
         if (server == null) return;
-        int minDelay = Math.max(3500, RoseloguesConfig.COMMON.replyDelayMinMs.get());
+        int minDelay = Math.max(0, RoseloguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
@@ -381,7 +382,7 @@ public class ServerDialogueHandler {
         if ("warden_darkness".equals(key) && !player.hasEffect(MobEffects.DARKNESS)) return;
         if ("poison".equals(key) && !player.hasEffect(MobEffects.POISON) && !player.hasEffect(MobEffects.WITHER)) return;
         if ("scuba_dive".equals(key) && (!SCUBA_MOD_LOADED || !player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()))) return;
-        if ("drink_rain".equals(key) && (!COLD_SWEAT_LOADED || !player.level().isRainingAt(player.blockPosition().above()))) return;
+        if ("drink_rain".equals(key) && ((!THIRST_MOD_LOADED && !COLD_SWEAT_LOADED) || !player.level().isRainingAt(player.blockPosition().above()))) return;
         if ("stuck".equals(key)) {
             BlockState state = player.level().getBlockState(player.blockPosition());
             if (!state.is(Blocks.COBWEB) && !state.is(Blocks.SWEET_BERRY_BUSH)) return;
