@@ -118,7 +118,7 @@ public class PhraseManager {
         if (langMap == null) return null;
 
         List<String> pool = new ArrayList<>();
-        if (personality != null && !"default".equalsIgnoreCase(personality)) {
+        boolean isBanter = "idle_chat".equals(category) || category.startsWith("banter_step_"); if (!isBanter && personality != null && !"default".equalsIgnoreCase(personality)) {
             List<String> persList = langMap.get(category + "_" + personality.toLowerCase(Locale.ROOT));
             if (persList != null && !persList.isEmpty()) {
                 pool.addAll(persList);

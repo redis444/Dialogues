@@ -205,7 +205,8 @@
                                  "Wonder if there\u0027s a village or dungeon somewhere ahead.",
                                  "My boots are worn out, could really use a break soon.",
                                  "Look at that sky... hope it doesn\u0027t start pouring.",
-                                 "Hard to believe we\u0027re still standing after all this."
+                                 "Hard to believe we\u0027re still standing after all this.",
+                                 "Did you hear that noise just now, or is it just me?"
                              ],
                "call_help":  [
                                  "Help! I\u0027m in trouble over here!",
@@ -336,7 +337,8 @@
                                      "Lead the way, I\u0027m right behind you.",
                                      "Sounds like a solid plan to me.",
                                      "Just don\u0027t complain if we get soaked!",
-                                     "Here\u0027s to surviving another day!"
+                                     "Here\u0027s to surviving another day!",
+                                     "Fair enough, let\u0027s not stick around to find out."
                                  ],
                "banter_step_4":  [
                                      "Fair point. Let\u0027s keep moving.",
@@ -348,7 +350,8 @@
                                      "Only one way to find out — let\u0027s keep moving!",
                                      "Agreed, let\u0027s find a safe spot to catch our breath.",
                                      "A little rain won\u0027t slow us down, keep going.",
-                                     "We make a pretty good team, that\u0027s why!"
+                                     "We make a pretty good team, that\u0027s why!",
+                                     "Probably just the wind... keep your weapon ready anyway."
                                  ],
                "raid_defeat_solo":  [
                                         "No... I failed to protect them.",
@@ -681,7 +684,8 @@
                                  "Интересно, есть ли впереди деревня или данж?",
                                  "Ноги уже гудят, не помешал бы небольшой привал.",
                                  "Посмотри на небо... хоть бы ливень не начался.",
-                                 "Даже не верится, что мы всё ещё на ногах после всего этого."
+                                 "Даже не верится, что мы всё ещё на ногах после всего этого.",
+                                 "Ты слышал этот звук только что, или мне показалось?"
                              ],
                "call_help":  [
                                  "Помогите! Я тут влип!",
@@ -812,7 +816,8 @@
                                      "Веди, я прямо за тобой.",
                                      "Отличный план, так и сделаем.",
                                      "Только потом не жалуйся, если промокнем!",
-                                     "За то, чтобы прожить ещё один день!"
+                                     "За то, чтобы прожить ещё один день!",
+                                     "Точно, не будем задерживаться, чтобы проверять."
                                  ],
                "banter_step_4":  [
                                      "Справедливо. Двигаем дальше.",
@@ -824,7 +829,8 @@
                                      "Есть только один способ узнать — идём дальше!",
                                      "Согласен, найдём тихое место и переведём дух.",
                                      "Небольшой дождь нас не остановит, двигаемся.",
-                                     "Просто мы отличная команда, вот и всё!"
+                                     "Просто мы отличная команда, вот и всё!",
+                                     "Наверное, просто ветер... но оружие держи наготове."
                                  ],
                "raid_defeat_solo":  [
                                         "Нет... я не смог их защитить.",
