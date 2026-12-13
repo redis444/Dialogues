@@ -238,8 +238,15 @@ public class ClientDialogueHandler {
         return mc.font.split(comp, 160);
     }
 
-    public static void onBroadcastReceived(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
-        handleDialoguePacket(speakerId, speakerName, rawText, voiceType, voicePitch, priority);
+    public static void onBroadcastReceived(String trigger, UUID speakerId, String speakerName, float voicePitch, String voiceType, ResourceLocation targetId, int phraseIndex) {
+        String lang = RoseloguesConfig.CLIENT.languageMode.get().name().toLowerCase(java.util.Locale.ROOT);
+        if ("auto".equals(lang)) {
+            String mcLang = Minecraft.getInstance().getLanguageManager().getSelected();
+            lang = (mcLang != null && mcLang.startsWith("ru")) ? "ru" : "en";
+        }
+        String pers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(java.util.Locale.ROOT);
+        String text = com.roselogues.config.PhraseManager.pickPhrase(lang, trigger, pers, targetId, phraseIndex);
+        handleDialoguePacket(speakerId, speakerName, text, voiceType, voicePitch, 2);
     }
 
     public static void syncVoiceToServer() {
