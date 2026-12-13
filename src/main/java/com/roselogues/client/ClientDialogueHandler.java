@@ -154,7 +154,7 @@ public class ClientDialogueHandler {
         long now = System.currentTimeMillis();
         if (now - lastRainDrinkSentMs < 3000L) return;
         lastRainDrinkSentMs = now;
-        ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientSayPacket("drink_rain"));
+        com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientSayPacket("drink_rain"));
     }
 
     @SubscribeEvent
