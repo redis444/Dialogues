@@ -481,7 +481,7 @@ public class ServerDialogueHandler {
                         ServerPlayer p = server.getPlayerList().getPlayer(impact.throwerUuid);
                         if (p != null && p.isAlive()) tryTriggerDialogue(p, "vial_miss");
                     }
-                }), 400L, TimeUnit.MILLISECONDS);
+                });
             }
         }
     }
