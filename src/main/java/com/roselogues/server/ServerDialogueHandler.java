@@ -101,6 +101,7 @@ public class ServerDialogueHandler {
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
     private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<UUID, Long> ACTIVE_CONVERSATION_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
     private static final ScheduledExecutorService REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "Roselogues-ReplyScheduler");
         t.setDaemon(true);
