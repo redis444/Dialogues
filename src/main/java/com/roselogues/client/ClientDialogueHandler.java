@@ -71,7 +71,7 @@ public class ClientDialogueHandler {
             return;
         }
 
-        if (!activeDialogues.isEmpty()) {
+        if (!activeDialogues.isEmpty() && priority == 1) {
             if (SPEECH_QUEUE.size() < 4) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
             }

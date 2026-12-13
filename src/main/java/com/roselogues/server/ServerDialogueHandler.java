@@ -255,7 +255,7 @@ public class ServerDialogueHandler {
 
             commitCooldown(sender, baseConfigKey, personalCd);
             if (isReply) commitCooldown(sender, "global_reply", globalReplyCd);
-            if (!isCritical) commitCooldown(sender, globalChannel, globalCd);
+            if (!isCritical) commitCooldown(sender, globalChannel, globalCd); if (isCombat) commitCooldown(sender, "idle_chat", 45000L);
         }
 
         ServerLevel level = sender.serverLevel();
@@ -265,7 +265,7 @@ public class ServerDialogueHandler {
         double radius = RoseloguesConfig.COMMON.hearRadius.get();
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
-        int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
+        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) ACTIVE_BANTER_TOPIC.put(sender.getUUID(), phraseIndex);
 
         ServerBroadcastPacket packet = new ServerBroadcastPacket(
                 key, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
@@ -276,8 +276,8 @@ public class ServerDialogueHandler {
 
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
-            if (radiusSq >= p.distanceToSqr(sender)) {
-                ModNetwork.sendToPlayer(p, packet);
+            if (radiusSq >= p.distanceToSqr(sender)) { if (!isBanterStep && !key.startsWith("reply_") && p != sender && !isOffCooldown(p, "echo_" + baseConfigKey, 2200L)) return;
+                ModNetwork.sendToPlayer(p, packet); if (p == sender && !isBanterStep) commitCooldown(sender, "echo_" + baseConfigKey, 2200L);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();
                     nearbyAllies.add(p);
@@ -292,7 +292,7 @@ public class ServerDialogueHandler {
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
-                for (ServerPlayer ally : nearbyAllies) participants.add(ally.getUUID());
+                for (ServerPlayer ally : nearbyAllies) { participants.add(ally.getUUID()); ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex); }
                 scheduleBanterTurn(sender.getServer(), level, participants, sender.getUUID(), 2, maxTurns, radiusSq);
             }
         } else if (replyKey != null) {
