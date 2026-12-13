@@ -201,9 +201,11 @@
                                  "Oh no... that was my fault..."
                              ],
                "idle_chat":  [
-                                 "Quiet today, isn\u0027t it?",
-                                 "Glad to have some company out here.",
-                                 "Stay close, who knows what\u0027s lurking around."
+                                 "A little too quiet out here... makes me nervous.",
+                                 "Wonder if there\u0027s a village or dungeon somewhere ahead.",
+                                 "My boots are worn out, could really use a break soon.",
+                                 "Look at that sky... hope it doesn\u0027t start pouring.",
+                                 "Hard to believe we\u0027re still standing after all this."
                              ],
                "call_help":  [
                                  "Help! I\u0027m in trouble over here!",
@@ -318,9 +320,11 @@
                                      "Come on, hit harder!"
                                  ],
                "banter_step_3":  [
-                                     "Speak for yourself, I miss the action!",
-                                     "Don\u0027t jinx it, you know how this world works.",
-                                     "Still, stay sharp."
+                                     "Good, let\u0027s stick together and watch the shadows.",
+                                     "Lead the way, I\u0027m right behind you.",
+                                     "Sounds like a solid plan to me.",
+                                     "Just don\u0027t complain if we get soaked!",
+                                     "Here\u0027s to surviving another day!"
                                  ],
                "banter_step_4":  [
                                      "Fair point. Let\u0027s keep moving.",
@@ -328,9 +332,11 @@
                                      "Lead the way then."
                                  ],
                "banter_step_2":  [
-                                     "I don\u0027t mind the quiet, honestly.",
-                                     "Better quiet than a horde of creepers.",
-                                     "Yeah, gives us time to catch our breath."
+                                     "Stay sharp, I\u0027m watching our backs just in case.",
+                                     "Only one way to find out — let\u0027s keep moving!",
+                                     "Agreed, let\u0027s find a safe spot to catch our breath.",
+                                     "A little rain won\u0027t slow us down, keep going.",
+                                     "We make a pretty good team, that\u0027s why!"
                                  ],
                "raid_defeat_solo":  [
                                         "No... I failed to protect them.",
@@ -417,24 +423,36 @@
                                               "Stay close so we don\u0027t get separated."
                                           ],
                "banter_step_2_cynic":  [
-                                           "Yeah, yeah, like worrying ever saved us.",
-                                           "Sure, whatever you say."
+                                           "Yeah, usually right before a creeper drops on us.",
+                                           "Sure, another empty cave full of bats and gravel.",
+                                           "Take a break? We\u0027ll probably get ambushed mid-bite.",
+                                           "Oh great, mud and lightning — just what we needed.",
+                                           "Don\u0027t celebrate yet, the day isn\u0027t over."
                                        ],
                "banter_step_2_reckless":  [
-                                              "Relax! Whatever jumps out, I\u0027ll smash it!",
-                                              "Where\u0027s the fun in playing it safe?!"
+                                              "Boring! I hope something jumps out so I can smash it!",
+                                              "Dungeon? Let\u0027s kick the door down and grab everything!",
+                                              "Breaks are for later, let\u0027s keep pushing!",
+                                              "Bring on the storm! Makes the adventure way better!",
+                                              "Haha, we\u0027re practically unstoppable!"
                                           ],
                "banter_step_3_reckless":  [
                                               "Haha, now you\u0027re talking! Let\u0027s go!",
                                               "Bring it on already!"
                                           ],
                "banter_step_2_cautious":  [
-                                              "Agreed. Keep your shield up and watch the corners.",
-                                              "Good point, let\u0027s stay alert."
+                                              "Keep your shield ready and check every corner.",
+                                              "Let\u0027s scout carefully before rushing into anything.",
+                                              "Only if we wall ourselves in and light the area first.",
+                                              "We should find shelter before nightfall or storms.",
+                                              "Only because we\u0027ve been careful so far. Don\u0027t get sloppy."
                                           ],
                "banter_step_2_optimist":  [
-                                              "Don\u0027t worry, we\u0027ve got each other\u0027s backs!",
-                                              "Everything\u0027s gonna turn out great, you\u0027ll see!"
+                                              "Quiet just means no monsters! Enjoy the peace!",
+                                              "I bet there\u0027s a treasure chest right over the next hill!",
+                                              "Almost there! Think how great base will feel!",
+                                              "Even if it rains, the view is still amazing!",
+                                              "Nothing can stop us when we work together!"
                                           ],
                "banter_step_3_cynic":  [
                                            "I\u0027ll believe it when we\u0027re back at base.",
@@ -647,9 +665,11 @@
                                  "Ох нет... это моя вина..."
                              ],
                "idle_chat":  [
-                                 "Тихо сегодня, да?",
-                                 "Хорошо, когда рядом есть напарник.",
-                                 "Держись поближе, мало ли кто тут бродит."
+                                 "Что-то слишком тихо вокруг... настораживает.",
+                                 "Интересно, есть ли впереди деревня или данж?",
+                                 "Ноги уже гудят, не помешал бы небольшой привал.",
+                                 "Посмотри на небо... хоть бы ливень не начался.",
+                                 "Даже не верится, что мы всё ещё на ногах после всего этого."
                              ],
                "call_help":  [
                                  "Помогите! Я тут влип!",
@@ -764,9 +784,11 @@
                                      "Давай, бей сильнее!"
                                  ],
                "banter_step_3":  [
-                                     "Говори за себя, мне уже скучно без драки!",
-                                     "Не сглазь, сам знаешь, как тут бывает.",
-                                     "И всё равно не расслабляемся."
+                                     "Это правильно, держимся вместе и следим за тенями.",
+                                     "Веди, я прямо за тобой.",
+                                     "Отличный план, так и сделаем.",
+                                     "Только потом не жалуйся, если промокнем!",
+                                     "За то, чтобы прожить ещё один день!"
                                  ],
                "banter_step_4":  [
                                      "Справедливо. Двигаем дальше.",
@@ -774,9 +796,11 @@
                                      "Тогда веди, командир."
                                  ],
                "banter_step_2":  [
-                                     "А по мне так тишина даже к лучшему.",
-                                     "Лучше уж тихо, чем толпа криперов.",
-                                     "Да уж, хоть дух перевести можно."
+                                     "Не расслабляйся, я прикрываю спину.",
+                                     "Есть только один способ узнать — идём дальше!",
+                                     "Согласен, найдём тихое место и переведём дух.",
+                                     "Небольшой дождь нас не остановит, двигаемся.",
+                                     "Просто мы отличная команда, вот и всё!"
                                  ],
                "raid_defeat_solo":  [
                                         "Нет... я не смог их защитить.",
@@ -863,24 +887,36 @@
                                               "Держись рядом, чтобы не разделяться."
                                           ],
                "banter_step_2_cynic":  [
-                                           "Ага, конечно, будто переживания нас хоть раз спасали.",
-                                           "Ну да, ну да, как скажешь."
+                                           "Ага, обычно так бывает прямо перед тем, как сверху свалится крипер.",
+                                           "Конечно, очередная пустая пещера с гравием и летучими мышами.",
+                                           "Привал? На нас же нападут в ту же секунду, как мы сядем.",
+                                           "О да, грязь и молнии — именно этого нам и не хватало.",
+                                           "Не радуйся раньше времени, день ещё не закончился."
                                        ],
                "banter_step_2_reckless":  [
-                                              "Расслабься! Кто бы ни выпрыгнул, я его размажу!",
-                                              "Да какой интерес всегда осторожничать?!"
+                                              "Скукота! Хоть бы кто-нибудь выпрыгнул, чтобы было кого размазать!",
+                                              "Данж? Выбиваем дверь и забираем всё, что плохо лежит!",
+                                              "Привалы потом, жмём вперёд!",
+                                              "Давай сюда грозу! Под ливнем приключения куда круче!",
+                                              "Ха-ха, да мы просто неудержимы!"
                                           ],
                "banter_step_3_reckless":  [
                                               "Ха-ха, вот это по-нашему! Погнали!",
                                               "Ну же, где все монстры?!"
                                           ],
                "banter_step_2_cautious":  [
-                                              "Согласен. Держи щит наготове и следи за углами.",
-                                              "Верно подмечено, не теряем бдительности."
+                                              "Держи щит наготове и проверяй каждый угол.",
+                                              "Сначала всё осторожно разведаем, не лезем нарожон.",
+                                              "Только если сначала огородимся стеной и всё осветим.",
+                                              "Нужно найти укрытие до темноты или грозы.",
+                                              "Только потому, что мы были осторожны. Не теряем бдительности."
                                           ],
                "banter_step_2_optimist":  [
-                                              "Не переживай, мы же прикрываем друг друга!",
-                                              "Всё будет отлично, вот увидишь!"
+                                              "Тихо — значит, монстров рядом нет! Наслаждайся покоем!",
+                                              "Спорим, за следующим холмом нас ждёт сундук с сокровищами!",
+                                              "Совсем чуть-чуть осталось! Потом отдохнём на базе!",
+                                              "Даже если пойдёт дождь, вид всё равно потрясающий!",
+                                              "Нас ничто не остановит, когда мы действуем сообща!"
                                           ],
                "banter_step_3_cynic":  [
                                            "Поверю, когда вернёмся на базу живыми.",
