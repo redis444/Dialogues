@@ -23,7 +23,7 @@ public class PhraseManager {
     private static final int MAX_PHRASE_LENGTH = 256;
     private static final int MAX_PHRASES_PER_CATEGORY = 64;
 
-    private static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
+    static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> roseGoldLorePhrases = Map.of();
 
