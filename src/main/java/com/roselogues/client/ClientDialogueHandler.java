@@ -202,37 +202,46 @@ public class ClientDialogueHandler {
 
     public static int getAlpha(ActiveDialogue dlg) {
         if (dlg == null) return 0;
-        if (dlg.isTyping()) return 255;
-        int maxStay = Math.max(1, RoseloguesConfig.CLIENT.stayDurationTicks.get());
-        if (dlg.stayTicksLeft > 10) return 255;
+        if (dlg.isTyping() || dlg.stayTicksLeft > 10) return 255;
         return Math.max(0, Math.min(255, (int) (255.0 * (dlg.stayTicksLeft / 10.0))));
+    }
+
+    public static int getOwnAlpha() {
+        return getAlpha(getOwnDialogue());
     }
 
     public static int getWorldAlpha(UUID uuid) {
         return getAlpha(activeDialogues.get(uuid));
     }
 
-    public static ActiveDialogue getDialogue(UUID uuid) {
-        return activeDialogues.get(uuid);
+    public static boolean hasWorldDialogues() {
+        Minecraft mc = Minecraft.getInstance();
+        UUID self = mc.player != null ? mc.player.getUUID() : null;
+        for (UUID id : activeDialogues.keySet()) {
+            if (!id.equals(self)) return true;
+        }
+        return false;
+    }
+
+    public static Component getOwnVisibleComponent() {
+        ActiveDialogue dlg = getOwnDialogue();
+        if (dlg == null) return Component.empty();
+        String shown = dlg.fullText.substring(0, Math.min(dlg.visibleChars, dlg.fullText.length()));
+        return Component.literal(shown).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(RoseloguesConfig.CLIENT.getSubtitleRgb()));
+    }
+
+    public static java.util.List<net.minecraft.util.FormattedCharSequence> getCachedWorldLines(UUID uuid, Minecraft mc) {
+        ActiveDialogue dlg = activeDialogues.get(uuid);
+        if (dlg == null) return java.util.List.of();
+        String shown = dlg.fullText.substring(0, Math.min(dlg.visibleChars, dlg.fullText.length()));
+        Component comp = Component.literal(shown).withStyle(net.minecraft.network.chat.Style.EMPTY.withColor(RoseloguesConfig.CLIENT.getSubtitleRgb()));
+        return mc.font.split(comp, 160);
+    }
+
+    public static void onBroadcastReceived(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
+        handleDialoguePacket(speakerId, speakerName, rawText, voiceType, voicePitch, priority);
     }
 
     public static void syncVoiceToServer() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.getConnection() == null) return;
-        String vt = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(java.util.Locale.ROOT);
-        float vp = RoseloguesConfig.CLIENT.voicePitch.get().floatValue();
-        com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.SyncVoicePacket(vt, vp));
-    }
-
-    @SubscribeEvent
-    public static void onClientLogin(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
-        syncVoiceToServer();
-    }
-
-    @SubscribeEvent
-    public static void onConfigChanged(net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) {
-        if (event.getConfig().getType() == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
-            syncVoiceToServer();
-        }
     }
 }
