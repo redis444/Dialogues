@@ -291,20 +291,32 @@
                                  "Wonder what\u0027s over the next hill."
                              ],
                "idle_chat_cynic":  [
-                                       "Great, more walking. Wake me up if something happens.",
-                                       "Quiet... usually means something is about to go wrong."
+                                       "Way too quiet... something is definitely about to go wrong.",
+                                       "Let me guess, another hundred blocks with zero loot.",
+                                       "My feet are killing me and we haven\u0027t even found a decent spot to rest.",
+                                       "Great, those clouds look like we\u0027re about to get soaked.",
+                                       "Honestly surprised we haven\u0027t died yet."
                                    ],
                "idle_chat_cautious":  [
-                                          "Stay alert, check your gear and surroundings.",
-                                          "Keep close, we shouldn\u0027t get separated."
+                                          "Stay close, it\u0027s too quiet — someone could be lurking nearby.",
+                                          "Keep an eye out for traps if we find a village or dungeon ahead.",
+                                          "We should probably stop somewhere safe and rest soon.",
+                                          "Keep watching the sky, a storm could bring out monsters.",
+                                          "We\u0027ve survived this long only because we stayed careful."
                                       ],
                "idle_chat_optimist":  [
-                                          "What a great day for an adventure!",
-                                          "We make a pretty unstoppable team!"
+                                          "So peaceful out here! Best day for an adventure!",
+                                          "I\u0027ve got a great feeling we\u0027ll find a village or loot soon!",
+                                          "Walking like this really clears the head, though a snack wouldn\u0027t hurt!",
+                                          "Look at those clouds — great weather for exploring!",
+                                          "Look how far we\u0027ve come already! We\u0027re unstoppable!"
                                       ],
                "idle_chat_reckless":  [
-                                          "Boring! Where are all the monsters at?",
-                                          "Let\u0027s find the biggest cave and jump right in!"
+                                          "Man, it\u0027s too quiet! Where are all the monsters?!",
+                                          "Let\u0027s find a dungeon already, I want some real loot!",
+                                          "Who needs breaks when there\u0027s still so much map to conquer?!",
+                                          "Hope a thunderstorm hits — fighting in the rain is epic!",
+                                          "Nothing in this world can take us down!"
                                       ],
                "hurt_cautious":  [
                                      "Watch out! Taking hits here!",
@@ -755,20 +767,32 @@
                                  "Интересно, что там за следующим холмом."
                              ],
                "idle_chat_cynic":  [
-                                       "Отлично, снова куда-то тащимся. Разбудите, если начнётся замес.",
-                                       "Тихо... обычно это перед какой-нибудь подставой."
+                                       "Слишком тихо... сейчас точно что-нибудь пойдёт не так.",
+                                       "Дай угадаю, ещё сотня блоков пустоты без нормального лута.",
+                                       "Ноги уже отваливаются, а мы даже не остановились передохнуть.",
+                                       "Отлично, по этим тучам видно, что мы скоро промокнем до нитки.",
+                                       "Честно говоря, удивлён, что мы до сих пор живы."
                                    ],
                "idle_chat_cautious":  [
-                                          "Будьте начеку, проверьте снаряжение.",
-                                          "Держитесь рядом, лучше не разделяться."
+                                          "Держись рядом, слишком тихо — кто-то может прятаться поблизости.",
+                                          "Смотри в оба на случай ловушек, если впереди деревня или данж.",
+                                          "Нам бы остановиться в безопасном месте и немного отдохнуть.",
+                                          "Следи за небом, в грозу могут появиться монстры.",
+                                          "Мы до сих пор целы только потому, что не теряли осторожности."
                                       ],
                "idle_chat_optimist":  [
-                                          "Какой отличный день для приключений!",
-                                          "Из нас вышла отличная команда!"
+                                          "Как тут спокойно! Лучший день для приключений!",
+                                          "Чувствую, скоро мы наткнёмся на деревню или сундуки!",
+                                          "Прогулка отличная, хотя небольшой перекус и привал не помешали бы!",
+                                          "Посмотри на облака — погода просто супер!",
+                                          "Посмотри, как далеко мы уже зашли! Нас не остановить!"
                                       ],
                "idle_chat_reckless":  [
-                                          "Скукотища! Где все монстры?",
-                                          "Давайте найдём самую глубокую пещеру и прыгнем туда!"
+                                          "Эх, слишком тихо! Где все монстры?!",
+                                          "Давай уже найдём данж, хочется настоящего лута!",
+                                          "Кому нужны привалы, когда впереди ещё столько карты?!",
+                                          "Вот бы гроза ударила — драться под ливнем куда веселее!",
+                                          "Никто в этом мире нас не одолеет!"
                                       ],
                "hurt_cautious":  [
                                      "Осторожно! По мне попали!",
