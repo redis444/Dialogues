@@ -238,17 +238,38 @@ public class ClientDialogueHandler {
         return mc.font.split(comp, 160);
     }
 
-    public static void onBroadcastReceived(String trigger, UUID speakerId, String speakerName, float voicePitch, String voiceType, ResourceLocation targetId, int phraseIndex) {
+    public static void onBroadcastReceived(String key, UUID speakerId, String voiceType, float voicePitch, String personality, ResourceLocation targetId, int phraseIndex) {
         String lang = RoseloguesConfig.CLIENT.languageMode.get().name().toLowerCase(java.util.Locale.ROOT);
         if ("auto".equals(lang)) {
             String mcLang = Minecraft.getInstance().getLanguageManager().getSelected();
             lang = (mcLang != null && mcLang.startsWith("ru")) ? "ru" : "en";
         }
-        String pers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(java.util.Locale.ROOT);
-        String text = com.roselogues.config.PhraseManager.pickPhrase(lang, trigger, pers, targetId, phraseIndex);
-        handleDialoguePacket(speakerId, speakerName, text, voiceType, voicePitch, 2);
+        String pers = (personality != null && !personality.isBlank()) ? personality.toLowerCase(java.util.Locale.ROOT) : "default";
+        if (pers.contains("|")) pers = pers.split("\\|")[1];
+        String actualVoice = (voiceType != null && voiceType.contains("|")) ? voiceType.split("\\|")[0] : voiceType;
+        String text = com.roselogues.config.PhraseManager.pickPhrase(lang, key, pers, targetId, phraseIndex);
+        int prio = (key != null && (key.equals("low_hp") || key.equals("totem_used") || key.equals("totem_last") || key.equals("ally_death") || key.equals("call_help"))) ? 3 : 1;
+        handleDialoguePacket(speakerId, "", text, actualVoice, voicePitch, prio);
     }
 
     public static void syncVoiceToServer() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getConnection() == null) return;
+        String vt = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(java.util.Locale.ROOT);
+        float vp = RoseloguesConfig.CLIENT.voicePitch.get().floatValue();
+        String pers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(java.util.Locale.ROOT);
+        com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientVoiceSyncPacket(vt, vp, pers));
+    }
+
+    @SubscribeEvent
+    public static void onClientLogin(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) {
+        syncVoiceToServer();
+    }
+
+    @SubscribeEvent
+    public static void onConfigReload(net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) {
+        if (event.getConfig().getType() == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
+            syncVoiceToServer();
+        }
     }
 }
