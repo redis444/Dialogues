@@ -217,16 +217,10 @@ public class WorldDialogueRenderer {
 
                 int lineCount = lines.size();
                 int startY = -((lineCount - 1) * 5);
-                Component speakerNameComponent = ClientDialogueHandler.getSpeakerNameComponent(uuid);
 
                 poseStack.pushPose();
                 poseStack.translate(pos.x, pos.y, 0.0f);
                 if (scale != 1.0f) poseStack.scale(scale, scale, 1.0f);
-
-                if (speakerNameComponent != null) {
-                    int nameColor = ((alpha & 0xFF) << 24) | 0xD8D8D8;
-                    guiGraphics.drawCenteredString(font, speakerNameComponent, 0, startY - 12, nameColor);
-                }
                 for (int i = 0; i < lineCount; i++) {
                     guiGraphics.drawCenteredString(font, lines.get(i), 0, startY + i * 10, color);
                 }

@@ -64,6 +64,7 @@ public class RoseloguesConfig {
         public final ForgeConfigSpec.IntValue replyDelayMinMs;
         public final ForgeConfigSpec.IntValue replyDelayMaxMs;
         public final ForgeConfigSpec.BooleanValue enableRoseGoldLore;
+        public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> valuableOres;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> bossEntities;
 
@@ -86,6 +87,7 @@ public class RoseloguesConfig {
             replyDelayMinMs = builder.defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             enableRoseGoldLore = builder.define("enable_rosegold_lore", false);
+            allowUnderwaterSpeechWithoutScuba = builder.define("allowUnderwaterSpeechWithoutScuba", false);
             valuableOres = builder.defineListAllowEmpty("valuableOres",
                     List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
                     o -> o instanceof String);
@@ -275,14 +277,20 @@ public class RoseloguesConfig {
         private static Map<String, List<String>> parseCustomMap(List<? extends String> rawList) {
             if (rawList == null || rawList.isEmpty()) return Map.of();
             Map<String, List<String>> map = new HashMap<>();
+            int totalAdded = 0;
             for (String entry : rawList) {
-                if (entry == null) continue;
+                if (entry == null || totalAdded >= 256) continue;
                 int sep = entry.indexOf('|');
                 if (sep <= 0 || sep >= entry.length() - 1) continue;
                 String id = entry.substring(0, sep).trim().toLowerCase(Locale.ROOT);
+                if (ResourceLocation.tryParse(id) == null || !id.contains(":")) continue;
                 String phrase = entry.substring(sep + 1).trim();
-                if (!id.isEmpty() && !phrase.isEmpty()) {
-                    map.computeIfAbsent(id, k -> new ArrayList<>()).add(phrase);
+                if (phrase.isEmpty()) continue;
+                if (phrase.length() > 256) phrase = phrase.substring(0, 256);
+                List<String> list = map.computeIfAbsent(id, k -> new ArrayList<>());
+                if (list.size() < 32) {
+                    list.add(phrase);
+                    totalAdded++;
                 }
             }
             return Collections.unmodifiableMap(map);

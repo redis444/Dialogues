@@ -325,11 +325,6 @@ public class ClientDialogueHandler {
     public static int getWorldAlpha(UUID uuid) { return getAlpha(activeDialogues.get(uuid)); }
     public static boolean hasActiveDialogue(UUID uuid) { return uuid != null && activeDialogues.containsKey(uuid); }
 
-    public static Component getSpeakerNameComponent(UUID uuid) {
-        ActiveDialogue dialogue = uuid == null ? null : activeDialogues.get(uuid);
-        return dialogue == null ? null : dialogue.speakerNameComponent;
-    }
-
     public static boolean hasWorldDialogues() {
         Minecraft mc = Minecraft.getInstance();
         UUID self = mc.player != null ? mc.player.getUUID() : null;

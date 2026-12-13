@@ -95,7 +95,7 @@ public class PhraseManager {
             result.put(defEntry.getKey(), defEntry.getValue());
         }
         for (var entry : configMap.entrySet()) {
-            List<String> clean = sanitizeList(entry.getValue().get()); if (!clean.isEmpty()) result.put(entry.getKey(), clean);
+            List<String> clean = sanitizeList(entry.getValue().get()); result.put(entry.getKey(), clean);
         }
         return Collections.unmodifiableMap(result);
     }
