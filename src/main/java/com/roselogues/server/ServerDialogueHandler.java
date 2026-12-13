@@ -566,8 +566,8 @@ public class ServerDialogueHandler {
         if (!THIRST_MOD_LOADED) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         if (!player.isCrouching() || !player.getMainHandItem().isEmpty()) return;
-        net.minecraft.world.phys.BlockHitResult hit = net.minecraft.world.item.Item.getPlayerPOVHitResult(player.level(), player, net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY);
-        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && player.level().getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
+        net.minecraft.world.phys.HitResult hit = player.pick(5.0D, 0.0F, true);
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult bhr && player.level().getFluidState(bhr.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
             tryTriggerDialogue(player, "drink");
         }
     }
