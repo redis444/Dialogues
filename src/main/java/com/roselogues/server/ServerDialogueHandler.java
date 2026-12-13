@@ -447,6 +447,15 @@ public class ServerDialogueHandler {
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(proj.getType());
         if (entityId != null && "vialofrevival".equals(entityId.getNamespace())) {
             long now = System.currentTimeMillis();
+        if (!trigger.startsWith("banter_step_") && !trigger.startsWith("reply_")) {
+            double r = RoseloguesConfig.COMMON.hearRadius.get();
+            for (ServerPlayer other : player.serverLevel().players()) {
+                if (other != player && other.distanceToSqr(player) <= r * r) {
+                    long otherLast = Math.max(lastCombatSpeak.getOrDefault(other.getUUID(), 0L), lastPeaceSpeak.getOrDefault(other.getUUID(), 0L));
+                    if (now - otherLast < 2800L) return false;
+                }
+            }
+        }
             VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 1500L);
             synchronized (recentVialImpacts) {
                 recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
@@ -470,6 +479,15 @@ public class ServerDialogueHandler {
         if (event.getCurrentGameMode() != GameType.SPECTATOR || event.getNewGameMode() != GameType.SURVIVAL) return;
 
         long now = System.currentTimeMillis();
+        if (!trigger.startsWith("banter_step_") && !trigger.startsWith("reply_")) {
+            double r = RoseloguesConfig.COMMON.hearRadius.get();
+            for (ServerPlayer other : player.serverLevel().players()) {
+                if (other != player && other.distanceToSqr(player) <= r * r) {
+                    long otherLast = Math.max(lastCombatSpeak.getOrDefault(other.getUUID(), 0L), lastPeaceSpeak.getOrDefault(other.getUUID(), 0L));
+                    if (now - otherLast < 2800L) return false;
+                }
+            }
+        }
         ResourceLocation dim = revived.level().dimension().location();
         UUID reviverUuid = null;
 

@@ -79,7 +79,7 @@ public class RoseloguesConfig {
             "solo_idle_optimist", "solo_idle_cynic", "solo_idle_cautious", "solo_idle_reckless",
             "hurt_optimist", "hurt_cynic", "hurt_cautious", "hurt_reckless",
             "victory_optimist", "victory_cynic", "victory_cautious", "victory_reckless",
-            "reply_hurt_optimist", "reply_hurt_cynic", "reply_hurt_cautious", "reply_hurt_reckless"
+            "reply_hurt_optimist", "reply_hurt_cynic", "reply_hurt_cautious", "reply_hurt_reckless", "banter_step_2_optimist", "banter_step_2_cynic", "banter_step_2_cautious", "banter_step_2_reckless", "banter_step_3_optimist", "banter_step_3_cynic", "banter_step_3_cautious", "banter_step_3_reckless"
     );
     public static final List<String> ACTIVE_TRIGGERS = buildActiveTriggers();
 

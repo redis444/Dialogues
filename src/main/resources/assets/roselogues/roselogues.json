@@ -411,7 +411,39 @@
                                                  "Welcome back to the surface!",
                                                  "Good to have you back in one piece!",
                                                  "Nothing beats the Overworld air, right?"
-                                             ]
+                                             ],
+               "banter_step_3_cautious":  [
+                                              "Just don\u0027t rush ahead without checking.",
+                                              "Stay close so we don\u0027t get separated."
+                                          ],
+               "banter_step_2_cynic":  [
+                                           "Yeah, yeah, like worrying ever saved us.",
+                                           "Sure, whatever you say."
+                                       ],
+               "banter_step_2_reckless":  [
+                                              "Relax! Whatever jumps out, I\u0027ll smash it!",
+                                              "Where\u0027s the fun in playing it safe?!"
+                                          ],
+               "banter_step_3_reckless":  [
+                                              "Haha, now you\u0027re talking! Let\u0027s go!",
+                                              "Bring it on already!"
+                                          ],
+               "banter_step_2_cautious":  [
+                                              "Agreed. Keep your shield up and watch the corners.",
+                                              "Good point, let\u0027s stay alert."
+                                          ],
+               "banter_step_2_optimist":  [
+                                              "Don\u0027t worry, we\u0027ve got each other\u0027s backs!",
+                                              "Everything\u0027s gonna turn out great, you\u0027ll see!"
+                                          ],
+               "banter_step_3_cynic":  [
+                                           "I\u0027ll believe it when we\u0027re back at base.",
+                                           "Famous last words..."
+                                       ],
+               "banter_step_3_optimist":  [
+                                              "That\u0027s the spirit! Nothing can stop us!",
+                                              "Best team ever!"
+                                          ]
            },
     "ru":  {
                "hand":  [
@@ -825,6 +857,38 @@
                                                  "С возвращением на поверхность!",
                                                  "Рад видеть тебя в целости и сохранности!",
                                                  "Ничто не сравнится со свежим воздухом Верхнего мира, да?"
-                                             ]
+                                             ],
+               "banter_step_3_cautious":  [
+                                              "Только не лети вперёд не глядя.",
+                                              "Держись рядом, чтобы не разделяться."
+                                          ],
+               "banter_step_2_cynic":  [
+                                           "Ага, конечно, будто переживания нас хоть раз спасали.",
+                                           "Ну да, ну да, как скажешь."
+                                       ],
+               "banter_step_2_reckless":  [
+                                              "Расслабься! Кто бы ни выпрыгнул, я его размажу!",
+                                              "Да какой интерес всегда осторожничать?!"
+                                          ],
+               "banter_step_3_reckless":  [
+                                              "Ха-ха, вот это по-нашему! Погнали!",
+                                              "Ну же, где все монстры?!"
+                                          ],
+               "banter_step_2_cautious":  [
+                                              "Согласен. Держи щит наготове и следи за углами.",
+                                              "Верно подмечено, не теряем бдительности."
+                                          ],
+               "banter_step_2_optimist":  [
+                                              "Не переживай, мы же прикрываем друг друга!",
+                                              "Всё будет отлично, вот увидишь!"
+                                          ],
+               "banter_step_3_cynic":  [
+                                           "Поверю, когда вернёмся на базу живыми.",
+                                           "Обычно после этих слов всё и начинается..."
+                                       ],
+               "banter_step_3_optimist":  [
+                                              "Вот это настрой! Нас ничто не остановит!",
+                                              "Лучшая команда в мире!"
+                                          ]
            }
 }
