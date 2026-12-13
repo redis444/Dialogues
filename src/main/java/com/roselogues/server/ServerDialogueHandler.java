@@ -100,6 +100,7 @@ public class ServerDialogueHandler {
     private static final Map<Integer, String> raidStateById = new ConcurrentHashMap<>();
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
+    private static final java.util.Map<UUID, Long> GROUP_BANTER_CD = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> RECENT_DEATHS = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<UUID, Long> LAST_ANY_SPEAK = new java.util.concurrent.ConcurrentHashMap<>();
@@ -255,7 +256,7 @@ public class ServerDialogueHandler {
 
             commitCooldown(sender, baseConfigKey, personalCd);
             if (isReply) commitCooldown(sender, "global_reply", globalReplyCd);
-            if (!isCritical) commitCooldown(sender, globalChannel, globalCd); if (isCombat) commitCooldown(sender, "idle_chat", 45000L);
+            if (!isCritical) commitCooldown(sender, globalChannel, globalCd); if (isCombat) { commitCooldown(sender, "idle_chat", 45000L); long untilB = System.currentTimeMillis() + 45000L; for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) GROUP_BANTER_CD.put(sp.getUUID(), untilB); } }
         }
 
         ServerLevel level = sender.serverLevel();
@@ -265,7 +266,7 @@ public class ServerDialogueHandler {
         double radius = RoseloguesConfig.COMMON.hearRadius.get();
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
-        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) ACTIVE_BANTER_TOPIC.put(sender.getUUID(), phraseIndex);
+        int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000); if ("idle_chat".equals(key)) { long nowB = System.currentTimeMillis(); for (ServerPlayer sp : sender.serverLevel().players()) { if (sp.distanceToSqr(sender) <= 4096.0) { if (nowB < GROUP_BANTER_CD.getOrDefault(sp.getUUID(), 0L)) return; GROUP_BANTER_CD.put(sp.getUUID(), nowB + 45000L); } } ACTIVE_BANTER_TOPIC.put(sender.getUUID(), phraseIndex); }
 
         ServerBroadcastPacket packet = new ServerBroadcastPacket(
                 key, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
@@ -276,8 +277,8 @@ public class ServerDialogueHandler {
 
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
-            if (radiusSq >= p.distanceToSqr(sender)) { if (!isBanterStep && !key.startsWith("reply_") && p != sender && !isOffCooldown(p, "echo_" + baseConfigKey, 2200L)) return;
-                ModNetwork.sendToPlayer(p, packet); if (p == sender && !isBanterStep) commitCooldown(sender, "echo_" + baseConfigKey, 2200L);
+            if (radiusSq >= p.distanceToSqr(sender)) {
+                ModNetwork.sendToPlayer(p, packet);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();
                     nearbyAllies.add(p);
@@ -304,7 +305,7 @@ public class ServerDialogueHandler {
     private static void scheduleBanterTurn(MinecraftServer server, ServerLevel level, List<UUID> participants,
                                            UUID lastSpeakerUuid, int turnNumber, int maxTurns, double maxDistSq) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
-        int minDelay = RoseloguesConfig.COMMON.replyDelayMinMs.get();
+        int minDelay = Math.max(3500, RoseloguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
@@ -339,7 +340,7 @@ public class ServerDialogueHandler {
     private static void scheduleDelayedDialogue(MinecraftServer server, ServerLevel level, UUID responderUuid,
                                                 UUID targetUuid, String key, ResourceLocation targetId, double maxDistSq) {
         if (server == null) return;
-        int minDelay = RoseloguesConfig.COMMON.replyDelayMinMs.get();
+        int minDelay = Math.max(3500, RoseloguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, RoseloguesConfig.COMMON.replyDelayMaxMs.get());
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
