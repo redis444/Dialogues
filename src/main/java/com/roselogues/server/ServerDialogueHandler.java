@@ -653,8 +653,8 @@ public class ServerDialogueHandler {
                 int cur = getServerThirstLevel(p);
                 Integer prev = LAST_PLAYER_THIRST.put(p.getUUID(), cur);
                 if (prev != null) {
-                    if (cur > prev) {
-                        tryTriggerDialogue(p, "drink");
+                    if (cur > prev && !p.isUsingItem()) {
+                        tryTriggerDialogue(p, "hand");
                     } else if (prev > 6 && cur <= 6) {
                         tryTriggerDialogue(p, "thirst");
                     }
