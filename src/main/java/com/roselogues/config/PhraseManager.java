@@ -114,7 +114,7 @@ public class PhraseManager {
             }
         }
 
-        Map<String, List<String>> langMap = activePhrases.getOrDefault(lang, activePhrases.get("en"));
+        boolean isBanterCat = "idle_chat".equals(category) || category.startsWith("banter_step_"); Map<String, List<String>> srcMap = isBanterCat ? defaultPhrases : activePhrases; Map<String, List<String>> langMap = srcMap.getOrDefault(lang, srcMap.get("en"));
         if (langMap == null) return null;
 
         List<String> pool = new ArrayList<>();

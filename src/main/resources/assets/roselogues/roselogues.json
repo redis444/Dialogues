@@ -200,14 +200,6 @@
                                  "I didn\u0027t mean to! Forgive me!",
                                  "Oh no... that was my fault..."
                              ],
-               "idle_chat":  [
-                                 "Kinda quiet out here... almost too quiet.",
-                                 "Think we\u0027ll find anything good if we keep going this way?",
-                                 "Man, I\u0027m getting tired. Wouldn\u0027t mind a quick breather.",
-                                 "Still crazy we\u0027ve made it this far without getting wiped out.",
-                                 "Hold up, did you hear that just now?",
-                                 "Got a feeling something interesting is waiting up ahead."
-                             ],
                "call_help":  [
                                  "Help! I\u0027m in trouble over here!",
                                  "Cover me, I\u0027m not gonna make it!",
@@ -303,30 +295,6 @@
                "hurt_reckless":  [
                                      "Ha! Is that all you\u0027ve got?!",
                                      "Come on, hit harder!"
-                                 ],
-               "banter_step_3":  [
-                                     "Got it. Stick close so we don\u0027t get separated.",
-                                     "Lead the way, I\u0027m right behind you.",
-                                     "Sounds good to me. Let\u0027s keep watch while we rest.",
-                                     "True that. Just gotta keep it up!",
-                                     "Good call, let\u0027s keep moving anyway.",
-                                     "Either way, we can handle it together."
-                                 ],
-               "banter_step_4":  [
-                                     "Nothing\u0027s sneaking up on us today.",
-                                     "Always ready! Let\u0027s see what\u0027s out there.",
-                                     "Deal. Take a second, I\u0027ve got watch.",
-                                     "Nothing\u0027s stopping us now!",
-                                     "Agreed, let\u0027s not stick around to find out.",
-                                     "You said it! Let\u0027s go."
-                                 ],
-               "banter_step_2":  [
-                                     "Yeah, keep your eyes open just in case.",
-                                     "Only one way to find out — let\u0027s check it out.",
-                                     "Same here. Let\u0027s find a safe spot for a minute.",
-                                     "Hey, we make a pretty solid team!",
-                                     "Probably nothing... still, stay on your toes.",
-                                     "Hope it\u0027s good loot and not trouble!"
                                  ],
                "raid_defeat_solo":  [
                                         "No... I failed to protect them.",
@@ -735,7 +703,39 @@
                                               "Nobody in this world can take us down!",
                                               "Aw, I kinda wanted to check it out!",
                                               "Let\u0027s gooo!"
-                                          ]
+                                          ],
+               "idle_chat":  [
+                                 "Kinda quiet out here... almost too quiet.",
+                                 "Think we\u0027ll find anything good if we keep going this way?",
+                                 "Man, I\u0027m getting tired. Wouldn\u0027t mind a quick breather.",
+                                 "Still crazy we\u0027ve made it this far without getting wiped out.",
+                                 "Hold up, did you hear that just now?",
+                                 "Got a feeling something interesting is waiting up ahead."
+                             ],
+               "banter_step_2":  [
+                                     "Yeah, keep your eyes open just in case.",
+                                     "Only one way to find out — let\u0027s check it out.",
+                                     "Same here. Let\u0027s find a safe spot for a minute.",
+                                     "Hey, we make a pretty solid team!",
+                                     "Probably nothing... still, stay on your toes.",
+                                     "Hope it\u0027s good loot and not trouble!"
+                                 ],
+               "banter_step_3":  [
+                                     "Got it. Stick close so we don\u0027t get separated.",
+                                     "Lead the way, I\u0027m right behind you.",
+                                     "Sounds good to me. Let\u0027s keep watch while we rest.",
+                                     "True that. Just gotta keep it up!",
+                                     "Good call, let\u0027s keep moving anyway.",
+                                     "Either way, we can handle it together."
+                                 ],
+               "banter_step_4":  [
+                                     "Nothing\u0027s sneaking up on us today.",
+                                     "Always ready! Let\u0027s see what\u0027s out there.",
+                                     "Deal. Take a second, I\u0027ve got watch.",
+                                     "Nothing\u0027s stopping us now!",
+                                     "Agreed, let\u0027s not stick around to find out.",
+                                     "You said it! Let\u0027s go."
+                                 ]
            },
     "ru":  {
                "hand":  [
@@ -938,14 +938,6 @@
                                  "Я не хотел! Прости меня!",
                                  "Ох нет... это моя вина..."
                              ],
-               "idle_chat":  [
-                                 "Что-то прям слишком тихо вокруг... не нравится мне это.",
-                                 "Как думаешь, найдём что-нибудь стоящее, если пойдём дальше?",
-                                 "Уф, я уже подустал. Не помешало бы немного передохнуть.",
-                                 "Всё ещё удивляюсь, что мы до сих пор держимся.",
-                                 "Стоп, ты тоже это слышал?",
-                                 "Чувствую, впереди нас ждёт что-то интересное."
-                             ],
                "call_help":  [
                                  "Помогите! Я тут влип!",
                                  "Прикрой меня, я не вытяну!",
@@ -1041,30 +1033,6 @@
                "hurt_reckless":  [
                                      "Ха! И это всё, на что ты способен?!",
                                      "Давай, бей сильнее!"
-                                 ],
-               "banter_step_3":  [
-                                     "Понял. Держимся рядом, чтобы не потеряться.",
-                                     "Веди, я прямо за тобой.",
-                                     "Отлично, только без лишнего шума.",
-                                     "Это точно. Главное — не сбавлять темп!",
-                                     "Да, лучше пойдём отсюда подальше.",
-                                     "В любом случае, вместе мы справимся."
-                                 ],
-               "banter_step_4":  [
-                                     "Мимо нас сегодня никто не проскочит.",
-                                     "Всегда готов! Посмотрим, что найдём.",
-                                     "Договорились, я пока покараулю.",
-                                     "Нас теперь ничто не остановит!",
-                                     "Верно, не будем проверять, что это было.",
-                                     "В точку! Погнали."
-                                 ],
-               "banter_step_2":  [
-                                     "Ага, смотри в оба на всякий случай.",
-                                     "Есть только один способ узнать — давай проверим.",
-                                     "Я только за. Найдём безопасное место и присядем.",
-                                     "Так мы просто отлично сработались!",
-                                     "Наверное, просто ветер... но всё равно не расслабляйся.",
-                                     "Надеюсь, это хороший лут, а не новые проблемы!"
                                  ],
                "raid_defeat_solo":  [
                                         "Нет... я не смог их защитить.",
@@ -1473,6 +1441,38 @@
                                               "Никто в этом мире нас не остановит!",
                                               "Эх, а я бы всё-таки проверил!",
                                               "Погнали-и-и!"
-                                          ]
+                                          ],
+               "idle_chat":  [
+                                 "Что-то прям слишком тихо вокруг... не нравится мне это.",
+                                 "Как думаешь, найдём что-нибудь стоящее, если пойдём дальше?",
+                                 "Уф, я уже подустал. Не помешало бы немного передохнуть.",
+                                 "Всё ещё удивляюсь, что мы до сих пор держимся.",
+                                 "Стоп, ты тоже это слышал?",
+                                 "Чувствую, впереди нас ждёт что-то интересное."
+                             ],
+               "banter_step_2":  [
+                                     "Ага, смотри в оба на всякий случай.",
+                                     "Есть только один способ узнать — давай проверим.",
+                                     "Я только за. Найдём безопасное место и присядем.",
+                                     "Так мы просто отлично сработались!",
+                                     "Наверное, просто ветер... но всё равно не расслабляйся.",
+                                     "Надеюсь, это хороший лут, а не новые проблемы!"
+                                 ],
+               "banter_step_3":  [
+                                     "Понял. Держимся рядом, чтобы не потеряться.",
+                                     "Веди, я прямо за тобой.",
+                                     "Отлично, только без лишнего шума.",
+                                     "Это точно. Главное — не сбавлять темп!",
+                                     "Да, лучше пойдём отсюда подальше.",
+                                     "В любом случае, вместе мы справимся."
+                                 ],
+               "banter_step_4":  [
+                                     "Мимо нас сегодня никто не проскочит.",
+                                     "Всегда готов! Посмотрим, что найдём.",
+                                     "Договорились, я пока покараулю.",
+                                     "Нас теперь ничто не остановит!",
+                                     "Верно, не будем проверять, что это было.",
+                                     "В точку! Погнали."
+                                 ]
            }
 }
