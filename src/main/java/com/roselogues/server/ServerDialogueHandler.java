@@ -123,7 +123,7 @@ public class ServerDialogueHandler {
     private static final Map<String, String> raidStateById = new ConcurrentHashMap<>();
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
-    private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>(); private static final Map<ResourceLocation, Long> WORLD_BANTER_LOCK_UNTIL = new ConcurrentHashMap<>();
     private static volatile int LAST_BANTER_TOPIC = -1;
     private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
     private static final Set<UUID> WAS_IN_DARKNESS = ConcurrentHashMap.newKeySet();
@@ -285,7 +285,7 @@ public class ServerDialogueHandler {
 
         boolean isBanterStep = key.startsWith("banter_step_");
         if (!isBanterStep && !RoseloguesConfig.COMMON.isTriggerEnabled(key)) return;
-        if ("idle_chat".equals(key) && System.currentTimeMillis() < GROUP_BANTER_CD.getOrDefault(sender.getUUID(), 0L)) {
+        if ("idle_chat".equals(key) && (System.currentTimeMillis() < GROUP_BANTER_CD.getOrDefault(sender.getUUID(), 0L) || System.currentTimeMillis() < WORLD_BANTER_LOCK_UNTIL.getOrDefault(sender.serverLevel().dimension().location(), 0L))) {
             return;
         }
         String baseConfigKey = isBanterStep ? "idle_chat" : key;
@@ -373,7 +373,7 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter);
                 }
-                scheduleBanterTurn(sender.getServer(), level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq);
+                long banterDurationMs = (maxTurns * (long) Math.max(1500, RoseloguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); scheduleBanterTurn(sender.getServer(), level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq);
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
@@ -1005,7 +1005,7 @@ public class ServerDialogueHandler {
     public static void onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel sl) {
             ResourceLocation dimLoc = sl.dimension().location();
-            weatherStateByDim.remove(dimLoc);
+            weatherStateByDim.remove(dimLoc); WORLD_BANTER_LOCK_UNTIL.remove(dimLoc);
             String prefix = dimLoc.toString() + ":";
             raidStateById.keySet().removeIf(k -> k.startsWith(prefix));
             synchronized (recentVialImpacts) { recentVialImpacts.removeIf(v -> v.dim.equals(dimLoc)); }
@@ -1025,7 +1025,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.clear();
         weatherStateByDim.clear();
         raidStateById.clear();
-        GROUP_BANTER_CD.clear();
+        GROUP_BANTER_CD.clear(); WORLD_BANTER_LOCK_UNTIL.clear();
         ACTIVE_BANTER_TOPIC.clear();
         WAS_IN_DARKNESS.clear(); LAST_HAND_DRINK_MS.clear();
         WAS_STUCK.clear();
