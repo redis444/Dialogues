@@ -65,5 +65,6 @@
     "roselogues.config.trigger.reply_attack_passive":  "Reply: Ally Hit Passive Mob",
     "roselogues.config.trigger.dimension_overworld":  "Returned to Overworld",
     "roselogues.config.trigger.reply_dimension_overworld":  "Reply: Returned to Overworld",
-    "roselogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Allow Underwater Speech Without Scuba"
+    "roselogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Allow Underwater Speech Without Scuba",
+    "roselogues.config.subtitles.textAnimation":  "Text Animation"
 }
