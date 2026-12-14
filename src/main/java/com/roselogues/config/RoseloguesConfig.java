@@ -280,14 +280,14 @@ public class RoseloguesConfig {
 
             builder.push("phrases_en");
             for (String key : allKeys) {
-                var b = ALL_TRIGGERS.contains(key) ? builder.translation("roselogues.config.trigger." + key) : builder;
+                var b = builder.translation("roselogues.config.trigger." + key);
                 phrasesEn.put(key, b.defineListAllowEmpty(key, PhraseManager.getDefaultList("en", key), o -> o instanceof String));
             }
             builder.pop();
 
             builder.push("phrases_ru");
             for (String key : allKeys) {
-                var b = ALL_TRIGGERS.contains(key) ? builder.translation("roselogues.config.trigger." + key) : builder;
+                var b = builder.translation("roselogues.config.trigger." + key);
                 phrasesRu.put(key, b.defineListAllowEmpty(key, PhraseManager.getDefaultList("ru", key), o -> o instanceof String));
             }
             builder.pop();
