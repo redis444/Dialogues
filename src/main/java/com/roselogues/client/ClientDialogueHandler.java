@@ -35,7 +35,7 @@ public class ClientDialogueHandler {
     private static final Random RNG = new Random();
     private static final RandomSource SOUND_RNG = RandomSource.create();
     private record QueuedSpeech(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {}
-    private static final Map<UUID, Queue<QueuedSpeech>> SPEECH_QUEUES = new ConcurrentHashMap<>();
+    private static final Queue<QueuedSpeech> SPEECH_QUEUE = new ConcurrentLinkedQueue<>();
     public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>();
 
     public static class ActiveDialogue {
@@ -125,7 +125,7 @@ public class ClientDialogueHandler {
     }
     public static void pumpDialogues(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
-            if (!activeDialogues.isEmpty() || !SPEECH_QUEUES.isEmpty()) clearAll(mc);
+            if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
         long nowMs = System.currentTimeMillis();
@@ -138,22 +138,12 @@ public class ClientDialogueHandler {
                 dlg.updateAudioAndProgress(mc, nowMs);
             }
         }
-        if (!SPEECH_QUEUES.isEmpty()) {
-            Iterator<Map.Entry<UUID, Queue<QueuedSpeech>>> qIt = SPEECH_QUEUES.entrySet().iterator();
-            while (qIt.hasNext()) {
-                Map.Entry<UUID, Queue<QueuedSpeech>> entry = qIt.next();
-                UUID sid = entry.getKey();
-                Queue<QueuedSpeech> q = entry.getValue();
-                if (q == null || q.isEmpty() || mc.level.getPlayerByUUID(sid) == null) {
-                    qIt.remove();
-                    continue;
-                }
-                if (!activeDialogues.containsKey(sid)) {
-                    QueuedSpeech next = q.poll();
-                    if (next != null) {
-                        startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
-                    }
-                    if (q.isEmpty()) qIt.remove();
+        if (activeDialogues.isEmpty() && !SPEECH_QUEUE.isEmpty()) {
+            while (!SPEECH_QUEUE.isEmpty()) {
+                QueuedSpeech next = SPEECH_QUEUE.poll();
+                if (next != null && mc.level.getPlayerByUUID(next.speakerId()) != null) {
+                    startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
+                    break;
                 }
             }
         }
@@ -168,11 +158,11 @@ public class ClientDialogueHandler {
         pumpDialogues(mc);
 
         if (priority >= 3) {
-            SPEECH_QUEUES.remove(speakerId);
-        } else if (activeDialogues.containsKey(speakerId)) {
-            Queue<QueuedSpeech> q = SPEECH_QUEUES.computeIfAbsent(speakerId, k -> new ConcurrentLinkedQueue<>());
-            if (q.size() < 4) {
-                q.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
+            SPEECH_QUEUE.clear();
+            activeDialogues.clear();
+        } else if (!activeDialogues.isEmpty()) {
+            if (SPEECH_QUEUE.size() < 6) {
+                SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
             }
             return;
         }
@@ -200,7 +190,7 @@ public class ClientDialogueHandler {
     }
 
     public static void clearAll(Minecraft mc) {
-        SPEECH_QUEUES.clear();
+        SPEECH_QUEUE.clear();
         activeDialogues.clear();
     }
     private static void playSpeechSound(Minecraft mc, UUID speakerId, String voiceType, float voicePitch) {
