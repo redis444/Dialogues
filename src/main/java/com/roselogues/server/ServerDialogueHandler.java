@@ -75,6 +75,7 @@ import java.util.concurrent.TimeUnit;
 
 @Mod.EventBusSubscriber(modid = RoseloguesMod.MOD_ID)
 public class ServerDialogueHandler {
+    private static volatile int serverSessionId = 0;
 
     private record PlayerProfile(String voiceType, float voicePitch, String personality) {}
 
@@ -994,7 +995,7 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
-    public static void onServerStopping(ServerStoppingEvent event) {
+    public static void onServerStopping(ServerStoppingEvent event) { serverSessionId++;
         for (ScheduledFuture<?> task : PENDING_TASKS) {
             task.cancel(false);
         }
