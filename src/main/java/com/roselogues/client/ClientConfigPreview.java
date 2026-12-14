@@ -269,34 +269,32 @@ public class ClientConfigPreview {
             }
         } catch (Exception ignored) {}
     }
-        private static int tTop() {
-        return (activeListHandler instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> asl) ? asl.getTop() : 50;
-    }
-    private static int tBot() {
-        return (activeListHandler instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> asl) ? asl.getBottom() : (Minecraft.getInstance().getWindow().getGuiScaledHeight() - 36);
-    }
-
-    @SubscribeEvent
+        @SubscribeEvent
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
         if (overlays.isEmpty()) return;
         List<? extends GuiEventListener> currentListChildren = (activeListHandler != null) ? activeListHandler.children() : List.of();
+        Screen screen = event.getScreen();
+        int topBound = 48;
+        int botBound = screen.height - 34;
+
+        int lastVisibleY = -1000;
         for (int i = 0; i < overlays.size(); i++) {
             TrackedOverlay t = overlays.get(i);
+            int idx = currentListChildren.indexOf(t.parentItem);
             int y = t.anchor.getY();
-            boolean presentInList = currentListChildren.contains(t.parentItem);
-            boolean uniqueY = true;
-            for (int j = 0; j < i; j++) {
-                if (overlays.get(j).overlay.visible && Math.abs(overlays.get(j).anchor.getY() - y) < 10) {
-                    uniqueY = false;
-                    break;
-                }
-            }
-            boolean inBounds = presentInList && uniqueY && y >= t.listTop && (y + 20) <= t.listBottom;
+
+            boolean strictlyIncreasing = (y - lastVisibleY) >= 18;
+            boolean inBounds = idx >= 0 && strictlyIncreasing && y >= topBound && (y + 20) <= botBound;
+
             int rightEdge = t.anchor.getX() + t.anchor.getWidth();
             t.overlay.setX(rightEdge - t.rightMargin - t.targetWidth);
             t.overlay.setY(y);
             t.overlay.visible = inBounds;
             t.overlay.active = inBounds;
+
+            if (inBounds) {
+                lastVisibleY = y;
+            }
         }
         if (activeColorButton != null && activeColorWidget != null && activeColorButton.visible) {
             String curHex = null;
@@ -308,7 +306,6 @@ public class ClientConfigPreview {
             activeColorButton.setMessage(buildColorIcon(rgb));
         }
     }
-
     private static int randomizeColor() {
         float hue = RNG.nextFloat();
         float sat = 0.45f + RNG.nextFloat() * 0.50f;
