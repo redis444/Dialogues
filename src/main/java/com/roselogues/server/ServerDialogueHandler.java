@@ -34,7 +34,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.AnimalTameEvent;
 import net.minecraftforge.event.entity.living.LivingBreatheEvent;
@@ -689,126 +688,145 @@ public class ServerDialogueHandler {
         }
     }
     @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level)) return;
-        long time = level.getGameTime();
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        MinecraftServer server = event.getServer();
+        int session = ++serverSessionId;
+        scheduleStatusLoop(server, session);
+        scheduleWorldLoop(server, session);
+        scheduleBanterLoop(server, session);
+    }
 
-        if (level.dimension().equals(Level.OVERWORLD) && time % 100 == 0) {
-            String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
-            String prev = weatherStateByDim.put(level.dimension().location(), state);
-            if (prev != null && !prev.equals(state) && !state.equals("clear")) {
-                String key = state.equals("thunder") ? "weather_thunder" : "weather_rain";
+    private static void scheduleStatusLoop(MinecraftServer server, int session) {
+        if (server == null || !server.isRunning() || serverSessionId != session) return;
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            if (!server.isRunning() || serverSessionId != session) return;
+            for (ServerLevel level : server.getAllLevels()) {
+                if (level.players().isEmpty()) continue;
+                boolean canBeDark = !level.dimensionType().hasCeiling() && !level.dimensionType().hasFixedTime();
                 for (ServerPlayer p : level.players()) {
-                    if (!p.isCreative() && !p.isSpectator() && p.isAlive() && level.canSeeSky(p.blockPosition())) tryTriggerDialogue(p, key);
-                }
-            }
-        }
+                    if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+                    UUID pid = p.getUUID();
 
-        if (time % 100 == 0) {
-            String dimPrefix = level.dimension().location().toString() + ":";
-            Set<String> activeRaidKeys = new HashSet<>();
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                Raid raid = level.getRaidAt(p.blockPosition());
-                if (raid == null) continue;
-                String rKey = dimPrefix + raid.getId();
-                activeRaidKeys.add(rKey);
-                String currentRaidState = raid.isVictory() ? "victory" : (raid.isLoss() ? "defeat" : (raid.isActive() ? "active" : null));
-                if (currentRaidState == null) continue;
-                String prevRaidState = raidStateById.put(rKey, currentRaidState);
-                if (!currentRaidState.equals(prevRaidState)) {
-                    boolean solo = !hasNearbyAlly(p);
-                    String triggerKey = switch (currentRaidState) {
-                        case "victory" -> solo ? "raid_victory_solo" : "raid_victory";
-                        case "defeat" -> solo ? "raid_defeat_solo" : "raid_defeat";
-                        default -> solo ? "raid_start_solo" : "raid_start";
-                    };
-                    for (ServerPlayer participant : level.players()) {
-                        if (!participant.isCreative() && !participant.isSpectator() && participant.isAlive() && level.getRaidAt(participant.blockPosition()) == raid) {
-                            tryTriggerDialogue(participant, triggerKey);
+                    int curFood = p.getFoodData().getFoodLevel();
+                    Integer prevFood = LAST_PLAYER_HUNGER.put(pid, curFood);
+                    if (prevFood != null && prevFood > 6 && curFood <= 6) {
+                        tryTriggerDialogue(p, "hunger");
+                    }
+
+                    BlockState state = level.getBlockState(p.blockPosition());
+                    boolean isStuckNow = state.is(Blocks.COBWEB) || state.is(Blocks.SWEET_BERRY_BUSH);
+                    if (isStuckNow) {
+                        if (WAS_STUCK.add(pid)) tryTriggerDialogue(p, "stuck");
+                    } else {
+                        WAS_STUCK.remove(pid);
+                    }
+
+                    boolean isDarkNow = canBeDark && !p.hasEffect(MobEffects.NIGHT_VISION)
+                            && level.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= 4
+                            && level.getBrightness(LightLayer.SKY, p.blockPosition()) <= 4;
+                    if (isDarkNow) {
+                        if (WAS_IN_DARKNESS.add(pid)) tryTriggerDialogue(p, "darkness");
+                    } else {
+                        WAS_IN_DARKNESS.remove(pid);
+                    }
+
+                    if (COLD_SWEAT_LOADED && coldSweatReflectState != ReflectState.FAILED) {
+                        Double curT = getColdSweatBodyTemp(p);
+                        if (curT != null) {
+                            Double prevT = LAST_PLAYER_TEMP.put(pid, curT);
+                            if (prevT != null) {
+                                if (curT >= 100.0 && prevT < 100.0) tryTriggerDialogue(p, "heat");
+                                else if (curT <= -100.0 && prevT > -100.0) tryTriggerDialogue(p, "freeze");
+                                else if (prevT >= 80.0 && curT <= 35.0) tryTriggerDialogue(p, "cool_down");
+                                else if (prevT <= -80.0 && curT >= -35.0) tryTriggerDialogue(p, "warm_up");
+                            }
+                        }
+                    }
+
+                    if (THIRST_MOD_LOADED && thirstReflectState != ReflectState.FAILED) {
+                        Integer curThirst = getServerThirstLevel(p);
+                        if (curThirst != null) {
+                            Integer prevThirst = LAST_PLAYER_THIRST.put(pid, curThirst);
+                            if (prevThirst != null && prevThirst > 6 && curThirst <= 6) {
+                                tryTriggerDialogue(p, "thirst");
+                            }
                         }
                     }
                 }
             }
-            raidStateById.keySet().removeIf(k -> k.startsWith(dimPrefix) && !activeRaidKeys.contains(k));
-        }
-
-        if (COLD_SWEAT_LOADED && coldSweatReflectState != ReflectState.FAILED && time % 40 == 0 && !level.players().isEmpty()) {
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                Double curT = getColdSweatBodyTemp(p);
-                if (curT == null) continue;
-                Double prevT = LAST_PLAYER_TEMP.put(p.getUUID(), curT);
-                if (prevT != null) {
-                    if (curT >= 100.0 && prevT < 100.0) tryTriggerDialogue(p, "heat");
-                    else if (curT <= -100.0 && prevT > -100.0) tryTriggerDialogue(p, "freeze");
-                    else if (prevT >= 80.0 && curT <= 35.0) tryTriggerDialogue(p, "cool_down");
-                    else if (prevT <= -80.0 && curT >= -35.0) tryTriggerDialogue(p, "warm_up");
-                }
-            }
-        }
-
-        if (time % 40 == 0 && !level.players().isEmpty()) {
-            boolean canBeDark = !level.dimensionType().hasCeiling() && !level.dimensionType().hasFixedTime();
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                UUID pid = p.getUUID();
-                int curFood = p.getFoodData().getFoodLevel();
-                Integer prevFood = LAST_PLAYER_HUNGER.put(pid, curFood);
-                if (prevFood != null && prevFood > 6 && curFood <= 6) {
-                    tryTriggerDialogue(p, "hunger");
-                }
-                BlockState state = level.getBlockState(p.blockPosition());
-                boolean isStuckNow = state.is(Blocks.COBWEB) || state.is(Blocks.SWEET_BERRY_BUSH);
-                if (isStuckNow) {
-                    if (WAS_STUCK.add(pid)) tryTriggerDialogue(p, "stuck");
-                } else {
-                    WAS_STUCK.remove(pid);
-                }
-                boolean isDarkNow = canBeDark && !p.hasEffect(MobEffects.NIGHT_VISION)
-                        && level.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= 4
-                        && level.getBrightness(LightLayer.SKY, p.blockPosition()) <= 4;
-                if (isDarkNow) {
-                    if (WAS_IN_DARKNESS.add(pid)) tryTriggerDialogue(p, "darkness");
-                } else {
-                    WAS_IN_DARKNESS.remove(pid);
-                }
-            }
-        }
-        if (THIRST_MOD_LOADED && thirstReflectState != ReflectState.FAILED && time % 40 == 0 && !level.players().isEmpty()) {
-            for (ServerPlayer p : level.players()) {
-                if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                Integer cur = getServerThirstLevel(p);
-                if (cur == null) continue;
-                Integer prev = LAST_PLAYER_THIRST.put(p.getUUID(), cur);
-                if (prev != null) {
-                    if (cur > prev && !p.isUsingItem()) {
-                        tryTriggerDialogue(p, "hand");
-                    } else if (prev > 6 && cur <= 6) {
-                        tryTriggerDialogue(p, "thirst");
+            scheduleStatusLoop(server, session);
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(2000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+    }
+    private static void scheduleWorldLoop(MinecraftServer server, int session) {
+        if (server == null || !server.isRunning() || serverSessionId != session) return;
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            if (!server.isRunning() || serverSessionId != session) return;
+            for (ServerLevel level : server.getAllLevels()) {
+                if (level.dimension().equals(Level.OVERWORLD)) {
+                    String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
+                    String prev = weatherStateByDim.put(level.dimension().location(), state);
+                    if (prev != null && !prev.equals(state) && !state.equals("clear")) {
+                        String key = state.equals("thunder") ? "weather_thunder" : "weather_rain";
+                        for (ServerPlayer p : level.players()) {
+                            if (!p.isCreative() && !p.isSpectator() && p.isAlive() && level.canSeeSky(p.blockPosition())) tryTriggerDialogue(p, key);
+                        }
                     }
                 }
+
+                String dimPrefix = level.dimension().location().toString() + ":";
+                Set<String> activeRaidKeys = new HashSet<>();
+                for (ServerPlayer p : level.players()) {
+                    if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+                    Raid raid = level.getRaidAt(p.blockPosition());
+                    if (raid == null) continue;
+                    String rKey = dimPrefix + raid.getId();
+                    activeRaidKeys.add(rKey);
+                    String currentRaidState = raid.isVictory() ? "victory" : (raid.isLoss() ? "defeat" : (raid.isActive() ? "active" : null));
+                    if (currentRaidState == null) continue;
+                    String prevRaidState = raidStateById.put(rKey, currentRaidState);
+                    if (!currentRaidState.equals(prevRaidState)) {
+                        boolean solo = !hasNearbyAlly(p);
+                        String triggerKey = switch (currentRaidState) {
+                            case "victory" -> solo ? "raid_victory_solo" : "raid_victory";
+                            case "defeat" -> solo ? "raid_defeat_solo" : "raid_defeat";
+                            default -> solo ? "raid_start_solo" : "raid_start";
+                        };
+                        for (ServerPlayer participant : level.players()) {
+                            if (!participant.isCreative() && !participant.isSpectator() && participant.isAlive() && level.getRaidAt(participant.blockPosition()) == raid) {
+                                tryTriggerDialogue(participant, triggerKey);
+                            }
+                        }
+                    }
+                }
+                raidStateById.keySet().removeIf(k -> k.startsWith(dimPrefix) && !activeRaidKeys.contains(k));
             }
-        }
-
-        if (time % 300 == 0) {
-            List<ServerPlayer> players = level.players();
-            if (players.isEmpty()) return;
-            ServerPlayer speaker = players.get(ThreadLocalRandom.current().nextInt(players.size()));
-            if (speaker.isCreative() || speaker.isSpectator() || !canSpeakUnderwater(speaker) || !speaker.isAlive()) return;
-
-            AABB box = new AABB(speaker.getX() - 12, speaker.getY() - 6, speaker.getZ() - 12, speaker.getX() + 12, speaker.getY() + 6, speaker.getZ() + 12);
-            Monster threat = level.getNearestEntity(Monster.class, TargetingConditions.forNonCombat().ignoreLineOfSight(), speaker, speaker.getX(), speaker.getY(), speaker.getZ(), box);
-            if (threat != null) return;
-
-            if (players.size() >= 2 && RoseloguesConfig.COMMON.isTriggerEnabled("idle_chat") && hasNearbyAlly(speaker)) {
-                tryTriggerDialogue(speaker, "idle_chat");
-            } else if (RoseloguesConfig.COMMON.isTriggerEnabled("solo_idle") && !hasNearbyAlly(speaker)) {
-                tryTriggerDialogue(speaker, "solo_idle");
-            }
-        }
+            scheduleWorldLoop(server, session);
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(5000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
     }
 
+    private static void scheduleBanterLoop(MinecraftServer server, int session) {
+        if (server == null || !server.isRunning() || serverSessionId != session) return;
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            if (!server.isRunning() || serverSessionId != session) return;
+            for (ServerLevel level : server.getAllLevels()) {
+                List<ServerPlayer> players = level.players();
+                if (players.isEmpty()) continue;
+                ServerPlayer speaker = players.get(ThreadLocalRandom.current().nextInt(players.size()));
+                if (speaker.isCreative() || speaker.isSpectator() || !canSpeakUnderwater(speaker) || !speaker.isAlive()) continue;
+
+                AABB box = new AABB(speaker.getX() - 12, speaker.getY() - 6, speaker.getZ() - 12, speaker.getX() + 12, speaker.getY() + 6, speaker.getZ() + 12);
+                Monster threat = level.getNearestEntity(Monster.class, TargetingConditions.forNonCombat().ignoreLineOfSight(), speaker, speaker.getX(), speaker.getY(), speaker.getZ(), box);
+                if (threat != null) continue;
+
+                if (players.size() >= 2 && RoseloguesConfig.COMMON.isTriggerEnabled("idle_chat") && hasNearbyAlly(speaker)) {
+                    tryTriggerDialogue(speaker, "idle_chat");
+                } else if (RoseloguesConfig.COMMON.isTriggerEnabled("solo_idle") && !hasNearbyAlly(speaker)) {
+                    tryTriggerDialogue(speaker, "solo_idle");
+                }
+            }
+            scheduleBanterLoop(server, session);
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(15000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+    }
     @SubscribeEvent
     public static void onTotemUsed(LivingUseTotemEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !player.isCreative()) {
