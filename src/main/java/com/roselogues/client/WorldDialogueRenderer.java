@@ -1,108 +1,3 @@
-package com.roselogues.client;
-
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.roselogues.RoseloguesMod;
-import com.roselogues.config.RoseloguesConfig;
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
-
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-@Mod.EventBusSubscriber(modid = RoseloguesMod.MOD_ID, value = Dist.CLIENT)
-public class WorldDialogueRenderer {
-
-    private static final class MutablePos {
-        float x, y;
-        boolean active;
-    }
-
-    private static final class LosCacheEntry {
-        boolean visible;
-        long expiresAtMs;
-    }
-
-    private static final Map<UUID, MutablePos> projectedPositions = new Object2ObjectOpenHashMap<>();
-    private static final Map<UUID, LosCacheEntry> losCache = new Object2ObjectOpenHashMap<>();
-    private static final Vector4f tempVec = new Vector4f();
-    private static final Matrix4f combinedMatrix = new Matrix4f();
-
-    private static long lastItemNameRenderMs = 0L;
-    private static boolean hasActiveProjections = false;
-
-    private static volatile boolean cachedEnableWorld = true;
-    private static volatile double cachedMaxDistSq = 256.0;
-    private static volatile double cachedHeightMult = 0.72;
-    private static volatile float cachedScale = 1.0f;
-    private static volatile int cachedOffsetY = 0;
-
-    public static void refreshRenderCache() {
-        cachedEnableWorld = RoseloguesConfig.CLIENT.enableWorldSubtitles.get();
-        double dist = RoseloguesConfig.CLIENT.worldSubtitleDistance.get();
-        cachedMaxDistSq = dist * dist;
-        cachedHeightMult = RoseloguesConfig.CLIENT.worldSubtitleHeight.get();
-        cachedScale = RoseloguesConfig.CLIENT.worldSubtitleScale.get().floatValue();
-        cachedOffsetY = RoseloguesConfig.CLIENT.ownSubtitleOffsetY.get();
-    }
-
-    public static void clearCache() {
-        projectedPositions.clear();
-        losCache.clear();
-        lastItemNameRenderMs = 0L;
-        hasActiveProjections = false;
-    }
-
-    private static boolean checkLineOfSightCached(Player viewer, Player target, long nowMs) {
-        UUID targetUuid = target.getUUID();
-        LosCacheEntry cached = losCache.get(targetUuid);
-        if (cached != null && nowMs < cached.expiresAtMs) {
-            return cached.visible;
-        }
-        boolean visible = viewer.hasLineOfSight(target);
-        if (cached == null) {
-            cached = new LosCacheEntry();
-            losCache.put(targetUuid, cached);
-        }
-        cached.visible = visible;
-        cached.expiresAtMs = nowMs + 150L;
-        return visible;
-    }
-
-    private static int getDynamicBottomOffset(Minecraft mc, long nowMs) {
-        int barHeight = 39;
-        if (mc.gui instanceof ForgeGui forgeGui) {
-            barHeight = Math.max(forgeGui.leftHeight, forgeGui.rightHeight);
-        }
-        if (mc.gameMode != null && !mc.gameMode.canHurtPlayer()) {
-            barHeight = 25;
-        }
-        int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
-        return barHeight + 36 + itemNameShift + cachedOffsetY;
-    }
-
-    @SubscribeEvent
-    public static void onRenderItemNamePre(RenderGuiOverlayEvent.Pre event) {
-        if (event.getOverlay() == VanillaGuiOverlay.ITEM_NAME.type() && !event.isCanceled()) {
-            lastItemNameRenderMs = System.currentTimeMillis();
-        }
-    }
 
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -113,6 +8,7 @@ public class WorldDialogueRenderer {
         }
 
         if (!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) {
+            if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;
         }
@@ -138,7 +34,11 @@ public class WorldDialogueRenderer {
             Player player = players.get(i);
             if (player == mc.player || !player.isAlive() || player.isDeadOrDying()) continue;
             UUID uuid = player.getUUID();
-            if (ClientDialogueHandler.getCachedWorldLines(uuid, mc) == null) continue;
+            if (!ClientDialogueHandler.hasActiveDialogue(uuid)) {
+                projectedPositions.remove(uuid);
+                losCache.remove(uuid);
+                continue;
+            }
             if (player.distanceToSqr(mc.player) > maxDistSq) continue;
             if (!checkLineOfSightCached(mc.player, player, nowMs)) continue;
 
@@ -167,24 +67,28 @@ public class WorldDialogueRenderer {
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
 
-        Component ownComponent = ClientDialogueHandler.getOwnVisibleComponent();
-        if (ownComponent == null && !hasActiveProjections) return;
-
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+
+        List<FormattedCharSequence> ownLines = ClientDialogueHandler.getOwnWrappedLines(mc);
+        if (ownLines.isEmpty() && !hasActiveProjections) return;
 
         GuiGraphics guiGraphics = event.getGuiGraphics();
         Font font = mc.font;
         long nowMs = System.currentTimeMillis();
         int baseRgb = RoseloguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF;
 
-        if (ownComponent != null) {
+        if (!ownLines.isEmpty()) {
             int alpha = ClientDialogueHandler.getOwnAlpha();
             if (alpha > 4) {
                 int color = ((alpha & 0xFF) << 24) | baseRgb;
                 int centerX = mc.getWindow().getGuiScaledWidth() / 2;
                 int bottomY = mc.getWindow().getGuiScaledHeight() - getDynamicBottomOffset(mc, nowMs);
-                guiGraphics.drawCenteredString(font, ownComponent, centerX, bottomY, color);
+                int totalLines = Math.min(ownLines.size(), 3);
+                int topY = bottomY - ((totalLines - 1) * 10);
+                for (int i = 0; i < totalLines; i++) {
+                    guiGraphics.drawCenteredString(font, ownLines.get(i), centerX, topY + i * 10, color);
+                }
             }
         }
 
@@ -192,9 +96,14 @@ public class WorldDialogueRenderer {
             PoseStack poseStack = guiGraphics.pose();
             float scale = cachedScale;
 
-            for (Map.Entry<UUID, MutablePos> entry : projectedPositions.entrySet()) {
+            Iterator<Map.Entry<UUID, MutablePos>> it = projectedPositions.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<UUID, MutablePos> entry = it.next();
                 MutablePos pos = entry.getValue();
-                if (!pos.active) continue;
+                if (!pos.active) {
+                    it.remove();
+                    continue;
+                }
 
                 UUID uuid = entry.getKey();
                 List<FormattedCharSequence> lines = ClientDialogueHandler.getCachedWorldLines(uuid, mc);
@@ -210,7 +119,6 @@ public class WorldDialogueRenderer {
                 poseStack.pushPose();
                 poseStack.translate(pos.x, pos.y, 0.0f);
                 if (scale != 1.0f) poseStack.scale(scale, scale, 1.0f);
-
                 for (int i = 0; i < lineCount; i++) {
                     guiGraphics.drawCenteredString(font, lines.get(i), 0, startY + i * 10, color);
                 }
