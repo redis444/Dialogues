@@ -209,7 +209,6 @@ public class ClientDialogueHandler {
         }
 
         SoundEvent sound = getPreviewSound(speakerId, voiceType);
-        lastPlayedSound = sound;
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
         float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : getPreviewDefaultPitch(speakerId, voiceType);
         float pitch = basePitch + RNG.nextFloat() * 0.12f;
