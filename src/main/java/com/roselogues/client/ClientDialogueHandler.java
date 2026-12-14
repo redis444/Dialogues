@@ -198,37 +198,24 @@ public class ClientDialogueHandler {
         float volume = Math.max(0.0f, Math.min(2.0f, RoseloguesConfig.CLIENT.voiceVolume.get().floatValue()));
         if (volume <= 0.001f) return;
 
-        SoundEvent sound = getPreviewSound(speakerId, voiceType);
-        float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
-        float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : getPreviewDefaultPitch(speakerId, voiceType);
-        float pitch = basePitch + RNG.nextFloat() * 0.12f;
-
-        if (speakerId.equals(mc.player.getUUID())) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
-        } else {
+        float distScale = 1.0f;
+        if (!speakerId.equals(mc.player.getUUID())) {
             Player speaker = mc.level.getPlayerByUUID(speakerId);
             if (speaker == null) return;
             double maxDist = Math.max(4.0, RoseloguesConfig.COMMON.hearRadius.get());
             double dist = Math.sqrt(mc.player.distanceToSqr(speaker));
             if (dist > maxDist) return;
-            float distScale = (float) Math.max(0.10, 1.0 - (dist / maxDist));
-            mc.getSoundManager().play(new SimpleSoundInstance(
-                    sound.getLocation(),
-                    SoundSource.PLAYERS,
-                    volume * distScale,
-                    pitch,
-                    SOUND_RNG,
-                    false,
-                    0,
-                    SoundInstance.Attenuation.LINEAR,
-                    speaker.getX(),
-                    speaker.getEyeY(),
-                    speaker.getZ(),
-                    false
-            ));
+            distScale = (float) Math.max(0.15, 1.0 - (dist / maxDist));
         }
-    }
 
+        SoundEvent sound = getPreviewSound(speakerId, voiceType);
+        lastPlayedSound = sound;
+        float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
+        float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : getPreviewDefaultPitch(speakerId, voiceType);
+        float pitch = basePitch + RNG.nextFloat() * 0.12f;
+
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * distScale));
+    }
     public static SoundEvent getPreviewSound(UUID uuid, String voiceType) {
         String type = voiceType == null ? "auto" : voiceType.toLowerCase(Locale.ROOT);
         if ("auto".equals(type)) {
