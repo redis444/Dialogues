@@ -75,6 +75,23 @@ import java.util.concurrent.TimeUnit;
 
 @Mod.EventBusSubscriber(modid = RoseloguesMod.MOD_ID)
 public class ServerDialogueHandler {
+    private static volatile int lastObservedTick = -1;
+    private static volatile long lastTickAdvanceMs = 0L;
+    private static final Map<UUID, Long> LAST_HAND_DRINK_MS = new ConcurrentHashMap<>();
+
+    private static boolean isServerPaused(MinecraftServer server) {
+        if (server == null || !server.isRunning()) return true;
+        if (server.isDedicatedServer() || server.isPublished()) return false;
+        int curTick = server.getTickCount();
+        long now = System.currentTimeMillis();
+        if (curTick != lastObservedTick) {
+            lastObservedTick = curTick;
+            lastTickAdvanceMs = now;
+            return false;
+        }
+        return (now - lastTickAdvanceMs) > 150L;
+    }
+
     private static volatile int serverSessionId = 0;
 
     private record PlayerProfile(String voiceType, float voicePitch, String personality) {}
@@ -670,7 +687,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
-        WAS_IN_DARKNESS.remove(uuid);
+        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid);
         WAS_STUCK.remove(uuid);
         if (player.isCreative() || player.isSpectator()) return;
         ResourceLocation fromDim = event.getFrom().location();
@@ -701,6 +718,7 @@ public class ServerDialogueHandler {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             if (!server.isRunning() || serverSessionId != session) return;
+            if (isServerPaused(server)) { scheduleStatusLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
                 if (level.players().isEmpty()) continue;
                 boolean canBeDark = !level.dimensionType().hasCeiling() && !level.dimensionType().hasFixedTime();
@@ -748,20 +766,19 @@ public class ServerDialogueHandler {
                         Integer curThirst = getServerThirstLevel(p);
                         if (curThirst != null) {
                             Integer prevThirst = LAST_PLAYER_THIRST.put(pid, curThirst);
-                            if (prevThirst != null && prevThirst > 6 && curThirst <= 6) {
-                                tryTriggerDialogue(p, "thirst");
-                            }
+                            if (prevThirst != null && curThirst > prevThirst && !p.isUsingItem() && p.getMainHandItem().isEmpty()) { LAST_HAND_DRINK_MS.put(pid, System.currentTimeMillis()); tryTriggerDialogue(p, "hand"); } else if (prevThirst != null && prevThirst > 6 && curThirst <= 6) { tryTriggerDialogue(p, "thirst"); }
                         }
                     }
                 }
             }
             scheduleStatusLoop(server, session);
-        }, java.util.concurrent.CompletableFuture.delayedExecutor(2000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(300L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
     }
     private static void scheduleWorldLoop(MinecraftServer server, int session) {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             if (!server.isRunning() || serverSessionId != session) return;
+            if (isServerPaused(server)) { scheduleWorldLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
                 if (level.dimension().equals(Level.OVERWORLD)) {
                     String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
@@ -809,6 +826,7 @@ public class ServerDialogueHandler {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             if (!server.isRunning() || serverSessionId != session) return;
+            if (isServerPaused(server)) { scheduleBanterLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
                 List<ServerPlayer> players = level.players();
                 if (players.isEmpty()) continue;
@@ -962,7 +980,7 @@ public class ServerDialogueHandler {
     public static void onEffectAdded(MobEffectEvent.Added event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
         var effect = event.getEffectInstance().getEffect();
-        if (effect == MobEffects.POISON || effect == MobEffects.WITHER) {
+        if (effect == MobEffects.POISON && (System.currentTimeMillis() - LAST_HAND_DRINK_MS.getOrDefault(player.getUUID(), 0L)) < 6500L) return; if (effect == MobEffects.POISON || effect == MobEffects.WITHER) {
             tryTriggerDialogue(player, "poison");
         } else if (effect == MobEffects.DARKNESS) {
             tryTriggerDialogue(player, "warden_darkness");
@@ -979,7 +997,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid);
-        WAS_IN_DARKNESS.remove(uuid);
+        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid);
         WAS_STUCK.remove(uuid);
     }
 
@@ -1009,7 +1027,7 @@ public class ServerDialogueHandler {
         raidStateById.clear();
         GROUP_BANTER_CD.clear();
         ACTIVE_BANTER_TOPIC.clear();
-        WAS_IN_DARKNESS.clear();
+        WAS_IN_DARKNESS.clear(); LAST_HAND_DRINK_MS.clear();
         WAS_STUCK.clear();
         LAST_BANTER_TOPIC = -1;
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }

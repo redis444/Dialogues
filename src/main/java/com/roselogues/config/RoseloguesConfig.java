@@ -114,21 +114,21 @@ public class RoseloguesConfig {
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.push("general");
-            hearRadius = builder.defineInRange("hearRadius", 24.0, 1.0, 64.0);
-            globalCombatCooldownMs = builder.defineInRange("globalCombatCooldownMs", 4000, 0, 120000);
-            globalPeaceCooldownMs = builder.defineInRange("globalPeaceCooldownMs", 8000, 0, 120000);
-            globalReplyCooldownMs = builder.defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
-            treatAllPlayersAsAllies = builder.define("treatAllPlayersAsAllies", true);
-            enableMultiplayerReplies = builder.define("enableMultiplayerReplies", true);
-            maxBanterTurns = builder.defineInRange("maxBanterTurns", 3, 2, 4);
-            replyDelayMinMs = builder.defineInRange("replyDelayMinMs", 1500, 500, 10000);
-            replyDelayMaxMs = builder.defineInRange("replyDelayMaxMs", 3500, 500, 15000);
+            hearRadius = builder.translation("roselogues.config.hearRadius").defineInRange("hearRadius", 24.0, 1.0, 64.0);
+            globalCombatCooldownMs = builder.translation("roselogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 4000, 0, 120000);
+            globalPeaceCooldownMs = builder.translation("roselogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 8000, 0, 120000);
+            globalReplyCooldownMs = builder.translation("roselogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
+            treatAllPlayersAsAllies = builder.translation("roselogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
+            enableMultiplayerReplies = builder.translation("roselogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
+            maxBanterTurns = builder.translation("roselogues.config.maxBanterTurns").defineInRange("maxBanterTurns", 3, 2, 4);
+            replyDelayMinMs = builder.translation("roselogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
+            replyDelayMaxMs = builder.translation("roselogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             enableRoseGoldLore = builder.translation("roselogues.config.enable_rosegold_lore").define("enable_rosegold_lore", false);
             allowUnderwaterSpeechWithoutScuba = builder.translation("roselogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
-            valuableOres = builder.defineListAllowEmpty("valuableOres",
+            valuableOres = builder.translation("roselogues.config.valuableOres").defineListAllowEmpty("valuableOres",
                     List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
                     o -> o instanceof String);
-            bossEntities = builder.defineListAllowEmpty("bossEntities",
+            bossEntities = builder.translation("roselogues.config.bossEntities").defineListAllowEmpty("bossEntities",
                     List.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"),
                     o -> o instanceof String);
             builder.pop();
@@ -243,36 +243,36 @@ public class RoseloguesConfig {
 
         public Client(ForgeConfigSpec.Builder builder) {
             builder.push("general");
-            enableInSingleplayer = builder.define("enableInSingleplayer", true);
-            enableInMultiplayer = builder.define("enableInMultiplayer", true);
-            languageMode = builder.defineEnum("languageMode", LanguageMode.AUTO);
-            personality = builder.defineEnum("personality", Personality.DEFAULT);
+            enableInSingleplayer = builder.translation("roselogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
+            enableInMultiplayer = builder.translation("roselogues.config.enableInMultiplayer").define("enableInMultiplayer", true);
+            languageMode = builder.translation("roselogues.config.languageMode").defineEnum("languageMode", LanguageMode.AUTO);
+            personality = builder.translation("roselogues.config.personality").defineEnum("personality", Personality.DEFAULT);
             builder.pop();
 
             builder.push("voice");
-            voiceType = builder.defineEnum("voiceType", VoiceType.AUTO);
-            voicePitch = builder.defineInRange("voicePitch", 1.0, 0.0, 1.5);
-            voiceVolume = builder.defineInRange("voiceVolume", 0.8, 0.0, 2.0);
-            typingSpeedTicks = builder.defineInRange("typingSpeedTicks", 1, 1, 10);
-            soundEveryNChars = builder.defineInRange("soundEveryNChars", 2, 1, 10);
+            voiceType = builder.translation("roselogues.config.voiceType").defineEnum("voiceType", VoiceType.AUTO);
+            voicePitch = builder.translation("roselogues.config.voicePitch").defineInRange("voicePitch", 1.0, 0.0, 1.5);
+            voiceVolume = builder.translation("roselogues.config.voiceVolume").defineInRange("voiceVolume", 0.8, 0.0, 2.0);
+            typingSpeedTicks = builder.translation("roselogues.config.typingSpeedTicks").defineInRange("typingSpeedTicks", 1, 1, 10);
+            soundEveryNChars = builder.translation("roselogues.config.soundEveryNChars").defineInRange("soundEveryNChars", 2, 1, 10);
             builder.pop();
 
             builder.push("subtitles");
-            stayDurationTicks = builder.defineInRange("stayDurationTicks", 50, 5, 200);
-            subtitleColor = builder.define("subtitleColor", "#FFFFFF", Client::isValidHex);
+            stayDurationTicks = builder.translation("roselogues.config.stayDurationTicks").defineInRange("stayDurationTicks", 50, 5, 200);
+            subtitleColor = builder.translation("roselogues.config.subtitleColor").define("subtitleColor", "#FFFFFF", Client::isValidHex);
             textAnimation = TEXT_ANIMATOR_LOADED ? builder.translation("roselogues.config.subtitles.textAnimation").defineEnum("textAnimation", TextAnimationType.NONE) : null;
-            enableWorldSubtitles = builder.define("enableWorldSubtitles", true);
-            worldSubtitleHeight = builder.defineInRange("worldSubtitleHeight", 0.55, 0.0, 1.5);
-            worldSubtitleScale = builder.defineInRange("worldSubtitleScale", 1.0, 0.5, 2.0);
-            worldSubtitleDistance = builder.defineInRange("worldSubtitleDistance", 24, 4, 64);
-            ownSubtitleOffsetY = builder.defineInRange("ownSubtitleOffsetY", 0, -50, 100);
+            enableWorldSubtitles = builder.translation("roselogues.config.enableWorldSubtitles").define("enableWorldSubtitles", true);
+            worldSubtitleHeight = builder.translation("roselogues.config.worldSubtitleHeight").defineInRange("worldSubtitleHeight", 0.55, 0.0, 1.5);
+            worldSubtitleScale = builder.translation("roselogues.config.worldSubtitleScale").defineInRange("worldSubtitleScale", 1.0, 0.5, 2.0);
+            worldSubtitleDistance = builder.translation("roselogues.config.worldSubtitleDistance").defineInRange("worldSubtitleDistance", 24, 4, 64);
+            ownSubtitleOffsetY = builder.translation("roselogues.config.ownSubtitleOffsetY").defineInRange("ownSubtitleOffsetY", 0, -50, 100);
             builder.pop();
 
             builder.push("custom_reactions");
-            customOrePhrases = builder.defineListAllowEmpty("customOrePhrases", List.of(), o -> o instanceof String);
-            customKillPhrases = builder.defineListAllowEmpty("customKillPhrases", List.of(), o -> o instanceof String);
-            customHurtByPhrases = builder.defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
-            customPassiveAttackPhrases = builder.defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
+            customOrePhrases = builder.translation("roselogues.config.customOrePhrases").defineListAllowEmpty("customOrePhrases", List.of(), o -> o instanceof String);
+            customKillPhrases = builder.translation("roselogues.config.customKillPhrases").defineListAllowEmpty("customKillPhrases", List.of(), o -> o instanceof String);
+            customHurtByPhrases = builder.translation("roselogues.config.customHurtByPhrases").defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
+            customPassiveAttackPhrases = builder.translation("roselogues.config.customPassiveAttackPhrases").defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
             builder.pop();
             Set<String> allKeys = new TreeSet<>(PhraseManager.defaultPhrases.getOrDefault("en", Map.of()).keySet());
             allKeys.addAll(PhraseManager.defaultPhrases.getOrDefault("ru", Map.of()).keySet());
