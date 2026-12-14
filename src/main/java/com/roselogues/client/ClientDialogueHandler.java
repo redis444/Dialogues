@@ -125,7 +125,7 @@ public class ClientDialogueHandler {
 
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             clearAll(mc);
             return;
         }
@@ -171,7 +171,7 @@ public class ClientDialogueHandler {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUES.isEmpty()) clearAll(mc);
             return;
         }
@@ -217,7 +217,7 @@ public class ClientDialogueHandler {
                 Map.Entry<UUID, Queue<QueuedSpeech>> entry = qIt.next();
                 UUID speakerId = entry.getKey();
                 Queue<QueuedSpeech> q = entry.getValue();
-                if (q == null || q.isEmpty()) {
+                if (q == null || q.isEmpty() || mc.level.getPlayerByUUID(speakerId) == null) {
                     qIt.remove();
                     continue;
                 }
@@ -365,7 +365,7 @@ public class ClientDialogueHandler {
     }
 
     @SubscribeEvent
-    public static void onClientLogin(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) { syncVoiceToServer(); }
+    public static void onClientLogin(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn event) { clearAll(Minecraft.getInstance()); WorldDialogueRenderer.clearCache(); syncVoiceToServer(); } @SubscribeEvent public static void onClientClone(net.minecraftforge.client.event.ClientPlayerNetworkEvent.Clone event) { clearAll(Minecraft.getInstance()); WorldDialogueRenderer.clearCache(); }
 
     @SubscribeEvent
     public static void onClientLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {

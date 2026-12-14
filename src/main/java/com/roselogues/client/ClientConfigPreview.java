@@ -54,12 +54,11 @@ public class ClientConfigPreview {
 
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
-    private static ContainerEventHandler activeListHandler = null;
+    private static java.lang.ref.WeakReference<Screen> trackedScreenRef = null; private static ContainerEventHandler trackedScreenRef = null; activeListHandler = null;
     private static Button activeColorButton = null;
     private static AbstractWidget activeColorWidget = null;
     private static Object activeColorHolder = null;
     private static long voiceCooldownMs = 0L;
-    private static int syncSliderTicks = 0;
 
     private static SoundEvent previewSound = null;
     private static float previewBasePitch = 1.0f;
@@ -84,8 +83,8 @@ public class ClientConfigPreview {
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 30000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 30000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 4, 1, true));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 6000, 100, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 10000, 100, true));
             for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
             for (var e : RoseloguesConfig.COMMON.triggerCooldowns.entrySet()) KNOWN_RANGES.put(e.getValue(), new NumRange(0, "solo_idle".equals(e.getKey()) ? 90000 : 60000, 1000, true));
         }
@@ -137,14 +136,14 @@ public class ClientConfigPreview {
 
     private static void clearTrackedState() {
         overlays.clear();
-        activeListHandler = null;
+        trackedScreenRef = null; activeListHandler = null;
         activeColorButton = null;
         activeColorWidget = null;
         activeColorHolder = null;
     }
 
     @SubscribeEvent
-    public static void onScreenClosing(ScreenEvent.Closing event) {
+    public static void onScreenOpening(ScreenEvent.Opening event) { if (!overlays.isEmpty() || activeListHandler != null) clearTrackedState(); } @SubscribeEvent public static void onScreenClosing(ScreenEvent.Closing event) {
         if (configScreenClass != null && configScreenClass.isInstance(event.getScreen())) {
             clearTrackedState();
         }
@@ -183,7 +182,7 @@ public class ClientConfigPreview {
         try {
             for (GuiEventListener child : screen.children()) {
                 if (!(child instanceof ContainerEventHandler listHandler)) continue;
-                activeListHandler = listHandler;
+                trackedScreenRef = new java.lang.ref.WeakReference<>(screen); activeListHandler = listHandler;
                 for (GuiEventListener item : listHandler.children()) {
                     if (!configItemClass.isInstance(item)) continue;
                     Object holder = itemHolderField.get(item);
@@ -271,7 +270,7 @@ public class ClientConfigPreview {
     }
         @SubscribeEvent
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
-        if (overlays.isEmpty()) return;
+        if (overlays.isEmpty()) return; if (trackedScreenRef == null || trackedScreenRef.get() != event.getScreen()) { clearTrackedState(); return; }
         List<? extends GuiEventListener> currentListChildren = (activeListHandler != null) ? activeListHandler.children() : List.of();
         Screen screen = event.getScreen();
         int topBound = 48;
@@ -369,7 +368,7 @@ public class ClientConfigPreview {
 
         @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
-        if (overlays.isEmpty() || holderGetMethod == null) return;
+        if (overlays.isEmpty() || holderGetMethod == null) return; if (trackedScreenRef == null || trackedScreenRef.get() != event.getScreen()) { clearTrackedState(); return; }
         for (TrackedOverlay ov : overlays) {
             if (ov.overlay().visible && ov.overlay() instanceof ForgeSlider fs) {
                 try {
@@ -384,21 +383,6 @@ public class ClientConfigPreview {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (!overlays.isEmpty() && ++syncSliderTicks >= 5) {
-            syncSliderTicks = 0;
-            boolean mouseDown = org.lwjgl.glfw.GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), 0) == 1;
-            if (!mouseDown && holderGetMethod != null) {
-                for (TrackedOverlay ov : overlays) {
-                    if (ov.overlay() instanceof ForgeSlider fs) {
-                        try {
-                            Object val = holderGetMethod.invoke(ov.holder());
-                            if (val instanceof Enum<?> e && fs.getValueInt() != e.ordinal()) fs.setValue(e.ordinal());
-                            else if (val instanceof Number n && Math.abs(fs.getValue() - n.doubleValue()) > 0.0001) fs.setValue(n.doubleValue());
-                        } catch (Exception ignored) {}
-                    }
-                }
-            }
-        }
         if (previewNotesLeft <= 0 || previewSound == null) return;
         if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; }
         if (previewTickCounter <= 0) {

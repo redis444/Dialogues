@@ -112,17 +112,24 @@ public class ServerDialogueHandler {
     private static final Set<UUID> WAS_IN_DARKNESS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> WAS_STUCK = ConcurrentHashMap.newKeySet();
 
-    private static final ScheduledExecutorService REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "Roselogues-ReplyScheduler");
-        t.setDaemon(true);
-        return t;
-    });
+    private static volatile ScheduledExecutorService REPLY_SCHEDULER = null;
     private static final Set<ScheduledFuture<?>> PENDING_TASKS = ConcurrentHashMap.newKeySet();
+
+    private static synchronized ScheduledExecutorService getScheduler() {
+        if (REPLY_SCHEDULER == null || REPLY_SCHEDULER.isShutdown()) {
+            REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "Roselogues-ReplyScheduler");
+                t.setDaemon(true);
+                return t;
+            });
+        }
+        return REPLY_SCHEDULER;
+    }
 
     private static void scheduleOnServerThread(MinecraftServer server, long delayMs, Runnable task) {
         if (server == null || !server.isRunning()) return;
         final ScheduledFuture<?>[] holder = new ScheduledFuture<?>[1];
-        ScheduledFuture<?> future = REPLY_SCHEDULER.schedule(() -> {
+        ScheduledFuture<?> future = getScheduler().schedule(() -> {
             try {
                 if (server.isRunning()) {
                     server.execute(task);
@@ -349,14 +356,14 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter);
                 }
-                scheduleBanterTurn(sender.getServer(), level, participants, sender.getUUID(), 2, maxTurns, radiusSq);
+                scheduleBanterTurn(sender.getServer(), level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq);
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
-            scheduleDelayedDialogue(sender.getServer(), level, responder.getUUID(), sender.getUUID(), replyKey, targetId, radiusSq);
+            scheduleDelayedDialogue(sender.getServer(), level.dimension(), responder.getUUID(), sender.getUUID(), replyKey, targetId, radiusSq);
         }
     }
-    private static void scheduleBanterTurn(MinecraftServer server, ServerLevel level, List<UUID> participants,
+    private static void scheduleBanterTurn(MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimKey, List<UUID> participants,
                                            UUID lastSpeakerUuid, int turnNumber, int maxTurns, double maxDistSq) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
         int minDelay = Math.max(0, RoseloguesConfig.COMMON.replyDelayMinMs.get());
@@ -364,7 +371,7 @@ public class ServerDialogueHandler {
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
         scheduleOnServerThread(server, delayMs, () -> {
-            if (!RoseloguesConfig.COMMON.isTriggerEnabled("idle_chat")) return;
+            ServerLevel level = server.getLevel(dimKey); if (level == null || !RoseloguesConfig.COMMON.isTriggerEnabled("idle_chat")) return;
             ServerPlayer prevSpeaker = level.getServer().getPlayerList().getPlayer(lastSpeakerUuid);
             if (prevSpeaker == null || !prevSpeaker.isAlive() || prevSpeaker.level() != level) return;
 
@@ -387,11 +394,11 @@ public class ServerDialogueHandler {
             if (threat != null) return;
 
             tryTriggerDialogue(nextSpeaker, "banter_step_" + turnNumber, null);
-            if (turnNumber < maxTurns) scheduleBanterTurn(server, level, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq);
+            if (turnNumber < maxTurns) scheduleBanterTurn(server, dimKey, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq);
         });
     }
 
-    private static void scheduleDelayedDialogue(MinecraftServer server, ServerLevel level, UUID responderUuid,
+    private static void scheduleDelayedDialogue(MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimKey, UUID responderUuid,
                                                 UUID targetUuid, String key, ResourceLocation targetId, double maxDistSq) {
         if (server == null) return;
         int minDelay = Math.max(0, RoseloguesConfig.COMMON.replyDelayMinMs.get());
@@ -399,7 +406,7 @@ public class ServerDialogueHandler {
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
         scheduleOnServerThread(server, delayMs, () -> {
-            ServerPlayer responder = level.getServer().getPlayerList().getPlayer(responderUuid);
+            ServerLevel level = server.getLevel(dimKey); if (level == null) return; ServerPlayer responder = server.getPlayerList().getPlayer(responderUuid);
             if (responder == null || !responder.isAlive() || responder.isDeadOrDying() || responder.level() != level) return;
             if (targetUuid != null) {
                 ServerPlayer target = level.getServer().getPlayerList().getPlayer(targetUuid);
@@ -529,13 +536,17 @@ public class ServerDialogueHandler {
 
         MinecraftServer server = giver.getServer();
         if (server != null) {
+            UUID giverId = giver.getUUID();
+            UUID receiverId = receiver.getUUID();
             server.execute(() -> {
-                if (!giver.isAlive() || !receiver.isAlive()) return;
-                ItemStack afterStack = giver.getItemInHand(hand);
+                ServerPlayer g = server.getPlayerList().getPlayer(giverId);
+                ServerPlayer r = server.getPlayerList().getPlayer(receiverId);
+                if (g == null || r == null || !g.isAlive() || !r.isAlive()) return;
+                ItemStack afterStack = g.getItemInHand(hand);
                 int afterGiverCount = (afterStack.getItem() == itemType) ? afterStack.getCount() : 0;
-                int afterReceiverCount = countItemInInventory(receiver, itemType);
+                int afterReceiverCount = countItemInInventory(r, itemType);
                 if (afterGiverCount < beforeGiverCount && afterReceiverCount > beforeReceiverCount) {
-                    tryTriggerDialogue(giver, "handover_give");
+                    tryTriggerDialogue(g, "handover_give");
                 }
             });
         }
@@ -852,7 +863,7 @@ public class ServerDialogueHandler {
             if (attackerPlayer.getUUID().equals(target.getUUID())) return;
             if (isFriendlyFire) {
                 double radius = RoseloguesConfig.COMMON.hearRadius.get();
-                scheduleDelayedDialogue(attackerPlayer.getServer(), attackerPlayer.serverLevel(), attackerPlayer.getUUID(), target.getUUID(), "friendly_fire_attack", null, radius * radius);
+                scheduleDelayedDialogue(attackerPlayer.getServer(), attackerPlayer.serverLevel().dimension(), attackerPlayer.getUUID(), target.getUUID(), "friendly_fire_attack", null, radius * radius);
                 return;
             }
             if (event.getAmount() < 2.0f) return;
@@ -888,7 +899,7 @@ public class ServerDialogueHandler {
                     if (dSq <= bestDistSq) { bestDistSq = dSq; closestAlly = p; }
                 }
             }
-            if (closestAlly != null) scheduleDelayedDialogue(level.getServer(), level, closestAlly.getUUID(), null, "ally_death", null, radiusSq);
+            if (closestAlly != null) scheduleDelayedDialogue(level.getServer(), level.dimension(), closestAlly.getUUID(), null, "ally_death", null, radiusSq);
         }
 
         if (killer == null || killer.isCreative() || !killer.isAlive() || killer.getUUID().equals(victim.getUUID())) return;
@@ -954,11 +965,22 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
+    public static void onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ServerLevel sl) {
+            ResourceLocation dimLoc = sl.dimension().location();
+            weatherStateByDim.remove(dimLoc);
+            String prefix = dimLoc.toString() + ":";
+            raidStateById.keySet().removeIf(k -> k.startsWith(prefix));
+            synchronized (recentVialImpacts) { recentVialImpacts.removeIf(v -> v.dim.equals(dimLoc)); }
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         for (ScheduledFuture<?> task : PENDING_TASKS) {
             task.cancel(false);
         }
-        PENDING_TASKS.clear();
+        PENDING_TASKS.clear(); if (REPLY_SCHEDULER != null) { REPLY_SCHEDULER.shutdownNow(); REPLY_SCHEDULER = null; }
         playerCooldowns.clear();
         playerProfiles.clear();
         LAST_PLAYER_THIRST.clear();

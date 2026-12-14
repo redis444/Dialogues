@@ -70,7 +70,7 @@ public class WorldDialogueRenderer {
     }
 
     private static boolean checkLineOfSightCached(Player viewer, Player target, long nowMs) {
-        UUID targetUuid = target.getUUID();
+        if (losCache.size() > 64) losCache.clear(); UUID targetUuid = target.getUUID();
         LosCacheEntry cached = losCache.get(targetUuid);
         if (cached != null && nowMs < cached.expiresAtMs) {
             return cached.visible;
