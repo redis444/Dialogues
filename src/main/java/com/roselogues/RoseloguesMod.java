@@ -36,31 +36,36 @@ public class RoseloguesMod {
     }
 
     private void onConfigLoad(final ModConfigEvent.Loading event) {
-        handleConfigSync(event.getConfig().getSpec());
+        handleConfigSync(event.getConfig());
     }
 
     private void onConfigReload(final ModConfigEvent.Reloading event) {
-        handleConfigSync(event.getConfig().getSpec());
+        handleConfigSync(event.getConfig());
     }
 
-    private void handleConfigSync(Object spec) {
+    private void handleConfigSync(ModConfig modConfig) {
+        if (modConfig == null) return;
+        Object spec = modConfig.getSpec();
         if (spec == RoseloguesConfig.COMMON_SPEC) {
-            if (RoseloguesConfig.COMMON_SPEC.getValues() instanceof com.electronwill.nightconfig.core.CommentedConfig cfg) {
-                if (cfg.contains("general.enableRoseGoldLore")) {
-                    Object oldLore = cfg.get("general.enableRoseGoldLore");
-                    if (oldLore instanceof Boolean b) RoseloguesConfig.COMMON.enableRoseGoldLore.set(b);
-                    cfg.remove("general.enableRoseGoldLore");
-                }
-                if (cfg.contains("general.oreBlocks")) {
-                    Object oldOres = cfg.get("general.oreBlocks");
-                    if (oldOres instanceof java.util.List<?> list) {
-                        java.util.List<String> migrated = new java.util.ArrayList<>();
-                        for (Object o : list) if (o instanceof String s && !s.isBlank()) migrated.add(s);
-                        if (!migrated.isEmpty()) RoseloguesConfig.COMMON.valuableOres.set(migrated);
+            try {
+                var cfg = modConfig.getConfigData();
+                if (cfg != null) {
+                    if (cfg.contains("general.enableRoseGoldLore")) {
+                        Object oldLore = cfg.get("general.enableRoseGoldLore");
+                        if (oldLore instanceof Boolean b) RoseloguesConfig.COMMON.enableRoseGoldLore.set(b);
+                        cfg.remove("general.enableRoseGoldLore");
                     }
-                    cfg.remove("general.oreBlocks");
+                    if (cfg.contains("general.oreBlocks")) {
+                        Object oldOres = cfg.get("general.oreBlocks");
+                        if (oldOres instanceof java.util.List<?> list) {
+                            java.util.List<String> migrated = new java.util.ArrayList<>();
+                            for (Object o : list) if (o instanceof String s && !s.isBlank()) migrated.add(s);
+                            if (!migrated.isEmpty()) RoseloguesConfig.COMMON.valuableOres.set(migrated);
+                        }
+                        cfg.remove("general.oreBlocks");
+                    }
                 }
-            }
+            } catch (Throwable ignored) {}
             RoseloguesConfig.COMMON.refreshCaches();
         } else if (spec == RoseloguesConfig.CLIENT_SPEC) {
             RoseloguesConfig.CLIENT.refreshCaches();

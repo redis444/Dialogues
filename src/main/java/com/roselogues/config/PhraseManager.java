@@ -68,7 +68,7 @@ public class PhraseManager {
         }
     }
 
-    public static void loadDefaults() { defaultPhrases.clear();
+    public static void loadDefaults() {
         defaultPhrases = loadJsonResource("/assets/roselogues/roselogues.json");
         activePhrases = defaultPhrases;
         roseGoldLorePhrases = loadJsonResource("/assets/roselogues/rosegold_lore.json");
