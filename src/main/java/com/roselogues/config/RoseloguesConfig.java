@@ -113,7 +113,7 @@ public class RoseloguesConfig {
         private volatile Set<String> cachedBossEntities = Set.of();
 
         public Common(ForgeConfigSpec.Builder builder) {
-            builder.push("general");
+            builder.translation("roselogues.config.category.general").push("general");
             hearRadius = builder.translation("roselogues.config.hearRadius").defineInRange("hearRadius", 24.0, 1.0, 64.0);
             globalCombatCooldownMs = builder.translation("roselogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 4000, 0, 120000);
             globalPeaceCooldownMs = builder.translation("roselogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 8000, 0, 120000);
@@ -133,13 +133,13 @@ public class RoseloguesConfig {
                     o -> o instanceof String);
             builder.pop();
 
-            builder.push("trigger_enabled");
+            builder.translation("roselogues.config.category.trigger_enabled").push("trigger_enabled");
             for (String key : ACTIVE_TRIGGERS) {
                 triggerEnabled.put(key, builder.translation("roselogues.config.trigger." + key).define(key, true));
             }
             builder.pop();
 
-            builder.push("trigger_chances");
+            builder.translation("roselogues.config.category.trigger_chances").push("trigger_chances");
             for (String key : ACTIVE_TRIGGERS) {
                 double defChance = switch (key) {
                     case "solo_idle" -> 0.22;
@@ -153,7 +153,7 @@ public class RoseloguesConfig {
             }
             builder.pop();
 
-            builder.push("trigger_cooldowns");
+            builder.translation("roselogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
             for (String key : ACTIVE_TRIGGERS) {
                 int defCd = switch (key) {
                     case "solo_idle" -> 90000;
@@ -242,14 +242,14 @@ public class RoseloguesConfig {
         private volatile Map<String, List<String>> cachedPassiveMap = Map.of();
 
         public Client(ForgeConfigSpec.Builder builder) {
-            builder.push("general");
+            builder.translation("roselogues.config.category.general").push("general");
             enableInSingleplayer = builder.translation("roselogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
             enableInMultiplayer = builder.translation("roselogues.config.enableInMultiplayer").define("enableInMultiplayer", true);
             languageMode = builder.translation("roselogues.config.languageMode").defineEnum("languageMode", LanguageMode.AUTO);
             personality = builder.translation("roselogues.config.personality").defineEnum("personality", Personality.DEFAULT);
             builder.pop();
 
-            builder.push("voice");
+            builder.translation("roselogues.config.category.voice").push("voice");
             voiceType = builder.translation("roselogues.config.voiceType").defineEnum("voiceType", VoiceType.AUTO);
             voicePitch = builder.translation("roselogues.config.voicePitch").defineInRange("voicePitch", 1.0, 0.0, 1.5);
             voiceVolume = builder.translation("roselogues.config.voiceVolume").defineInRange("voiceVolume", 0.8, 0.0, 2.0);
@@ -257,7 +257,7 @@ public class RoseloguesConfig {
             soundEveryNChars = builder.translation("roselogues.config.soundEveryNChars").defineInRange("soundEveryNChars", 2, 1, 10);
             builder.pop();
 
-            builder.push("subtitles");
+            builder.translation("roselogues.config.category.subtitles").push("subtitles");
             stayDurationTicks = builder.translation("roselogues.config.stayDurationTicks").defineInRange("stayDurationTicks", 50, 5, 200);
             subtitleColor = builder.translation("roselogues.config.subtitleColor").define("subtitleColor", "#FFFFFF", Client::isValidHex);
             textAnimation = TEXT_ANIMATOR_LOADED ? builder.translation("roselogues.config.subtitles.textAnimation").defineEnum("textAnimation", TextAnimationType.NONE) : null;
@@ -268,7 +268,7 @@ public class RoseloguesConfig {
             ownSubtitleOffsetY = builder.translation("roselogues.config.ownSubtitleOffsetY").defineInRange("ownSubtitleOffsetY", 0, -50, 100);
             builder.pop();
 
-            builder.push("custom_reactions");
+            builder.translation("roselogues.config.category.custom_reactions").push("custom_reactions");
             customOrePhrases = builder.translation("roselogues.config.customOrePhrases").defineListAllowEmpty("customOrePhrases", List.of(), o -> o instanceof String);
             customKillPhrases = builder.translation("roselogues.config.customKillPhrases").defineListAllowEmpty("customKillPhrases", List.of(), o -> o instanceof String);
             customHurtByPhrases = builder.translation("roselogues.config.customHurtByPhrases").defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
@@ -278,14 +278,14 @@ public class RoseloguesConfig {
             allKeys.addAll(PhraseManager.defaultPhrases.getOrDefault("ru", Map.of()).keySet());
             allKeys.removeIf(Client::isFilteredOutByMissingMod);
 
-            builder.push("phrases_en");
+            builder.translation("roselogues.config.category.phrases_en").push("phrases_en");
             for (String key : allKeys) {
                 var b = builder.translation("roselogues.config.trigger." + key);
                 phrasesEn.put(key, b.defineListAllowEmpty(key, PhraseManager.getDefaultList("en", key), o -> o instanceof String));
             }
             builder.pop();
 
-            builder.push("phrases_ru");
+            builder.translation("roselogues.config.category.phrases_ru").push("phrases_ru");
             for (String key : allKeys) {
                 var b = builder.translation("roselogues.config.trigger." + key);
                 phrasesRu.put(key, b.defineListAllowEmpty(key, PhraseManager.getDefaultList("ru", key), o -> o instanceof String));
