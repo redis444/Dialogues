@@ -170,7 +170,7 @@ public class ClientConfigPreview {
                 int btnW = 58;
                 int newSearchW = Math.max(80, searchBox.getWidth() - btnW - 4);
                 searchBox.setWidth(newSearchW);
-                event.addListener(Button.builder(Component.literal("\u25b6 Voice"), btn -> startPreview(screen))
+                event.addListener(Button.builder(Component.translatable("roselogues.gui.preview_voice"), btn -> startPreview(screen))
                         .bounds(searchBox.getX() + newSearchW + 4, searchBox.getY() - 1, btnW, 20)
                         .build());
             }
