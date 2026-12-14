@@ -260,7 +260,7 @@ public class RoseloguesConfig {
             builder.push("subtitles");
             stayDurationTicks = builder.defineInRange("stayDurationTicks", 50, 5, 200);
             subtitleColor = builder.define("subtitleColor", "#FFFFFF", Client::isValidHex);
-            textAnimation = TEXT_ANIMATOR_LOADED ? builder.defineEnum("textAnimation", TextAnimationType.NONE) : null;
+            textAnimation = TEXT_ANIMATOR_LOADED ? builder.translation("roselogues.config.subtitles.textAnimation").defineEnum("textAnimation", TextAnimationType.NONE) : null;
             enableWorldSubtitles = builder.define("enableWorldSubtitles", true);
             worldSubtitleHeight = builder.defineInRange("worldSubtitleHeight", 0.55, 0.0, 1.5);
             worldSubtitleScale = builder.defineInRange("worldSubtitleScale", 1.0, 0.5, 2.0);
