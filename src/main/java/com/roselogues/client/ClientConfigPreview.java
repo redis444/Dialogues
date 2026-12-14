@@ -80,14 +80,14 @@ public class ClientConfigPreview {
             KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleScale, new NumRange(0.5, 2.0, 0.05, false));
             KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleDistance, new NumRange(4, 64, 1, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.hearRadius, new NumRange(1.0, 64.0, 1.0, false));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 120000, 500, true));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 120000, 500, true));
-            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 30000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 30000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 30000, 500, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 4, 1, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
             KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
             for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
-            for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 120000, 1000, true));
+            for (var e : RoseloguesConfig.COMMON.triggerCooldowns.entrySet()) KNOWN_RANGES.put(e.getValue(), new NumRange(0, "solo_idle".equals(e.getKey()) ? 90000 : 60000, 1000, true));
         }
         if (initDone) return;
         initDone = true;
@@ -232,7 +232,7 @@ public class ClientConfigPreview {
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
-                                r.min, r.max, currentNum.doubleValue(), r.step, precision, true
+                                r.min, Math.max(r.max, currentNum.doubleValue()), currentNum.doubleValue(), r.step, precision, true
                         ) {
                             @Override
                             protected void applyValue() {
