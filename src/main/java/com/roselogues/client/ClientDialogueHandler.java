@@ -47,7 +47,7 @@ public class ClientDialogueHandler {
         public final String voiceType;
         public final float voicePitch;
         public final int priority;
-        public final long startTimeMs;
+        public long startTimeMs;
         private int lastSoundedCodePoint = 1;
         private int cachedLen = -1;
         private int cachedColor = Integer.MIN_VALUE;
@@ -123,12 +123,12 @@ public class ClientDialogueHandler {
         public boolean isTyping(long nowMs) { return getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
-    public static void pumpDialogues(Minecraft mc) {
+    private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
-        long nowMs = System.currentTimeMillis();
+        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.startTimeMs += delta; }
         Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
         while (it.hasNext()) {
             ActiveDialogue dlg = it.next().getValue();

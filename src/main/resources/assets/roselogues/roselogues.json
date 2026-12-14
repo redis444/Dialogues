@@ -382,9 +382,9 @@
                                           "Yeah, sure... I\u0027ll cover you, heal!"
                                       ],
                "reply_low_hp_cautious":  [
-                                             "Stay alert — Fall back and heal up!",
-                                             "Stay alert — Don\u0027t push it, patch yourself up!",
-                                             "Stay alert — I\u0027ll cover you, heal!"
+                                             "Stay alert - Fall back and heal up!",
+                                             "Stay alert - Don\u0027t push it, patch yourself up!",
+                                             "Stay alert - I\u0027ll cover you, heal!"
                                          ],
                "reply_low_hp_reckless":  [
                                              "Haha! Fall back and heal up!",
@@ -402,9 +402,9 @@
                                         "Yeah, sure... I got you, stay alive!"
                                     ],
                "reply_help_cautious":  [
-                                           "Stay alert — Hold on, I\u0027m on my way!",
-                                           "Stay alert — Hang tight, coming to help!",
-                                           "Stay alert — I got you, stay alive!"
+                                           "Stay alert - Hold on, I\u0027m on my way!",
+                                           "Stay alert - Hang tight, coming to help!",
+                                           "Stay alert - I got you, stay alive!"
                                        ],
                "reply_help_reckless":  [
                                            "Haha! Hold on, I\u0027m on my way!",
@@ -422,9 +422,9 @@
                                             "Yeah, sure... Jackpot!"
                                         ],
                "reply_rare_ore_cautious":  [
-                                               "Stay alert — Nice find! Share the luck!",
-                                               "Stay alert — Ooh, save some for me!",
-                                               "Stay alert — Jackpot!"
+                                               "Stay alert - Nice find! Share the luck!",
+                                               "Stay alert - Ooh, save some for me!",
+                                               "Stay alert - Jackpot!"
                                            ],
                "reply_rare_ore_reckless":  [
                                                "Haha! Nice find! Share the luck!",
@@ -442,9 +442,9 @@
                                              "Yeah, sure... We actually pulled it off!"
                                          ],
                "reply_boss_kill_cautious":  [
-                                                "Stay alert — Clean finish!",
-                                                "Stay alert — That was insane!",
-                                                "Stay alert — We actually pulled it off!"
+                                                "Stay alert - Clean finish!",
+                                                "Stay alert - That was insane!",
+                                                "Stay alert - We actually pulled it off!"
                                             ],
                "reply_boss_kill_reckless":  [
                                                 "Haha! Clean finish!",
@@ -462,9 +462,9 @@
                                          "Yeah, sure... Be careful, you won\u0027t always have a spare!"
                                      ],
                "reply_totem_cautious":  [
-                                            "Stay alert — Too close!",
-                                            "Stay alert — That totem just saved your skin!",
-                                            "Stay alert — Be careful, you won\u0027t always have a spare!"
+                                            "Stay alert - Too close!",
+                                            "Stay alert - That totem just saved your skin!",
+                                            "Stay alert - Be careful, you won\u0027t always have a spare!"
                                         ],
                "reply_totem_reckless":  [
                                             "Haha! Too close!",
@@ -482,9 +482,9 @@
                                             "Yeah, sure... Just what I needed, thanks!"
                                         ],
                "reply_handover_cautious":  [
-                                               "Stay alert — Thanks, I owe you one!",
-                                               "Stay alert — Appreciate it, partner!",
-                                               "Stay alert — Just what I needed, thanks!"
+                                               "Stay alert - Thanks, I owe you one!",
+                                               "Stay alert - Appreciate it, partner!",
+                                               "Stay alert - Just what I needed, thanks!"
                                            ],
                "reply_handover_reckless":  [
                                                "Haha! Thanks, I owe you one!",
@@ -502,9 +502,9 @@
                                                   "Yeah, sure... Easy there, no need to bully passive mobs."
                                               ],
                "reply_attack_passive_cautious":  [
-                                                     "Stay alert — Hey! Leave the poor thing alone!",
-                                                     "Stay alert — What did that innocent creature ever do to you?",
-                                                     "Stay alert — Easy there, no need to bully passive mobs."
+                                                     "Stay alert - Hey! Leave the poor thing alone!",
+                                                     "Stay alert - What did that innocent creature ever do to you?",
+                                                     "Stay alert - Easy there, no need to bully passive mobs."
                                                  ],
                "reply_attack_passive_reckless":  [
                                                      "Haha! Hey! Leave the poor thing alone!",
@@ -522,9 +522,9 @@
                                               "Yeah, sure... Bring it on!"
                                           ],
                "reply_raid_start_cautious":  [
-                                                 "Stay alert — Weapons ready, let\u0027s push them back!",
-                                                 "Stay alert — I\u0027ve got your back, let\u0027s defend the gates!",
-                                                 "Stay alert — Bring it on!"
+                                                 "Stay alert - Weapons ready, let\u0027s push them back!",
+                                                 "Stay alert - I\u0027ve got your back, let\u0027s defend the gates!",
+                                                 "Stay alert - Bring it on!"
                                              ],
                "reply_raid_start_reckless":  [
                                                  "Haha! Weapons ready, let\u0027s push them back!",
@@ -542,9 +542,9 @@
                                                 "Yeah, sure... Time to collect our rewards!"
                                             ],
                "reply_raid_victory_cautious":  [
-                                                   "Stay alert — That was a tough fight, well played!",
-                                                   "Stay alert — We actually held the line!",
-                                                   "Stay alert — Time to collect our rewards!"
+                                                   "Stay alert - That was a tough fight, well played!",
+                                                   "Stay alert - We actually held the line!",
+                                                   "Stay alert - Time to collect our rewards!"
                                                ],
                "reply_raid_victory_reckless":  [
                                                    "Haha! That was a tough fight, well played!",
@@ -562,9 +562,9 @@
                                                        "Yeah, sure... Nothing beats the Overworld air, right?"
                                                    ],
                "reply_dimension_overworld_cautious":  [
-                                                          "Stay alert — Welcome back to the surface!",
-                                                          "Stay alert — Good to have you back in one piece!",
-                                                          "Stay alert — Nothing beats the Overworld air, right?"
+                                                          "Stay alert - Welcome back to the surface!",
+                                                          "Stay alert - Good to have you back in one piece!",
+                                                          "Stay alert - Nothing beats the Overworld air, right?"
                                                       ],
                "reply_dimension_overworld_reckless":  [
                                                           "Haha! Welcome back to the surface!",
@@ -584,7 +584,7 @@
                                               "I\u0027ve got a great feeling we\u0027ll find something good!",
                                               "Almost there! A quick rest will feel amazing!",
                                               "That\u0027s because we make an unbeatable team!",
-                                              "Probably just the wind — everything\u0027s fine!",
+                                              "Probably just the wind - everything\u0027s fine!",
                                               "Ooh, I love surprises! Let\u0027s go see what it is!"
                                           ],
                "banter_step_3_optimist":  [
@@ -600,7 +600,7 @@
                                               "Can\u0027t wait to see what we uncover!",
                                               "Rest up, I\u0027ll keep watch with a smile!",
                                               "Here\u0027s to many more victories together!",
-                                              "See? Nothing scary at all — onward!",
+                                              "See? Nothing scary at all - onward!",
                                               "Let\u0027s go grab that good luck!"
                                           ],
                "idle_chat_cynic":  [
@@ -613,7 +613,7 @@
                                    ],
                "banter_step_2_cynic":  [
                                            "Yeah, usually right before something jumps us.",
-                                           "Let me guess — another empty dead end.",
+                                           "Let me guess - another empty dead end.",
                                            "Take a breather? We\u0027ll probably get ambushed mid-sit.",
                                            "Don\u0027t jinx it, the day isn\u0027t over yet.",
                                            "Definitely not nothing. Trouble always finds us.",
@@ -624,7 +624,7 @@
                                            "Go ahead then, I\u0027ll follow behind.",
                                            "Whatever, just watch our backs while we sit.",
                                            "Yeah, yeah, just don\u0027t get cocky.",
-                                           "Smartest move today — let\u0027s get out of here.",
+                                           "Smartest move today - let\u0027s get out of here.",
                                            "Right, let\u0027s just deal with it and move on."
                                        ],
                "banter_step_4_cynic":  [
@@ -636,11 +636,11 @@
                                            "Alright, alright, let\u0027s get it over with."
                                        ],
                "idle_chat_cautious":  [
-                                          "Stay close, it\u0027s too quiet — someone could be lurking nearby.",
+                                          "Stay close, it\u0027s too quiet - someone could be lurking nearby.",
                                           "Think we\u0027ll run into traps or loot if we keep going?",
                                           "We should probably find a safe spot and take a quick breather.",
                                           "We\u0027ve survived this far only because we stayed careful.",
-                                          "Stop — did you hear that sound just now?",
+                                          "Stop - did you hear that sound just now?",
                                           "Be careful, something is waiting up ahead."
                                       ],
                "banter_step_2_cautious":  [
@@ -649,7 +649,7 @@
                                               "Only if we find a secure, well-lit corner first.",
                                               "Only because we\u0027ve been careful so far. Don\u0027t get sloppy.",
                                               "Stay still for a second and check every angle.",
-                                              "Approach slowly — could be a trap."
+                                              "Approach slowly - could be a trap."
                                           ],
                "banter_step_3_cautious":  [
                                               "Agreed. Stay close and watch every angle.",
@@ -709,7 +709,7 @@
                              ],
                "banter_step_2":  [
                                      "Yeah, keep your eyes open just in case.",
-                                     "Only one way to find out — let\u0027s check it out.",
+                                     "Only one way to find out - let\u0027s check it out.",
                                      "Same here. Let\u0027s find a safe spot for a minute.",
                                      "Hey, we make a pretty solid team!",
                                      "Probably nothing... still, stay on your toes.",
@@ -1115,9 +1115,9 @@
                                           "Ну да, конечно... Я прикрою, лечись!"
                                       ],
                "reply_low_hp_cautious":  [
-                                             "Осторожнее — Отступи и подлечись!",
-                                             "Осторожнее — Не рискуй, залечи раны!",
-                                             "Осторожнее — Я прикрою, лечись!"
+                                             "Осторожнее - Отступи и подлечись!",
+                                             "Осторожнее - Не рискуй, залечи раны!",
+                                             "Осторожнее - Я прикрою, лечись!"
                                          ],
                "reply_low_hp_reckless":  [
                                              "Ха-ха! Отступи и подлечись!",
@@ -1135,9 +1135,9 @@
                                         "Ну да, конечно... Я рядом, только живи!"
                                     ],
                "reply_help_cautious":  [
-                                           "Осторожнее — Держись, я уже бегу!",
-                                           "Осторожнее — Не сдавайся, спешу на помощь!",
-                                           "Осторожнее — Я рядом, только живи!"
+                                           "Осторожнее - Держись, я уже бегу!",
+                                           "Осторожнее - Не сдавайся, спешу на помощь!",
+                                           "Осторожнее - Я рядом, только живи!"
                                        ],
                "reply_help_reckless":  [
                                            "Ха-ха! Держись, я уже бегу!",
@@ -1155,9 +1155,9 @@
                                             "Ну да, конечно... Джекпот!"
                                         ],
                "reply_rare_ore_cautious":  [
-                                               "Осторожнее — Отличная находка! Делись удачей!",
-                                               "Осторожнее — Ого, оставь мне парочку!",
-                                               "Осторожнее — Джекпот!"
+                                               "Осторожнее - Отличная находка! Делись удачей!",
+                                               "Осторожнее - Ого, оставь мне парочку!",
+                                               "Осторожнее - Джекпот!"
                                            ],
                "reply_rare_ore_reckless":  [
                                                "Ха-ха! Отличная находка! Делись удачей!",
@@ -1175,9 +1175,9 @@
                                              "Ну да, конечно... Мы всё-таки сделали это!"
                                          ],
                "reply_boss_kill_cautious":  [
-                                                "Осторожнее — Чистая работа!",
-                                                "Осторожнее — Это было мощно!",
-                                                "Осторожнее — Мы всё-таки сделали это!"
+                                                "Осторожнее - Чистая работа!",
+                                                "Осторожнее - Это было мощно!",
+                                                "Осторожнее - Мы всё-таки сделали это!"
                                             ],
                "reply_boss_kill_reckless":  [
                                                 "Ха-ха! Чистая работа!",
@@ -1195,9 +1195,9 @@
                                          "Ну да, конечно... Осторожнее, запасных вечно не хватит!"
                                      ],
                "reply_totem_cautious":  [
-                                            "Осторожнее — На волоске!",
-                                            "Осторожнее — Этот тотем спас тебе шкуру!",
-                                            "Осторожнее — Осторожнее, запасных вечно не хватит!"
+                                            "Осторожнее - На волоске!",
+                                            "Осторожнее - Этот тотем спас тебе шкуру!",
+                                            "Осторожнее - запасных вечно не хватит!"
                                         ],
                "reply_totem_reckless":  [
                                             "Ха-ха! На волоске!",
@@ -1215,9 +1215,9 @@
                                             "Ну да, конечно... То, что нужно, спасибо!"
                                         ],
                "reply_handover_cautious":  [
-                                               "Осторожнее — Спасибо, выручил!",
-                                               "Осторожнее — Благодарю, напарник!",
-                                               "Осторожнее — То, что нужно, спасибо!"
+                                               "Осторожнее - Спасибо, выручил!",
+                                               "Осторожнее - Благодарю, напарник!",
+                                               "Осторожнее - То, что нужно, спасибо!"
                                            ],
                "reply_handover_reckless":  [
                                                "Ха-ха! Спасибо, выручил!",
@@ -1235,9 +1235,9 @@
                                                   "Ну да, конечно... Полегче, не обижай мирных мобов."
                                               ],
                "reply_attack_passive_cautious":  [
-                                                     "Осторожнее — Эй! Оставь беднягу в покое!",
-                                                     "Осторожнее — Что тебе сделало это безобидное существо?",
-                                                     "Осторожнее — Полегче, не обижай мирных мобов."
+                                                     "Осторожнее - Эй! Оставь беднягу в покое!",
+                                                     "Осторожнее - Что тебе сделало это безобидное существо?",
+                                                     "Осторожнее - Полегче, не обижай мирных мобов."
                                                  ],
                "reply_attack_passive_reckless":  [
                                                      "Ха-ха! Эй! Оставь беднягу в покое!",
@@ -1255,9 +1255,9 @@
                                               "Ну да, конечно... Ну, погнали!"
                                           ],
                "reply_raid_start_cautious":  [
-                                                 "Осторожнее — Не расслабляйся, отбросим их!",
-                                                 "Осторожнее — Я прикрою, держим оборону!",
-                                                 "Осторожнее — Ну, погнали!"
+                                                 "Осторожнее - Не расслабляйся, отбросим их!",
+                                                 "Осторожнее - Я прикрою, держим оборону!",
+                                                 "Осторожнее - Ну, погнали!"
                                              ],
                "reply_raid_start_reckless":  [
                                                  "Ха-ха! Не расслабляйся, отбросим их!",
@@ -1275,9 +1275,9 @@
                                                 "Ну да, конечно... Пора забирать награды!"
                                             ],
                "reply_raid_victory_cautious":  [
-                                                   "Осторожнее — Жаркий был бой, отличная работа!",
-                                                   "Осторожнее — Мы всё-таки удержали деревню!",
-                                                   "Осторожнее — Пора забирать награды!"
+                                                   "Осторожнее - Жаркий был бой, отличная работа!",
+                                                   "Осторожнее - Мы всё-таки удержали деревню!",
+                                                   "Осторожнее - Пора забирать награды!"
                                                ],
                "reply_raid_victory_reckless":  [
                                                    "Ха-ха! Жаркий был бой, отличная работа!",
@@ -1295,9 +1295,9 @@
                                                        "Ну да, конечно... Ничто не сравнится со свежим воздухом Верхнего мира, да?"
                                                    ],
                "reply_dimension_overworld_cautious":  [
-                                                          "Осторожнее — С возвращением на поверхность!",
-                                                          "Осторожнее — Рад видеть тебя в целости и сохранности!",
-                                                          "Осторожнее — Ничто не сравнится со свежим воздухом Верхнего мира, да?"
+                                                          "Осторожнее - С возвращением на поверхность!",
+                                                          "Осторожнее - Рад видеть тебя в целости и сохранности!",
+                                                          "Осторожнее - Ничто не сравнится со свежим воздухом Верхнего мира, да?"
                                                       ],
                "reply_dimension_overworld_reckless":  [
                                                           "Ха-ха! С возвращением на поверхность!",
@@ -1313,11 +1313,11 @@
                                           "Чувствую, впереди ждёт что-то крутое!"
                                       ],
                "banter_step_2_optimist":  [
-                                              "Тихо — значит, монстров рядом нет! Наслаждайся!",
+                                              "Тихо - значит, монстров рядом нет! Наслаждайся!",
                                               "Уверен, мы точно найдём что-то ценное!",
                                               "Совсем чуть-чуть! Короткий отдых пойдёт на пользу!",
                                               "Это потому, что мы непобедимая команда!",
-                                              "Наверное, просто ветер — всё в порядке!",
+                                              "Наверное, просто ветер - всё в порядке!",
                                               "О, я обожаю сюрпризы! Пошли посмотрим!"
                                           ],
                "banter_step_3_optimist":  [
@@ -1333,7 +1333,7 @@
                                               "Уже не терпится увидеть, что мы найдём!",
                                               "Отдыхай, я с радостью покараулю!",
                                               "Впереди у нас ещё много побед!",
-                                              "Вот видишь? Ничего страшного — вперёд!",
+                                              "Вот видишь? Ничего страшного - вперёд!",
                                               "Погнали за удачей!"
                                           ],
                "idle_chat_cynic":  [
@@ -1346,7 +1346,7 @@
                                    ],
                "banter_step_2_cynic":  [
                                            "Ага, обычно так бывает прямо перед засадой.",
-                                           "Дай угадаю — очередной пустой тупик.",
+                                           "Дай угадаю - очередной пустой тупик.",
                                            "Передохнуть? На нас же нападут, как только присядем.",
                                            "Не сглазь, день ещё не закончился.",
                                            "Точно не показалось. Проблемы нас всегда находят.",
@@ -1357,7 +1357,7 @@
                                            "Ну иди первым, я посмотрю.",
                                            "Как скажешь, только смотри по сторонам.",
                                            "Ага, ага, только не зазнавайся.",
-                                           "Самая умная мысль за день — валим отсюда.",
+                                           "Самая умная мысль за день - валим отсюда.",
                                            "Да уж, разберёмся и пойдём дальше."
                                        ],
                "banter_step_4_cynic":  [
@@ -1369,11 +1369,11 @@
                                            "Ладно, ладно, покончим с этим."
                                        ],
                "idle_chat_cautious":  [
-                                          "Держись рядом, слишком тихо — кто-то может прятаться поблизости.",
+                                          "Держись рядом, слишком тихо - кто-то может прятаться поблизости.",
                                           "Как думаешь, впереди ловушки или лут?",
                                           "Нам бы найти безопасное место и немного передохнуть.",
                                           "Мы до сих пор целы только потому, что не теряли бдительности.",
-                                          "Стоп — ты слышал этот звук только что?",
+                                          "Стоп - ты слышал этот звук только что?",
                                           "Осторожнее, впереди что-то есть."
                                       ],
                "banter_step_2_cautious":  [
@@ -1382,13 +1382,13 @@
                                               "Только если найдём укрытый и освещённый угол.",
                                               "Только потому, что мы были осторожны. Не теряй хватку.",
                                               "Замри на секунду и осмотрись по сторонам.",
-                                              "Подходим медленно — может быть ловушка."
+                                              "Подходим медленно - может быть ловушка."
                                           ],
                "banter_step_3_cautious":  [
                                               "Согласен. Держимся ближе и следим за спиной.",
                                               "Веди осторожно, я прикрываю.",
                                               "Хороший план. Не теряем бдительности на привале.",
-                                              "Главное — действовать с умом и не отвлекаться.",
+                                              "Главное - действовать с умом и не отвлекаться.",
                                               "Разумный выбор, уходим отсюда потихоньку.",
                                               "Не расслабляйся, вместе справимся."
                                           ],
@@ -1426,7 +1426,7 @@
                                           ],
                "banter_step_4_reckless":  [
                                               "Ну же! Нам всё нипочём!",
-                                              "Кто последний — пропустит всё самое интересное!",
+                                              "Кто последний - пропустит всё самое интересное!",
                                               "Давай быстрее, хочется уже в дело!",
                                               "Никто в этом мире нас не остановит!",
                                               "Эх, а я бы всё-таки проверил!",
@@ -1442,7 +1442,7 @@
                              ],
                "banter_step_2":  [
                                      "Ага, смотри в оба на всякий случай.",
-                                     "Есть только один способ узнать — давай проверим.",
+                                     "Есть только один способ узнать - давай проверим.",
                                      "Я только за. Найдём безопасное место и присядем.",
                                      "Так мы просто отлично сработались!",
                                      "Наверное, просто ветер... но всё равно не расслабляйся.",
@@ -1452,7 +1452,7 @@
                                      "Понял. Держимся рядом, чтобы не потеряться.",
                                      "Веди, я прямо за тобой.",
                                      "Отлично, только без лишнего шума.",
-                                     "Это точно. Главное — не сбавлять темп!",
+                                     "Это точно. Главное - не сбавлять темп!",
                                      "Да, лучше пойдём отсюда подальше.",
                                      "В любом случае, вместе мы справимся."
                                  ],

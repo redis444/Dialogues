@@ -161,7 +161,7 @@ public class ClientConfigPreview {
         if (!titleLower.contains("roselogues")) return;
         if (configItemClass == null || itemHolderField == null || holderGetMethod == null || holderSetMethod == null) return;
 
-        if (titleLower.contains("voice") || titleLower.contains("\u0433\u043e\u043b\u043e\u0441")) {
+        boolean isVoiceTab = titleLower.contains("voice") || titleLower.contains("\u0433\u043e\u043b\u043e\u0441"); if (!isVoiceTab) { try { for (GuiEventListener child : screen.children()) { if (child instanceof ContainerEventHandler lh) { for (GuiEventListener item : lh.children()) { if (configItemClass.isInstance(item) && getSpecValue(itemHolderField.get(item)) == RoseloguesConfig.CLIENT.voiceType) { isVoiceTab = true; break; } } } if (isVoiceTab) break; } } catch (Exception ignored) {} } if (isVoiceTab) {
             EditBox searchBox = null;
             for (GuiEventListener child : screen.children()) {
                 if (child instanceof EditBox eb && eb.getY() < 45) { searchBox = eb; break; }
