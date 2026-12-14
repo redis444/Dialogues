@@ -269,6 +269,13 @@ public class ClientConfigPreview {
             }
         } catch (Exception ignored) {}
     }
+        private static int tTop() {
+        return (activeListHandler instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> asl) ? asl.getTop() : 50;
+    }
+    private static int tBot() {
+        return (activeListHandler instanceof net.minecraft.client.gui.components.AbstractSelectionList<?> asl) ? asl.getBottom() : (Minecraft.getInstance().getWindow().getGuiScaledHeight() - 36);
+    }
+
     @SubscribeEvent
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
         if (overlays.isEmpty()) return;
