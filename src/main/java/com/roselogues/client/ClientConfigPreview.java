@@ -1,4 +1,154 @@
+package com.roselogues.client;
 
+import com.roselogues.RoseloguesMod;
+import com.roselogues.config.RoseloguesConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.gui.widget.ForgeSlider;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+
+import java.awt.Color;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+
+@Mod.EventBusSubscriber(modid = RoseloguesMod.MOD_ID, value = Dist.CLIENT)
+public class ClientConfigPreview {
+
+    private static final boolean CONFIGURED_LOADED = ModList.get().isLoaded("configured");
+    private static final UUID FALLBACK_UUID = UUID.randomUUID();
+    private static final Random RNG = new Random();
+
+    private record TrackedOverlay(Object holder, GuiEventListener parentItem, AbstractWidget anchor, AbstractWidget overlay, int rightMargin, int targetWidth, int listTop, int listBottom) {}
+    private record NumRange(double min, double max, double step, boolean isInt) {}
+
+    private static boolean initDone = false;
+    private static Class<?> configScreenClass = null;
+    private static Class<?> configItemClass = null;
+    private static Field itemHolderField = null;
+    private static Method holderGetMethod = null;
+    private static Method holderSetMethod = null;
+
+    private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
+    private static final List<TrackedOverlay> overlays = new ArrayList<>();
+    private static ContainerEventHandler activeListHandler = null;
+    private static Button activeColorButton = null;
+    private static AbstractWidget activeColorWidget = null;
+    private static Object activeColorHolder = null;
+    private static long voiceCooldownMs = 0L;
+    private static int syncSliderTicks = 0;
+
+    private static SoundEvent previewSound = null;
+    private static float previewBasePitch = 1.0f;
+    private static float previewVolume = 0.65f;
+    private static int previewStepTicks = 2;
+    private static int previewNotesLeft = 0;
+    private static int previewTickCounter = 0;
+
+    private static void setup() {
+        if (KNOWN_RANGES.isEmpty()) {
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.voicePitch, new NumRange(0.0, 1.5, 0.05, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.voiceVolume, new NumRange(0.0, 2.0, 0.05, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.typingSpeedTicks, new NumRange(1, 10, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.soundEveryNChars, new NumRange(1, 10, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.stayDurationTicks, new NumRange(5, 200, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.ownSubtitleOffsetY, new NumRange(-50, 100, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleHeight, new NumRange(0.0, 1.5, 0.02, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleScale, new NumRange(0.5, 2.0, 0.05, false));
+            KNOWN_RANGES.put(RoseloguesConfig.CLIENT.worldSubtitleDistance, new NumRange(4, 64, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.hearRadius, new NumRange(1.0, 64.0, 1.0, false));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalCombatCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalPeaceCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.globalReplyCooldownMs, new NumRange(0, 120000, 500, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.maxBanterTurns, new NumRange(2, 4, 1, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMinMs, new NumRange(500, 10000, 100, true));
+            KNOWN_RANGES.put(RoseloguesConfig.COMMON.replyDelayMaxMs, new NumRange(500, 15000, 100, true));
+            for (var v : RoseloguesConfig.COMMON.triggerChances.values()) KNOWN_RANGES.put(v, new NumRange(0.0, 1.0, 0.05, false));
+            for (var v : RoseloguesConfig.COMMON.triggerCooldowns.values()) KNOWN_RANGES.put(v, new NumRange(0, 120000, 1000, true));
+        }
+        if (initDone) return;
+        initDone = true;
+        try {
+            configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
+            configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
+            Class<?> iVal = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
+            for (Field f : configItemClass.getDeclaredFields()) {
+                if (iVal.isAssignableFrom(f.getType())) { f.setAccessible(true); itemHolderField = f; break; }
+            }
+            holderGetMethod = iVal.getMethod("get");
+            for (Method m : iVal.getMethods()) {
+                if (m.getName().equals("set") && m.getParameterCount() == 1) { holderSetMethod = m; break; }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private static Object getSpecValue(Object holder) {
+        if (holder == null) return null;
+        for (Field f : holder.getClass().getDeclaredFields()) {
+            if (ForgeConfigSpec.ConfigValue.class.isAssignableFrom(f.getType())) {
+                try { f.setAccessible(true); return f.get(holder); } catch (Exception ignored) {}
+            }
+        }
+        return null;
+    }
+
+    private static AbstractWidget findMainWidget(Object item) {
+        if (item instanceof ContainerEventHandler handler) {
+            for (GuiEventListener child : handler.children()) {
+                if (child instanceof AbstractWidget w && w.getWidth() >= 30) return w;
+            }
+        }
+        return null;
+    }
+
+    private static Component buildColorIcon(int rgb) {
+        return Component.literal("\u25a0").withStyle(Style.EMPTY.withColor(rgb));
+    }
+
+    private static int parseHexOrDefault(String raw, int fallback) {
+        if (!RoseloguesConfig.Client.isValidHex(raw)) return fallback;
+        String clean = raw.trim();
+        if (clean.startsWith("#")) clean = clean.substring(1);
+        try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
+    }
+
+    private static void clearTrackedState() {
+        overlays.clear();
+        activeListHandler = null;
+        activeColorButton = null;
+        activeColorWidget = null;
+        activeColorHolder = null;
+    }
+
+    @SubscribeEvent
+    public static void onScreenClosing(ScreenEvent.Closing event) {
+        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen())) {
+            clearTrackedState();
+        }
+    }
     @SubscribeEvent
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onScreenInit(ScreenEvent.Init.Post event) {
