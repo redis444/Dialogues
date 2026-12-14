@@ -16,7 +16,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -39,11 +38,6 @@ public class ClientDialogueHandler {
     private static final Map<UUID, Queue<QueuedSpeech>> SPEECH_QUEUES = new ConcurrentHashMap<>();
     public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>();
 
-    private static int syncCheckTicks = 0;
-    private static String lastSyncedVoice = "";
-    private static float lastSyncedPitch = -1f;
-    private static String lastSyncedPers = "";
-
     public static class ActiveDialogue {
         public final UUID speakerId;
         public final String speakerName;
@@ -53,9 +47,8 @@ public class ClientDialogueHandler {
         public final String voiceType;
         public final float voicePitch;
         public final int priority;
-        public int visibleCodePoints = 0;
-        public int tickCounter = 0;
-        public int stayTicksLeft;
+        public final long startTimeMs;
+        private int lastSoundedCodePoint = 1;
         private int cachedLen = -1;
         private int cachedColor = Integer.MIN_VALUE;
         private RoseloguesConfig.TextAnimationType cachedAnim = null;
@@ -72,11 +65,42 @@ public class ClientDialogueHandler {
             this.voiceType = voiceType;
             this.voicePitch = voicePitch;
             this.priority = priority;
-            this.stayTicksLeft = RoseloguesConfig.CLIENT.stayDurationTicks.get();
+            this.startTimeMs = System.currentTimeMillis();
         }
 
-        private void ensureCache(int rgb) {
-            int cpLen = Math.min(visibleCodePoints, totalCodePoints);
+        public int getCurrentVisibleCodePoints(long nowMs) {
+            long stepMs = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get()) * 50L;
+            int visible = 1 + (int) ((nowMs - startTimeMs) / stepMs);
+            return Math.max(1, Math.min(totalCodePoints, visible));
+        }
+
+        public long getRemainingStayMs(long nowMs) {
+            long stepMs = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get()) * 50L;
+            long typingDurationMs = Math.max(0, totalCodePoints - 1) * stepMs;
+            long stayDurationMs = RoseloguesConfig.CLIENT.stayDurationTicks.get() * 50L;
+            return (startTimeMs + typingDurationMs + stayDurationMs) - nowMs;
+        }
+
+        public void updateAudioAndProgress(Minecraft mc, long nowMs) {
+            int visible = getCurrentVisibleCodePoints(nowMs);
+            if (visible > lastSoundedCodePoint) {
+                int everyN = Math.max(1, RoseloguesConfig.CLIENT.soundEveryNChars.get());
+                for (int cpIdx = lastSoundedCodePoint; cpIdx < visible; cpIdx++) {
+                    int nextCount = cpIdx + 1;
+                    if (nextCount % everyN == 0) {
+                        int charIdx = fullText.offsetByCodePoints(0, cpIdx);
+                        if (!Character.isWhitespace(fullText.codePointAt(charIdx))) {
+                            playSpeechSound(mc, speakerId, voiceType, voicePitch);
+                            break;
+                        }
+                    }
+                }
+                lastSoundedCodePoint = visible;
+            }
+        }
+
+        private void ensureCache(int rgb, long nowMs) {
+            int cpLen = getCurrentVisibleCodePoints(nowMs);
             RoseloguesConfig.TextAnimationType anim = RoseloguesConfig.CLIENT.getTextAnimation();
             if (cpLen != cachedLen || rgb != cachedColor || anim != cachedAnim) {
                 cachedLen = cpLen;
@@ -92,34 +116,46 @@ public class ClientDialogueHandler {
                 cachedOwnLines = null;
             }
         }
-        public Component getVisibleComponent(int rgb) {
-            ensureCache(rgb);
-            return cachedComp;
-        }
 
-        public List<FormattedCharSequence> getWrappedLines(Minecraft mc, int rgb) {
-            ensureCache(rgb);
-            if (cachedWorldLines == null) {
-                cachedWorldLines = mc.font.split(cachedComp, 160);
+        public Component getVisibleComponent(int rgb) { ensureCache(rgb, System.currentTimeMillis()); return cachedComp; }
+        public List<FormattedCharSequence> getWrappedLines(Minecraft mc, int rgb) { ensureCache(rgb, System.currentTimeMillis()); if (cachedWorldLines == null) cachedWorldLines = mc.font.split(cachedComp, 160); return cachedWorldLines; }
+        public List<FormattedCharSequence> getOwnWrappedLines(Minecraft mc, int rgb) { ensureCache(rgb, System.currentTimeMillis()); if (cachedOwnLines == null) { int maxWidth = Math.max(180, mc.getWindow().getGuiScaledWidth() - 80); cachedOwnLines = mc.font.split(cachedComp, maxWidth); } return cachedOwnLines; }
+        public boolean isTyping(long nowMs) { return getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
+        public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
+    }
+    public static void pumpDialogues(Minecraft mc) {
+        if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+            if (!activeDialogues.isEmpty() || !SPEECH_QUEUES.isEmpty()) clearAll(mc);
+            return;
+        }
+        long nowMs = System.currentTimeMillis();
+        Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
+        while (it.hasNext()) {
+            ActiveDialogue dlg = it.next().getValue();
+            if (dlg.isExpired(nowMs)) {
+                it.remove();
+            } else {
+                dlg.updateAudioAndProgress(mc, nowMs);
             }
-            return cachedWorldLines;
         }
-
-        public List<FormattedCharSequence> getOwnWrappedLines(Minecraft mc, int rgb) {
-            ensureCache(rgb);
-            if (cachedOwnLines == null) {
-                int maxWidth = Math.max(180, mc.getWindow().getGuiScaledWidth() - 80);
-                cachedOwnLines = mc.font.split(cachedComp, maxWidth);
+        if (!SPEECH_QUEUES.isEmpty()) {
+            Iterator<Map.Entry<UUID, Queue<QueuedSpeech>>> qIt = SPEECH_QUEUES.entrySet().iterator();
+            while (qIt.hasNext()) {
+                Map.Entry<UUID, Queue<QueuedSpeech>> entry = qIt.next();
+                UUID sid = entry.getKey();
+                Queue<QueuedSpeech> q = entry.getValue();
+                if (q == null || q.isEmpty() || mc.level.getPlayerByUUID(sid) == null) {
+                    qIt.remove();
+                    continue;
+                }
+                if (!activeDialogues.containsKey(sid)) {
+                    QueuedSpeech next = q.poll();
+                    if (next != null) {
+                        startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
+                    }
+                    if (q.isEmpty()) qIt.remove();
+                }
             }
-            return cachedOwnLines;
-        }
-
-        public boolean isTyping() {
-            return visibleCodePoints < totalCodePoints;
-        }
-
-        public boolean isExpired() {
-            return !isTyping() && stayTicksLeft <= 0;
         }
     }
 
@@ -129,6 +165,7 @@ public class ClientDialogueHandler {
             clearAll(mc);
             return;
         }
+        pumpDialogues(mc);
 
         if (priority >= 3) {
             SPEECH_QUEUES.remove(speakerId);
@@ -166,72 +203,6 @@ public class ClientDialogueHandler {
         SPEECH_QUEUES.clear();
         activeDialogues.clear();
     }
-
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
-            if (!activeDialogues.isEmpty() || !SPEECH_QUEUES.isEmpty()) clearAll(mc);
-            return;
-        }
-        if (++syncCheckTicks >= 20) {
-            syncCheckTicks = 0;
-            String curV = RoseloguesConfig.CLIENT.voiceType.get().name().toLowerCase(Locale.ROOT);
-            float curP = RoseloguesConfig.CLIENT.voicePitch.get().floatValue();
-            String curPers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(Locale.ROOT);
-            if (!curV.equals(lastSyncedVoice) || curP != lastSyncedPitch || !curPers.equals(lastSyncedPers)) {
-                lastSyncedVoice = curV;
-                lastSyncedPitch = curP;
-                lastSyncedPers = curPers;
-                syncVoiceToServer();
-            }
-        }
-        if (mc.isPaused()) return;
-        int typingSpeed = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get());
-        int everyN = Math.max(1, RoseloguesConfig.CLIENT.soundEveryNChars.get());
-
-        Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
-        while (it.hasNext()) {
-            ActiveDialogue dlg = it.next().getValue();
-            if (dlg.isTyping()) {
-                dlg.tickCounter++;
-                if (dlg.tickCounter >= typingSpeed) {
-                    dlg.tickCounter = 0;
-                    int charIdx = dlg.fullText.offsetByCodePoints(0, dlg.visibleCodePoints);
-                    int codePoint = dlg.fullText.codePointAt(charIdx);
-                    dlg.visibleCodePoints++;
-                    if (!Character.isWhitespace(codePoint) && (dlg.visibleCodePoints % everyN == 0)) {
-                        playSpeechSound(mc, dlg.speakerId, dlg.voiceType, dlg.voicePitch);
-                    }
-                }
-            } else {
-                dlg.stayTicksLeft--;
-                if (dlg.stayTicksLeft <= 0) it.remove();
-            }
-        }
-
-        if (!SPEECH_QUEUES.isEmpty()) {
-            Iterator<Map.Entry<UUID, Queue<QueuedSpeech>>> qIt = SPEECH_QUEUES.entrySet().iterator();
-            while (qIt.hasNext()) {
-                Map.Entry<UUID, Queue<QueuedSpeech>> entry = qIt.next();
-                UUID speakerId = entry.getKey();
-                Queue<QueuedSpeech> q = entry.getValue();
-                if (q == null || q.isEmpty() || mc.level.getPlayerByUUID(speakerId) == null) {
-                    qIt.remove();
-                    continue;
-                }
-                if (!activeDialogues.containsKey(speakerId)) {
-                    QueuedSpeech next = q.poll();
-                    if (next != null) {
-                        startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
-                    }
-                    if (q.isEmpty()) qIt.remove();
-                }
-            }
-        }
-    }
-
     private static void playSpeechSound(Minecraft mc, UUID speakerId, String voiceType, float voicePitch) {
         if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) return;
         float volume = Math.max(0.0f, Math.min(2.0f, RoseloguesConfig.CLIENT.voiceVolume.get().floatValue()));
@@ -303,17 +274,13 @@ public class ClientDialogueHandler {
         return mc.player != null ? activeDialogues.get(mc.player.getUUID()) : null;
     }
 
-    public static int getAlpha(ActiveDialogue dlg) {
-        if (dlg == null) return 0;
-        if (dlg.isTyping() || dlg.stayTicksLeft > 10) return 255;
-        return Math.max(0, Math.min(255, (int) (255.0 * (dlg.stayTicksLeft / 10.0))));
-    }
+    public static int getAlpha(ActiveDialogue dlg) { if (dlg == null) return 0; long rem = dlg.getRemainingStayMs(System.currentTimeMillis()); if (rem <= 0L) return 0; if (rem > 500L) return 255; return Math.max(0, Math.min(255, (int) (255.0 * (rem / 500.0)))); }
 
     public static int getOwnAlpha() { return getAlpha(getOwnDialogue()); }
     public static int getWorldAlpha(UUID uuid) { return getAlpha(activeDialogues.get(uuid)); }
-    public static boolean hasActiveDialogue(UUID uuid) { return uuid != null && activeDialogues.containsKey(uuid); }
+    public static boolean hasActiveDialogue(UUID uuid) { pumpDialogues(Minecraft.getInstance()); return uuid != null && activeDialogues.containsKey(uuid); }
 
-    public static boolean hasWorldDialogues() {
+    public static boolean hasWorldDialogues() { pumpDialogues(Minecraft.getInstance());
         Minecraft mc = Minecraft.getInstance();
         UUID self = mc.player != null ? mc.player.getUUID() : null;
         for (UUID id : activeDialogues.keySet()) {
@@ -322,7 +289,7 @@ public class ClientDialogueHandler {
         return false;
     }
 
-    public static List<FormattedCharSequence> getOwnWrappedLines(Minecraft mc) {
+    public static List<FormattedCharSequence> getOwnWrappedLines(Minecraft mc) { pumpDialogues(mc);
         ActiveDialogue dlg = getOwnDialogue();
         if (dlg == null) return List.of();
         return dlg.getOwnWrappedLines(mc, RoseloguesConfig.CLIENT.getSubtitleRgb());
@@ -371,9 +338,7 @@ public class ClientDialogueHandler {
     public static void onClientLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll(Minecraft.getInstance());
         WorldDialogueRenderer.clearCache();
-        lastSyncedVoice = "";
-        lastSyncedPitch = -1f;
-        lastSyncedPers = "";
+        
     }
 
     @SubscribeEvent
