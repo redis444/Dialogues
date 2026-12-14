@@ -54,7 +54,7 @@ public class ClientConfigPreview {
 
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
-    private static java.lang.ref.WeakReference<Screen> trackedScreenRef = null; private static ContainerEventHandler trackedScreenRef = null; activeListHandler = null;
+    private static java.lang.ref.WeakReference<Screen> trackedScreenRef = null; private static ContainerEventHandler activeListHandler = null;
     private static Button activeColorButton = null;
     private static AbstractWidget activeColorWidget = null;
     private static Object activeColorHolder = null;
