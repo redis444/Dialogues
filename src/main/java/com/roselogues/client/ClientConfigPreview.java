@@ -367,6 +367,20 @@ public class ClientConfigPreview {
         soundManager.stop(previewSound.getLocation(), SoundSource.MASTER);
     }
 
+        @SubscribeEvent
+    public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
+        if (overlays.isEmpty() || holderGetMethod == null) return;
+        for (TrackedOverlay ov : overlays) {
+            if (ov.overlay().visible && ov.overlay() instanceof ForgeSlider fs) {
+                try {
+                    Object val = holderGetMethod.invoke(ov.holder());
+                    if (val instanceof Enum<?> e && fs.getValueInt() != e.ordinal()) fs.setValue(e.ordinal());
+                    else if (val instanceof Number n && Math.abs(fs.getValue() - n.doubleValue()) > 0.0001) fs.setValue(n.doubleValue());
+                } catch (Exception ignored) {}
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
