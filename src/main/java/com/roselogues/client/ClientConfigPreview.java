@@ -177,8 +177,8 @@ public class ClientConfigPreview {
             }
         }
 
-        int listTop = 50;
-        int listBottom = screen.height - 34;
+        int listTop = 56;
+        int listBottom = screen.height - 36;
 
         try {
             for (GuiEventListener child : screen.children()) {
@@ -284,7 +284,7 @@ public class ClientConfigPreview {
                     break;
                 }
             }
-            boolean inBounds = presentInList && uniqueY && (y + 6) >= t.listTop && (y + 14) <= t.listBottom;
+            boolean inBounds = presentInList && uniqueY && y >= t.listTop && (y + 20) <= t.listBottom;
             int rightEdge = t.anchor.getX() + t.anchor.getWidth();
             t.overlay.setX(rightEdge - t.rightMargin - t.targetWidth);
             t.overlay.setY(y);
