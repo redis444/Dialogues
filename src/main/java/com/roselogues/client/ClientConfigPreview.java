@@ -161,7 +161,7 @@ public class ClientConfigPreview {
         if (!titleLower.contains("roselogues")) return;
         if (configItemClass == null || itemHolderField == null || holderGetMethod == null || holderSetMethod == null) return;
 
-        if (titleLower.contains("voice")) {
+        if (titleLower.contains("voice") || titleLower.contains("\u0433\u043e\u043b\u043e\u0441")) {
             EditBox searchBox = null;
             for (GuiEventListener child : screen.children()) {
                 if (child instanceof EditBox eb && eb.getY() < 45) { searchBox = eb; break; }

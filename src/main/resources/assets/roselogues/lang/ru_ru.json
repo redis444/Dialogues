@@ -427,7 +427,7 @@
     "roselogues.config.category.trigger_enabled":  "Включение триггеров",
     "roselogues.config.category.trigger_chances":  "Шансы срабатывания",
     "roselogues.config.category.trigger_cooldowns":  "Кулдауны триггеров",
-    "roselogues.config.category.voice":  "Голос и озвучка",
+    "roselogues.config.category.voice":  "Голос",
     "roselogues.config.category.subtitles":  "Субтитры",
     "roselogues.config.category.custom_reactions":  "Свои реакции (моды)",
     "roselogues.config.category.phrases_en":  "Фразы (Английский)",
@@ -447,5 +447,5 @@
     "roselogues.config.trigger.banter_step_2":  "Реплика беседы (шаг 2)",
     "roselogues.config.trigger.banter_step_3":  "Реплика беседы (шаг 3)",
     "roselogues.config.trigger.banter_step_4":  "Реплика беседы (шаг 4)",
-    "roselogues.gui.preview_voice":  "u{25B6} Голос"
+    "roselogues.gui.preview_voice":  "▶ Голос"
 }

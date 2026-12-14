@@ -447,5 +447,5 @@
     "roselogues.config.trigger.banter_step_2":  "Banter Step 2",
     "roselogues.config.trigger.banter_step_3":  "Banter Step 3",
     "roselogues.config.trigger.banter_step_4":  "Banter Step 4",
-    "roselogues.gui.preview_voice":  "u{25B6} Voice"
+    "roselogues.gui.preview_voice":  "▶ Voice"
 }
