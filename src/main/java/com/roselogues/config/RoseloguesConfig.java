@@ -1,3 +1,261 @@
+package com.roselogues.config;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.fml.ModList;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+public class RoseloguesConfig {
+    public static final ForgeConfigSpec COMMON_SPEC;
+    public static final Common COMMON;
+
+    public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final Client CLIENT;
+
+    public enum LanguageMode { AUTO, EN, RU }
+    public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS }
+    public enum Personality { DEFAULT, OPTIMIST, CYNIC, CAUTIOUS, RECKLESS }
+
+    public enum TextAnimationType {
+        NONE("", ""), WAVE("wave", "WaveEffect"), SHAKE("shake", "ShakeEffect"),
+        WIGGLE("wiggle", "WiggleEffect"), BOUNCE("bounce", "BounceEffect"),
+        RAINBOW("rainb", "RainbowEffect"), GLITCH("glitch", "GlitchEffect"),
+        NEON("neon", "NeonEffect"), SWING("swing", "SwingEffect"), TURBULENCE("turb", "TurbulenceEffect");
+
+        public final String tag;
+        public final String className;
+
+        TextAnimationType(String tag, String className) {
+            this.tag = tag;
+            this.className = className;
+        }
+
+        public String wrap(String text) {
+            if (text == null || text.isEmpty() || tag.isEmpty()) return text;
+            return "<" + tag + ">" + text + "</" + tag + ">";
+        }
+    }
+
+    public static final Map<String, String> MOD_REQUIRED_TRIGGERS = Map.of(
+            "thirst", "thirst", "heat", "cold_sweat", "cool_down", "cold_sweat",
+            "scuba_dive", "scuba_gear", "handover_give", "handoveryouritems",
+            "reply_handover", "handoveryouritems", "vial_revive", "vialofrevival", "vial_miss", "vialofrevival"
+    );
+
+    public static final List<String> ALL_TRIGGERS = List.of(
+            "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
+            "explosion", "magic", "attack", "attack_passive", "sniper_hit",
+            "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
+            "item_broken", "ally_death", "ally_kill", "vial_revive", "vial_miss",
+            "rare_ore", "loot_chest", "eat", "eat_bad", "drink", "hand",
+            "thirst", "hunger", "darkness", "warden_darkness", "poison",
+            "freeze", "warm_up", "heat", "cool_down", "stuck", "scuba_dive",
+            "fishing", "tame", "weather_rain", "weather_thunder",
+            "dimension_nether", "dimension_end", "dimension_overworld",
+            "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
+            "raid_defeat", "raid_defeat_solo", "handover_give",
+            "idle_chat", "solo_idle",
+            "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
+            "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
+            "reply_raid_start", "reply_raid_victory", "reply_rare_ore", "reply_totem"
+    );
+
+    public static final List<String> ACTIVE_TRIGGERS = buildActiveTriggers();
+
+    private static List<String> buildActiveTriggers() {
+        List<String> list = new ArrayList<>();
+        for (String key : ALL_TRIGGERS) {
+            String reqMod = MOD_REQUIRED_TRIGGERS.get(key);
+            if (reqMod == null || ModList.get().isLoaded(reqMod)) list.add(key);
+        }
+        return Collections.unmodifiableList(list);
+    }
+
+    static {
+        PhraseManager.loadDefaults();
+        ForgeConfigSpec.Builder commonBuilder = new ForgeConfigSpec.Builder();
+        COMMON = new Common(commonBuilder);
+        COMMON_SPEC = commonBuilder.build();
+
+        ForgeConfigSpec.Builder clientBuilder = new ForgeConfigSpec.Builder();
+        CLIENT = new Client(clientBuilder);
+        CLIENT_SPEC = clientBuilder.build();
+    }
+    public static class Common {
+        public final ForgeConfigSpec.DoubleValue hearRadius;
+        public final ForgeConfigSpec.IntValue globalCombatCooldownMs;
+        public final ForgeConfigSpec.IntValue globalPeaceCooldownMs;
+        public final ForgeConfigSpec.IntValue globalReplyCooldownMs;
+        public final ForgeConfigSpec.BooleanValue treatAllPlayersAsAllies;
+        public final ForgeConfigSpec.BooleanValue enableMultiplayerReplies;
+        public final ForgeConfigSpec.IntValue maxBanterTurns;
+        public final ForgeConfigSpec.IntValue replyDelayMinMs;
+        public final ForgeConfigSpec.IntValue replyDelayMaxMs;
+        public final ForgeConfigSpec.BooleanValue enableRoseGoldLore;
+        public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> valuableOres;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> bossEntities;
+
+        public final Map<String, ForgeConfigSpec.BooleanValue> triggerEnabled = new HashMap<>();
+        public final Map<String, ForgeConfigSpec.DoubleValue> triggerChances = new HashMap<>();
+        public final Map<String, ForgeConfigSpec.IntValue> triggerCooldowns = new HashMap<>();
+
+        private volatile Set<String> cachedValuableOres = Set.of();
+        private volatile Set<String> cachedBossEntities = Set.of();
+
+        public Common(ForgeConfigSpec.Builder builder) {
+            builder.push("general");
+            hearRadius = builder.defineInRange("hearRadius", 24.0, 1.0, 64.0);
+            globalCombatCooldownMs = builder.defineInRange("globalCombatCooldownMs", 4000, 0, 120000);
+            globalPeaceCooldownMs = builder.defineInRange("globalPeaceCooldownMs", 8000, 0, 120000);
+            globalReplyCooldownMs = builder.defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
+            treatAllPlayersAsAllies = builder.define("treatAllPlayersAsAllies", true);
+            enableMultiplayerReplies = builder.define("enableMultiplayerReplies", true);
+            maxBanterTurns = builder.defineInRange("maxBanterTurns", 3, 2, 4);
+            replyDelayMinMs = builder.defineInRange("replyDelayMinMs", 1500, 500, 10000);
+            replyDelayMaxMs = builder.defineInRange("replyDelayMaxMs", 3500, 500, 15000);
+            enableRoseGoldLore = builder.translation("roselogues.config.enable_rosegold_lore").define("enable_rosegold_lore", false);
+            allowUnderwaterSpeechWithoutScuba = builder.translation("roselogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
+            valuableOres = builder.defineListAllowEmpty("valuableOres",
+                    List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
+                    o -> o instanceof String);
+            bossEntities = builder.defineListAllowEmpty("bossEntities",
+                    List.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"),
+                    o -> o instanceof String);
+            builder.pop();
+
+            builder.push("trigger_enabled");
+            for (String key : ACTIVE_TRIGGERS) {
+                triggerEnabled.put(key, builder.translation("roselogues.config.trigger." + key).define(key, true));
+            }
+            builder.pop();
+
+            builder.push("trigger_chances");
+            for (String key : ACTIVE_TRIGGERS) {
+                double defChance = switch (key) {
+                    case "solo_idle" -> 0.22;
+                    case "idle_chat" -> 0.35;
+                    case "drink", "eat", "fall" -> 0.75;
+                    case "hurt", "attack", "attack_passive", "victory" -> 0.45;
+                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.65;
+                    default -> 0.85;
+                };
+                triggerChances.put(key, builder.translation("roselogues.config.trigger." + key).defineInRange(key, defChance, 0.0, 1.0));
+            }
+            builder.pop();
+
+            builder.push("trigger_cooldowns");
+            for (String key : ACTIVE_TRIGGERS) {
+                int defCd = switch (key) {
+                    case "solo_idle" -> 90000;
+                    case "idle_chat" -> 60000;
+                    case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
+                    case "low_hp", "call_help", "warden_darkness", "fall" -> 15000;
+                    default -> 25000;
+                };
+                triggerCooldowns.put(key, builder.translation("roselogues.config.trigger." + key).defineInRange(key, defCd, 0, 120000));
+            }
+            builder.pop();
+        }
+
+        public void refreshCaches() {
+            Set<String> ores = new HashSet<>();
+            for (String s : valuableOres.get()) if (s != null && !s.isBlank()) ores.add(s.trim().toLowerCase(Locale.ROOT));
+            cachedValuableOres = Collections.unmodifiableSet(ores);
+
+            Set<String> bosses = new HashSet<>();
+            for (String s : bossEntities.get()) if (s != null && !s.isBlank()) bosses.add(s.trim().toLowerCase(Locale.ROOT));
+            cachedBossEntities = Collections.unmodifiableSet(bosses);
+        }
+
+        public boolean isTriggerEnabled(String key) {
+            ForgeConfigSpec.BooleanValue v = triggerEnabled.get(key);
+            return v != null && v.get();
+        }
+
+        public double getChance(String key) {
+            ForgeConfigSpec.DoubleValue v = triggerChances.get(key);
+            return v != null ? v.get() : 1.0;
+        }
+
+        public long getCooldownMs(String key) {
+            ForgeConfigSpec.IntValue v = triggerCooldowns.get(key);
+            return v != null ? v.get() : 15000L;
+        }
+
+        public boolean isValuableOre(ResourceLocation id) {
+            if (id == null) return false;
+            if (cachedValuableOres.isEmpty() && !valuableOres.get().isEmpty()) refreshCaches();
+            return cachedValuableOres.contains(id.toString().toLowerCase(Locale.ROOT));
+        }
+
+        public boolean isBossEntity(ResourceLocation id) {
+            if (id == null) return false;
+            if (cachedBossEntities.isEmpty() && !bossEntities.get().isEmpty()) refreshCaches();
+            return cachedBossEntities.contains(id.toString().toLowerCase(Locale.ROOT));
+        }
+    }
+    public static class Client {
+        public static final boolean TEXT_ANIMATOR_LOADED = ModList.get().isLoaded("textanimator");
+
+        public final ForgeConfigSpec.BooleanValue enableInSingleplayer;
+        public final ForgeConfigSpec.BooleanValue enableInMultiplayer;
+        public final ForgeConfigSpec.EnumValue<LanguageMode> languageMode;
+        public final ForgeConfigSpec.EnumValue<Personality> personality;
+
+        public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
+        public final ForgeConfigSpec.DoubleValue voicePitch;
+        public final ForgeConfigSpec.DoubleValue voiceVolume;
+        public final ForgeConfigSpec.IntValue typingSpeedTicks;
+        public final ForgeConfigSpec.IntValue soundEveryNChars;
+
+        public final ForgeConfigSpec.IntValue stayDurationTicks;
+        public final ForgeConfigSpec.ConfigValue<String> subtitleColor;
+        public final ForgeConfigSpec.EnumValue<TextAnimationType> textAnimation;
+        public final ForgeConfigSpec.BooleanValue enableWorldSubtitles;
+        public final ForgeConfigSpec.DoubleValue worldSubtitleHeight;
+        public final ForgeConfigSpec.DoubleValue worldSubtitleScale;
+        public final ForgeConfigSpec.IntValue worldSubtitleDistance;
+        public final ForgeConfigSpec.IntValue ownSubtitleOffsetY;
+
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customOrePhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customKillPhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customHurtByPhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customPassiveAttackPhrases;
+
+        public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesEn = new HashMap<>();
+        public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesRu = new HashMap<>();
+
+        private volatile int cachedRgb = 0xFFFFFF;
+        private volatile Map<String, List<String>> cachedOreMap = Map.of();
+        private volatile Map<String, List<String>> cachedKillMap = Map.of();
+        private volatile Map<String, List<String>> cachedHurtByMap = Map.of();
+        private volatile Map<String, List<String>> cachedPassiveMap = Map.of();
+
+        public Client(ForgeConfigSpec.Builder builder) {
+            builder.push("general");
+            enableInSingleplayer = builder.define("enableInSingleplayer", true);
+            enableInMultiplayer = builder.define("enableInMultiplayer", true);
+            languageMode = builder.defineEnum("languageMode", LanguageMode.AUTO);
+            personality = builder.defineEnum("personality", Personality.DEFAULT);
+            builder.pop();
+
+            builder.push("voice");
+            voiceType = builder.defineEnum("voiceType", VoiceType.AUTO);
+            voicePitch = builder.defineInRange("voicePitch", 1.0, 0.0, 1.5);
+            voiceVolume = builder.defineInRange("voiceVolume", 0.8, 0.0, 2.0);
+            typingSpeedTicks = builder.defineInRange("typingSpeedTicks", 1, 1, 10);
+            soundEveryNChars = builder.defineInRange("soundEveryNChars", 2, 1, 10);
+            builder.pop();
 
             builder.push("subtitles");
             stayDurationTicks = builder.defineInRange("stayDurationTicks", 50, 5, 200);
@@ -16,7 +274,6 @@
             customHurtByPhrases = builder.defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
             customPassiveAttackPhrases = builder.defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
             builder.pop();
-
             Set<String> allKeys = new TreeSet<>(PhraseManager.defaultPhrases.getOrDefault("en", Map.of()).keySet());
             allKeys.addAll(PhraseManager.defaultPhrases.getOrDefault("ru", Map.of()).keySet());
             allKeys.removeIf(Client::isFilteredOutByMissingMod);
