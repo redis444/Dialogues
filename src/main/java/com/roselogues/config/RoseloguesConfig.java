@@ -63,7 +63,8 @@ public class RoseloguesConfig {
             "dimension_nether", "dimension_end", "dimension_overworld",
             "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
             "raid_defeat", "raid_defeat_solo", "handover_give",
-            "idle_chat", "solo_idle",
+                        "biome_enter", "equip_item", "craft_item", "anvil_use",
+"idle_chat", "solo_idle",
             "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
             "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
             "reply_raid_start", "reply_raid_victory", "reply_rare_ore", "reply_totem"
@@ -115,8 +116,8 @@ public class RoseloguesConfig {
         public Common(ForgeConfigSpec.Builder builder) {
             builder.translation("roselogues.config.category.general").push("general");
             hearRadius = builder.translation("roselogues.config.hearRadius").defineInRange("hearRadius", 24.0, 1.0, 64.0);
-            globalCombatCooldownMs = builder.translation("roselogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 4000, 0, 120000);
-            globalPeaceCooldownMs = builder.translation("roselogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 8000, 0, 120000);
+            globalCombatCooldownMs = builder.translation("roselogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 7000, 0, 120000);
+            globalPeaceCooldownMs = builder.translation("roselogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 14000, 0, 120000);
             globalReplyCooldownMs = builder.translation("roselogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
             treatAllPlayersAsAllies = builder.translation("roselogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.translation("roselogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
@@ -142,12 +143,12 @@ public class RoseloguesConfig {
             builder.translation("roselogues.config.category.trigger_chances").push("trigger_chances");
             for (String key : ACTIVE_TRIGGERS) {
                 double defChance = switch (key) {
-                    case "solo_idle" -> 0.22;
-                    case "idle_chat" -> 0.35;
-                    case "drink", "eat", "fall" -> 0.75;
-                    case "hurt", "attack", "attack_passive", "victory" -> 0.45;
-                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.65;
-                    default -> 0.85;
+                    case "solo_idle" -> 0.15;
+                    case "idle_chat" -> 0.25;
+                    case "drink", "eat", "fall" -> 0.50;
+                    case "hurt", "attack", "attack_passive", "victory" -> 0.30;
+                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.45;
+                    default -> 0.65;
                 };
                 triggerChances.put(key, builder.translation("roselogues.config.trigger." + key).defineInRange(key, defChance, 0.0, 1.0));
             }
@@ -156,11 +157,11 @@ public class RoseloguesConfig {
             builder.translation("roselogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
             for (String key : ACTIVE_TRIGGERS) {
                 int defCd = switch (key) {
-                    case "solo_idle" -> 90000;
-                    case "idle_chat" -> 60000;
+                    case "solo_idle" -> 120000;
+                    case "idle_chat" -> 90000;
                     case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
-                    case "low_hp", "call_help", "warden_darkness", "fall" -> 15000;
-                    default -> 25000;
+                    case "low_hp", "call_help", "warden_darkness", "fall" -> 25000;
+                    default -> 40000;
                 };
                 triggerCooldowns.put(key, builder.translation("roselogues.config.trigger." + key).defineInRange(key, defCd, 0, 120000));
             }
@@ -227,7 +228,10 @@ public class RoseloguesConfig {
         public final ForgeConfigSpec.IntValue worldSubtitleDistance;
         public final ForgeConfigSpec.IntValue ownSubtitleOffsetY;
 
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customOrePhrases;
+                public final ForgeConfigSpec.ConfigValue<List<? extends String>> customBiomePhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customEquipPhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customCraftPhrases;
+public final ForgeConfigSpec.ConfigValue<List<? extends String>> customOrePhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customKillPhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customHurtByPhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customPassiveAttackPhrases;
@@ -236,7 +240,10 @@ public class RoseloguesConfig {
         public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesRu = new HashMap<>();
 
         private volatile int cachedRgb = 0xFFFFFF;
-        private volatile Map<String, List<String>> cachedOreMap = Map.of();
+                private volatile Map<String, List<String>> cachedBiomeMap = Map.of();
+        private volatile Map<String, List<String>> cachedEquipMap = Map.of();
+        private volatile Map<String, List<String>> cachedCraftMap = Map.of();
+private volatile Map<String, List<String>> cachedOreMap = Map.of();
         private volatile Map<String, List<String>> cachedKillMap = Map.of();
         private volatile Map<String, List<String>> cachedHurtByMap = Map.of();
         private volatile Map<String, List<String>> cachedPassiveMap = Map.of();
@@ -269,7 +276,10 @@ public class RoseloguesConfig {
             builder.pop();
 
             builder.translation("roselogues.config.category.custom_reactions").push("custom_reactions");
-            customOrePhrases = builder.translation("roselogues.config.customOrePhrases").defineListAllowEmpty("customOrePhrases", List.of(), o -> o instanceof String);
+                        customBiomePhrases = builder.translation("roselogues.config.customBiomePhrases").defineListAllowEmpty("customBiomePhrases", List.of(), o -> o instanceof String);
+            customEquipPhrases = builder.translation("roselogues.config.customEquipPhrases").defineListAllowEmpty("customEquipPhrases", List.of(), o -> o instanceof String);
+            customCraftPhrases = builder.translation("roselogues.config.customCraftPhrases").defineListAllowEmpty("customCraftPhrases", List.of(), o -> o instanceof String);
+customOrePhrases = builder.translation("roselogues.config.customOrePhrases").defineListAllowEmpty("customOrePhrases", List.of(), o -> o instanceof String);
             customKillPhrases = builder.translation("roselogues.config.customKillPhrases").defineListAllowEmpty("customKillPhrases", List.of(), o -> o instanceof String);
             customHurtByPhrases = builder.translation("roselogues.config.customHurtByPhrases").defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
             customPassiveAttackPhrases = builder.translation("roselogues.config.customPassiveAttackPhrases").defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
@@ -326,7 +336,10 @@ public class RoseloguesConfig {
             } else {
                 cachedRgb = 0xFFFFFF;
             }
-            cachedOreMap = parseCustomMap(customOrePhrases.get());
+                        cachedBiomeMap = parseCustomMap(customBiomePhrases.get());
+            cachedEquipMap = parseCustomMap(customEquipPhrases.get());
+            cachedCraftMap = parseCustomMap(customCraftPhrases.get());
+cachedOreMap = parseCustomMap(customOrePhrases.get());
             cachedKillMap = parseCustomMap(customKillPhrases.get());
             cachedHurtByMap = parseCustomMap(customHurtByPhrases.get());
             cachedPassiveMap = parseCustomMap(customPassiveAttackPhrases.get());
@@ -357,7 +370,10 @@ public class RoseloguesConfig {
 
         public int getSubtitleRgb() { return cachedRgb; }
         public TextAnimationType getTextAnimation() { return (!TEXT_ANIMATOR_LOADED || textAnimation == null) ? TextAnimationType.NONE : textAnimation.get(); }
-        public List<String> getCustomOrePhrases(ResourceLocation id) { return id == null ? List.of() : cachedOreMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+                public List<String> getCustomBiomePhrases(ResourceLocation id) { return id == null ? List.of() : cachedBiomeMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+        public List<String> getCustomEquipPhrases(ResourceLocation id) { return id == null ? List.of() : cachedEquipMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+        public List<String> getCustomCraftPhrases(ResourceLocation id) { return id == null ? List.of() : cachedCraftMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+public List<String> getCustomOrePhrases(ResourceLocation id) { return id == null ? List.of() : cachedOreMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
         public List<String> getCustomKillPhrases(ResourceLocation id) { return id == null ? List.of() : cachedKillMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
         public List<String> getCustomHurtByPhrases(ResourceLocation id) { return id == null ? List.of() : cachedHurtByMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
         public List<String> getCustomPassiveAttackPhrases(ResourceLocation id) { return id == null ? List.of() : cachedPassiveMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
