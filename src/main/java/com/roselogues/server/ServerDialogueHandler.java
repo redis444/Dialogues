@@ -77,7 +77,7 @@ public class ServerDialogueHandler {
     private static volatile int lastObservedTick = -1;
     private static volatile long lastTickAdvanceMs = 0L;
     private static final Map<UUID, Long> LAST_HAND_DRINK_MS = new ConcurrentHashMap<>();
-    private static final Map<UUID, ResourceLocation> LAST_PLAYER_BIOME = new ConcurrentHashMap<>();
+    private static final Map<UUID, java.util.Deque<ResourceLocation>> RECENT_BIOMES = new ConcurrentHashMap<>();
 
     private static boolean isServerPaused(MinecraftServer server) {
         if (server == null || !server.isRunning()) return true;
@@ -678,7 +678,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
-        LAST_PLAYER_BIOME.remove(uuid);
+        RECENT_BIOMES.remove(uuid);
         WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid);
         WAS_STUCK.remove(uuid);
         if (player.isCreative() || player.isSpectator()) return;
@@ -721,8 +721,12 @@ public class ServerDialogueHandler {
                     int curFood = p.getFoodData().getFoodLevel();
                     p.level().getBiome(p.blockPosition()).unwrapKey().ifPresent(bKey -> {
                         ResourceLocation curBiome = bKey.location();
-                        ResourceLocation prevBiome = LAST_PLAYER_BIOME.put(pid, curBiome);
-                        if (prevBiome != null && !prevBiome.equals(curBiome)) {
+                        java.util.Deque<ResourceLocation> hist = RECENT_BIOMES.computeIfAbsent(pid, k -> new java.util.ArrayDeque<>(4));
+                        if (hist.isEmpty()) {
+                            hist.addLast(curBiome);
+                        } else if (!hist.contains(curBiome)) {
+                            if (hist.size() >= 4) hist.removeFirst();
+                            hist.addLast(curBiome);
                             tryTriggerDialogue(p, "biome_enter", curBiome);
                         }
                     });
@@ -965,7 +969,27 @@ public class ServerDialogueHandler {
         }
         if (!event.getTo().isEmpty() && event.getSlot().getType() == EquipmentSlot.Type.ARMOR) {
             ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(event.getTo().getItem());
-            tryTriggerDialogue(player, "equip_item", itemId);
+            if (tryTriggerDialogue(player, "equip_item", itemId)) {
+                long now = System.currentTimeMillis();
+                long waitMs = Math.max(1200L, PLAYER_BUSY_UNTIL_MS.getOrDefault(player.getUUID(), now) - now + 350L);
+                long sess = serverSessionId;
+                UUID speakerId = player.getUUID();
+                REPLY_SCHEDULER.schedule(() -> {
+                    if (sess != serverSessionId) return;
+                    var srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+                    if (srv == null) return;
+                    srv.execute(() -> {
+                        if (sess != serverSessionId || isServerPaused(srv)) return;
+                        ServerPlayer sp = srv.getPlayerList().getPlayer(speakerId);
+                        if (sp == null || !sp.isAlive()) return;
+                        double r = RoseloguesConfig.COMMON.allyResponseRadius.get();
+                        ServerPlayer ally = sp.serverLevel().getPlayers(p -> p != sp && p.isAlive() && !p.isSpectator() && p.distanceToSqr(sp) <= r * r).stream().findFirst().orElse(null);
+                        if (ally != null && System.currentTimeMillis() >= PLAYER_BUSY_UNTIL_MS.getOrDefault(ally.getUUID(), 0L)) {
+                            tryTriggerDialogue(ally, "reply_equip_item", itemId);
+                        }
+                    });
+                }, waitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+            }
         }
     }
 
@@ -1040,7 +1064,7 @@ public class ServerDialogueHandler {
         playerProfiles.clear();
         LAST_PLAYER_THIRST.clear();
         LAST_PLAYER_HUNGER.clear();
-        LAST_PLAYER_BIOME.clear();
+        RECENT_BIOMES.clear();
         LAST_PLAYER_TEMP.clear();
         weatherStateByDim.clear();
         raidStateById.clear();

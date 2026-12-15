@@ -746,7 +746,11 @@
                "biome_enter":  [
                                    "New territory.",
                                    "Let\u0027s see what\u0027s out here."
-                               ]
+                               ],
+               "reply_equip_item":  [
+                                        "Looking sharp!",
+                                        "Nice gear."
+                                    ]
            },
     "ru":  {
                "hand":  [
@@ -1495,6 +1499,10 @@
                "biome_enter":  [
                                    "Новая местность.",
                                    "Посмотрим, что тут интересного."
-                               ]
+                               ],
+               "reply_equip_item":  [
+                                        "Отлично смотрится!",
+                                        "Хорошая экипировка."
+                                    ]
            }
 }

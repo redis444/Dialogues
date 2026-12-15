@@ -63,7 +63,7 @@ public class RoseloguesConfig {
             "dimension_nether", "dimension_end", "dimension_overworld",
             "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
             "raid_defeat", "raid_defeat_solo", "handover_give",
-                        "biome_enter", "equip_item", "craft_item", "anvil_use",
+                        "biome_enter", "equip_item", "craft_item", "anvil_use", "reply_equip_item",
 "idle_chat", "solo_idle",
             "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
             "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
