@@ -55,10 +55,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -162,8 +160,6 @@ public class ServerDialogueHandler {
         else PENDING_TASKS.add(future);
     }
 
-    private static Field lootTableField = null;
-    private static boolean lootFieldChecked = false;
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
     private static final Set<String> VALID_PERSONALITIES = Set.of("default", "optimist", "cynic", "cautious", "reckless");
@@ -249,13 +245,6 @@ public class ServerDialogueHandler {
     }
 
     private static boolean hasUnopenedLootTable(RandomizableContainerBlockEntity container) {
-        if (!lootFieldChecked) {
-            lootFieldChecked = true;
-            try { lootTableField = ObfuscationReflectionHelper.findField(RandomizableContainerBlockEntity.class, "f_59605_"); } catch (Exception ignored) {}
-        }
-        if (lootTableField != null) {
-            try { return lootTableField.get(container) != null; } catch (Exception ignored) {}
-        }
         return container.saveWithoutMetadata().contains("LootTable");
     }
 
