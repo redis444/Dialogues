@@ -969,30 +969,21 @@ public class ServerDialogueHandler {
         }
         if (!event.getTo().isEmpty() && event.getSlot().getType() == EquipmentSlot.Type.ARMOR) {
             ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(event.getTo().getItem());
-            if (tryTriggerDialogue(player, "equip_item", itemId)) {
-                long now = System.currentTimeMillis();
-                long waitMs = Math.max(1200L, PLAYER_BUSY_UNTIL_MS.getOrDefault(player.getUUID(), now) - now + 350L);
-                long sess = serverSessionId;
+            tryTriggerDialogue(player, "equip_item", itemId);
+            MinecraftServer srv = player.getServer();
+            if (srv != null) {
                 UUID speakerId = player.getUUID();
-                REPLY_SCHEDULER.schedule(() -> {
-                    if (sess != serverSessionId) return;
-                    var srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-                    if (srv == null) return;
-                    srv.execute(() -> {
-                        if (sess != serverSessionId || isServerPaused(srv)) return;
-                        ServerPlayer sp = srv.getPlayerList().getPlayer(speakerId);
-                        if (sp == null || !sp.isAlive()) return;
-                        double r = RoseloguesConfig.COMMON.allyResponseRadius.get();
-                        ServerPlayer ally = sp.serverLevel().getPlayers(p -> p != sp && p.isAlive() && !p.isSpectator() && p.distanceToSqr(sp) <= r * r).stream().findFirst().orElse(null);
-                        if (ally != null && System.currentTimeMillis() >= PLAYER_BUSY_UNTIL_MS.getOrDefault(ally.getUUID(), 0L)) {
-                            tryTriggerDialogue(ally, "reply_equip_item", itemId);
-                        }
-                    });
-                }, waitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+                scheduleOnServerThread(srv, 2600L, () -> {
+                    ServerPlayer sp = srv.getPlayerList().getPlayer(speakerId);
+                    if (sp == null || !sp.isAlive()) return;
+                    ServerPlayer ally = sp.serverLevel().getPlayers(p -> p != sp && p.isAlive() && !p.isSpectator() && p.distanceToSqr(sp) <= 256.0).stream().findFirst().orElse(null);
+                    if (ally != null) {
+                        tryTriggerDialogue(ally, "reply_equip_item", itemId);
+                    }
+                });
             }
         }
     }
-
     @SubscribeEvent
     public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
