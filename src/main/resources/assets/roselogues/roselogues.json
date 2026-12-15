@@ -730,7 +730,27 @@
                                      "Nothing\u0027s stopping us now!",
                                      "Agreed, let\u0027s not stick around to find out.",
                                      "You said it! Let\u0027s go."
-                                 ]
+                                 ],
+               "equip_item":  [
+                                  "Fits nicely.",
+                                  "Better protected now."
+                              ],
+               "anvil_use":  [
+                                 "Good as new.",
+                                 "Solid work on the anvil."
+                             ],
+               "craft_item":  [
+                                  "Made it myself.",
+                                  "That will come in handy."
+                              ],
+               "biome_enter":  [
+                                   "New territory.",
+                                   "Let\u0027s see what\u0027s out here."
+                               ],
+               "reply_equip_item":  [
+                                        "Looking sharp!",
+                                        "Nice gear."
+                                    ]
            },
     "ru":  {
                "hand":  [
@@ -1463,6 +1483,26 @@
                                      "Нас теперь ничто не остановит!",
                                      "Верно, не будем проверять, что это было.",
                                      "В точку! Погнали."
-                                 ]
+                                 ],
+               "equip_item":  [
+                                  "Сидит отлично.",
+                                  "Теперь я защищён получше."
+                              ],
+               "anvil_use":  [
+                                 "Как новенькое.",
+                                 "На славу поработал на наковальне."
+                             ],
+               "craft_item":  [
+                                  "Сделано своими руками.",
+                                  "Это точно пригодится."
+                              ],
+               "biome_enter":  [
+                                   "Новая местность.",
+                                   "Посмотрим, что тут интересного."
+                               ],
+               "reply_equip_item":  [
+                                        "Отлично смотрится!",
+                                        "Хорошая экипировка."
+                                    ]
            }
 }

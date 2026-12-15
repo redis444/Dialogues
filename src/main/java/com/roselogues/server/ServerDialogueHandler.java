@@ -44,6 +44,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
+import net.minecraftforge.event.entity.player.AnvilRepairEvent;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -54,10 +55,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -78,6 +77,7 @@ public class ServerDialogueHandler {
     private static volatile int lastObservedTick = -1;
     private static volatile long lastTickAdvanceMs = 0L;
     private static final Map<UUID, Long> LAST_HAND_DRINK_MS = new ConcurrentHashMap<>();
+    private static final Map<UUID, java.util.Deque<ResourceLocation>> RECENT_BIOMES = new ConcurrentHashMap<>();
 
     private static boolean isServerPaused(MinecraftServer server) {
         if (server == null || !server.isRunning()) return true;
@@ -160,8 +160,6 @@ public class ServerDialogueHandler {
         else PENDING_TASKS.add(future);
     }
 
-    private static Field lootTableField = null;
-    private static boolean lootFieldChecked = false;
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
     private static final Set<String> VALID_PERSONALITIES = Set.of("default", "optimist", "cynic", "cautious", "reckless");
@@ -247,13 +245,6 @@ public class ServerDialogueHandler {
     }
 
     private static boolean hasUnopenedLootTable(RandomizableContainerBlockEntity container) {
-        if (!lootFieldChecked) {
-            lootFieldChecked = true;
-            try { lootTableField = ObfuscationReflectionHelper.findField(RandomizableContainerBlockEntity.class, "f_59605_"); } catch (Exception ignored) {}
-        }
-        if (lootTableField != null) {
-            try { return lootTableField.get(container) != null; } catch (Exception ignored) {}
-        }
         return container.saveWithoutMetadata().contains("LootTable");
     }
 
@@ -687,6 +678,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
+        RECENT_BIOMES.remove(uuid);
         WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid);
         WAS_STUCK.remove(uuid);
         if (player.isCreative() || player.isSpectator()) return;
@@ -727,6 +719,17 @@ public class ServerDialogueHandler {
                     UUID pid = p.getUUID();
 
                     int curFood = p.getFoodData().getFoodLevel();
+                    p.level().getBiome(p.blockPosition()).unwrapKey().ifPresent(bKey -> {
+                        ResourceLocation curBiome = bKey.location();
+                        java.util.Deque<ResourceLocation> hist = RECENT_BIOMES.computeIfAbsent(pid, k -> new java.util.ArrayDeque<>(4));
+                        if (hist.isEmpty()) {
+                            hist.addLast(curBiome);
+                        } else if (!hist.contains(curBiome)) {
+                            if (hist.size() >= 4) hist.removeFirst();
+                            hist.addLast(curBiome);
+                            tryTriggerDialogue(p, "biome_enter", curBiome);
+                        }
+                    });
                     Integer prevFood = LAST_PLAYER_HUNGER.put(pid, curFood);
                     if (prevFood != null && prevFood > 6 && curFood <= 6) {
                         tryTriggerDialogue(p, "hunger");
@@ -907,7 +910,7 @@ public class ServerDialogueHandler {
             ResourceLocation targetEntityId = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
             double distSq = attackerPlayer.distanceToSqr(target);
             boolean isRanged = dmgType.equals("arrow") || dmgType.equals("trident") || source.getDirectEntity() != attackerPlayer;
-            if (isRanged && distSq >= 625.0) { tryTriggerDialogue(attackerPlayer, "sniper_hit", targetEntityId); return; }
+            if (isRanged && distSq >= 256.0) { tryTriggerDialogue(attackerPlayer, "sniper_hit", targetEntityId); return; }
             boolean isEnemy = target instanceof Monster || target instanceof Player;
             boolean isAggro = target instanceof Monster m && m.getTarget() != null && m.getTarget().getUUID().equals(attackerPlayer.getUUID());
             if (isEnemy || isAggro) tryTriggerDialogue(attackerPlayer, "attack", targetEntityId);
@@ -959,11 +962,41 @@ public class ServerDialogueHandler {
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        if (!SCUBA_MOD_LOADED) return;
-        if (event.getSlot() != EquipmentSlot.HEAD) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
-        if (hasScubaHelmetEquipped(player) && player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) {
+        if (SCUBA_MOD_LOADED && event.getSlot() == EquipmentSlot.HEAD && hasScubaHelmetEquipped(player) && player.isEyeInFluidType(ForgeMod.WATER_TYPE.get())) {
             tryTriggerDialogue(player, "scuba_dive");
+            return;
+        }
+        if (!event.getTo().isEmpty() && event.getSlot().getType() == EquipmentSlot.Type.ARMOR) {
+            ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(event.getTo().getItem());
+            tryTriggerDialogue(player, "equip_item", itemId);
+            MinecraftServer srv = player.getServer();
+            if (srv != null) {
+                UUID speakerId = player.getUUID();
+                scheduleOnServerThread(srv, 2600L, () -> {
+                    ServerPlayer sp = srv.getPlayerList().getPlayer(speakerId);
+                    if (sp == null || !sp.isAlive()) return;
+                    ServerPlayer ally = sp.serverLevel().getPlayers(p -> p != sp && p.isAlive() && !p.isSpectator() && p.distanceToSqr(sp) <= 256.0).stream().findFirst().orElse(null);
+                    if (ally != null) {
+                        tryTriggerDialogue(ally, "reply_equip_item", itemId);
+                    }
+                });
+            }
+        }
+    }
+    @SubscribeEvent
+    public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        if (!event.getCrafting().isEmpty()) {
+            tryTriggerDialogue(player, "craft_item", ForgeRegistries.ITEMS.getKey(event.getCrafting().getItem()));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAnvilRepair(AnvilRepairEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        if (!event.getOutput().isEmpty()) {
+            tryTriggerDialogue(player, "anvil_use", ForgeRegistries.ITEMS.getKey(event.getOutput().getItem()));
         }
     }
 
@@ -1022,6 +1055,7 @@ public class ServerDialogueHandler {
         playerProfiles.clear();
         LAST_PLAYER_THIRST.clear();
         LAST_PLAYER_HUNGER.clear();
+        RECENT_BIOMES.clear();
         LAST_PLAYER_TEMP.clear();
         weatherStateByDim.clear();
         raidStateById.clear();

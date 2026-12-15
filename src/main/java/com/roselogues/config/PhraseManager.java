@@ -107,6 +107,9 @@ public class PhraseManager {
         if (targetId != null) {
             List<String> custom = switch (category) {
                 case "rare_ore" -> RoseloguesConfig.CLIENT.getCustomOrePhrases(targetId);
+                case "biome_enter" -> RoseloguesConfig.CLIENT.getCustomBiomePhrases(targetId);
+                case "equip_item" -> RoseloguesConfig.CLIENT.getCustomEquipPhrases(targetId);
+                case "craft_item", "anvil_use" -> RoseloguesConfig.CLIENT.getCustomCraftPhrases(targetId);
                 case "attack", "victory", "boss_kill" -> RoseloguesConfig.CLIENT.getCustomKillPhrases(targetId);
                 case "hurt" -> RoseloguesConfig.CLIENT.getCustomHurtByPhrases(targetId);
                 case "attack_passive" -> RoseloguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId);
