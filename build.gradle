@@ -82,6 +82,8 @@ tasks.named('processResources', ProcessResources).configure {
 tasks.named('jar', Jar).configure {
     manifest {
         attributes([
+                'MixinConfigs'            : 'roselogues.mixins.json',
+                'MixinConnector'          : 'com.roselogues.mixin.RoseloguesMixinConnector',
                 'Specification-Title'     : mod_id,
                 'Specification-Vendor'    : mod_authors,
                 'Specification-Version'   : '1',
