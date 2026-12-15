@@ -28,14 +28,14 @@ public abstract class StringEntryMixin implements ContainerEventHandler {
         return text;
     }
 
-    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;m_280488_(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)I"), require = 0)
-    private int roselogues$trimStr(GuiGraphics g, Font font, String text, int x, int y, int color) {
-        return g.drawString(font, roselogues$trim(font, text, x), x, y, color);
+    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;m_280056_(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"), require = 0)
+    private int roselogues$trimStrShadow(GuiGraphics g, Font font, String text, int x, int y, int color, boolean shadow) {
+        return g.drawString(font, roselogues$trim(font, text, x), x, y, color, shadow);
     }
 
-    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;m_280614_(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I"), require = 0)
-    private int roselogues$trimComp(GuiGraphics g, Font font, Component comp, int x, int y, int color) {
+    @Redirect(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;m_280430_(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)I"), require = 0)
+    private int roselogues$trimCompShadow(GuiGraphics g, Font font, Component comp, int x, int y, int color, boolean shadow) {
         String trimmed = comp == null ? null : roselogues$trim(font, comp.getString(), x);
-        return g.drawString(font, trimmed == null ? Component.empty() : Component.literal(trimmed).withStyle(comp.getStyle()), x, y, color);
+        return g.drawString(font, trimmed == null ? Component.empty() : Component.literal(trimmed).withStyle(comp.getStyle()), x, y, color, shadow);
     }
 }
