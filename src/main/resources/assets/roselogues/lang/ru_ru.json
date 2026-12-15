@@ -425,7 +425,7 @@
     "roselogues.config.category.trigger_cooldowns":  "Кулдауны триггеров",
     "roselogues.config.category.voice":  "Голос",
     "roselogues.config.category.subtitles":  "Субтитры",
-    "roselogues.config.category.custom_reactions":  "Свои реакции (моды)",
+    "roselogues.config.category.custom_reactions":  "Свои реакции по ID",
     "roselogues.config.category.phrases_en":  "Фразы (Английский)",
     "roselogues.config.category.phrases_ru":  "Фразы (Русский)",
     "roselogues.config.trigger.banter_step_2_optimist":  "Реплика беседы (шаг 2) (Оптимист)",

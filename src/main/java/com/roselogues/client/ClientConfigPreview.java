@@ -48,6 +48,9 @@ public class ClientConfigPreview {
     private static boolean initDone = false;
     private static Class<?> configScreenClass = null;
     private static Class<?> configItemClass = null;
+    private static Class<?> editListScreenClass = null;
+    private static Field stringEntryHolderField = null;
+    private static Method stringHolderGetMethod = null;
     private static Field itemHolderField = null;
     private static Method holderGetMethod = null;
     private static Method holderSetMethod = null;
@@ -93,6 +96,15 @@ public class ClientConfigPreview {
         try {
             configScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen");
             configItemClass = Class.forName("com.mrcrayfish.configured.client.screen.ConfigScreen$ConfigItem");
+            editListScreenClass = Class.forName("com.mrcrayfish.configured.client.screen.EditListScreen");
+            Class<?> entryCls = Class.forName("com.mrcrayfish.configured.client.screen.EditListScreen$StringEntry");
+            for (Field f : entryCls.getDeclaredFields()) {
+                if (f.getType().getName().endsWith("StringHolder")) { f.setAccessible(true); stringEntryHolderField = f; break; }
+            }
+            Class<?> holderCls = Class.forName("com.mrcrayfish.configured.client.screen.EditListScreen$StringHolder");
+            for (Method m : holderCls.getDeclaredMethods()) {
+                if (m.getReturnType() == String.class && m.getParameterCount() == 0) { m.setAccessible(true); stringHolderGetMethod = m; break; }
+            }
             Class<?> iVal = Class.forName("com.mrcrayfish.configured.api.IConfigValue");
             for (Field f : configItemClass.getDeclaredFields()) {
                 if (iVal.isAssignableFrom(f.getType())) { f.setAccessible(true); itemHolderField = f; break; }
@@ -392,6 +404,39 @@ public class ClientConfigPreview {
             previewTickCounter = previewStepTicks;
         } else {
             previewTickCounter--;
+        }
+    }
+    @SubscribeEvent
+    public static void onEditListRenderPost(ScreenEvent.Render.Post event) {
+        if (!CONFIGURED_LOADED) return;
+        setup();
+        Screen screen = event.getScreen();
+        if (editListScreenClass == null || !editListScreenClass.isInstance(screen)) return;
+        if (stringEntryHolderField == null || stringHolderGetMethod == null) return;
+        int mx = event.getMouseX();
+        int my = event.getMouseY();
+        if (my < 48 || my > screen.height - 34) return;
+        Minecraft mc = Minecraft.getInstance();
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof ContainerEventHandler listHandler) {
+                for (GuiEventListener entry : listHandler.children()) {
+                    if (entry instanceof ContainerEventHandler rowHandler) {
+                        AbstractWidget firstBtn = null;
+                        for (GuiEventListener w : rowHandler.children()) {
+                            if (w instanceof AbstractWidget aw) { firstBtn = aw; break; }
+                        }
+                        if (firstBtn != null && my >= firstBtn.getY() - 2 && my <= firstBtn.getY() + 22) {
+                            try {
+                                Object holder = stringEntryHolderField.get(entry);
+                                if (holder != null && stringHolderGetMethod.invoke(holder) instanceof String full && !full.isEmpty()) {
+                                    event.getGuiGraphics().renderTooltip(mc.font, mc.font.split(Component.literal(full), 240), mx, my);
+                                    return;
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                    }
+                }
+            }
         }
     }
 }
