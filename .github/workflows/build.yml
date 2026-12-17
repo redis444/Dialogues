@@ -1,4 +1,4 @@
-name: Build Roselogues Mod
+name: Build Dialogues Mod
 
 on:
   push:
@@ -33,5 +33,5 @@ jobs:
       - name: Upload Mod Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: roselogues-1.20.1
-          path: build/libs/roselogues-*.jar
+          name: dialogues-1.20.1
+          path: build/libs/dialogues-*.jar
