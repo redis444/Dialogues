@@ -221,15 +221,14 @@ public class ClientConfigPreview {
                         } catch (Exception ignored) {}
 
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
-                        List<String> initOggs = CustomVoiceSoundManager.listLocalOggFiles();
-                        int initTotal = Math.max(2, constants.length + initOggs.size());
+                        List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
+                        int total = Math.max(2, constants.length + oggs.size());
                         String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
                         int initIdx = currentEnum.ordinal();
                         if (!curCustom.isEmpty()) {
-                            int found = initOggs.indexOf(curCustom);
+                            int found = oggs.indexOf(curCustom);
                             if (found >= 0) initIdx = constants.length + found;
                         }
-                        double initSliderPos = (initIdx * 1000.0) / Math.max(1, initTotal - 1);
 
                         mainW.visible = false;
                         mainW.active = false;
@@ -239,29 +238,11 @@ public class ClientConfigPreview {
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
-                                0.0, 1000.0, initSliderPos, 1.0, 0, false
+                                0, total - 1, Math.min(initIdx, total - 1), 1, 0, false
                         ) {
-                            private int resolveIndex(List<String> oggs) {
-                                int total = Math.max(1, constants.length + oggs.size());
-                                if (total <= 1) return 0;
-                                return Math.max(0, Math.min(total - 1, (int) Math.round(this.value * (total - 1))));
-                            }
-                            @Override
-                            public boolean mouseScrolled(double mx, double my, double delta) {
-                                List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                int total = constants.length + oggs.size();
-                                int cur = resolveIndex(oggs);
-                                int next = Math.max(0, Math.min(total - 1, cur + (delta > 0 ? 1 : -1)));
-                                if (next != cur && total > 1) {
-                                    this.setValue((next * 1000.0) / (total - 1));
-                                    return true;
-                                }
-                                return super.mouseScrolled(mx, my, delta);
-                            }
                             @Override
                             protected void updateMessage() {
-                                List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                int idx = resolveIndex(oggs);
+                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
                                 if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
                                 else {
                                     String name = oggs.get(idx - constants.length);
@@ -271,8 +252,7 @@ public class ClientConfigPreview {
                             }
                             @Override
                             protected void applyValue() {
-                                List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                int idx = resolveIndex(oggs);
+                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
                                 try {
                                     if (idx < constants.length) {
                                         holderSetMethod.invoke(holder, constants[idx]);
