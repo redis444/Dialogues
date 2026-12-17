@@ -183,68 +183,46 @@ public class CustomVoiceSoundManager {
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
         if (mc == null || speakerId == null || volume <= 0.001f) return false;
         boolean isSelf = mc.player != null && speakerId.equals(mc.player.getUUID());
-        byte[] ogg = null;
-        String key = null;
+        byte[] ogg;
         if (isSelf) {
             String cfgFile = sanitizeFileName(customFileHint != null ? customFileHint : getSelectedCustomFile());
             if (cfgFile.isEmpty()) return false;
             ogg = loadLocalOggBytes(cfgFile);
-            key = "local:" + cfgFile;
         } else {
             if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get()) return false;
             ogg = REMOTE_PLAYER_OGG.get(speakerId);
-            key = "remote:" + speakerId;
         }
-        if (ogg == null) return false;
-        DecodedAudio sb = getOrDecodeBuffer(key, ogg);
-        if (sb == null) return false;
-        mc.getSoundManager().play(new DirectBufferSoundInstance(sb, pitch, volume));
+        if (!isValidOggHeader(ogg)) return false;
+        mc.getSoundManager().play(new RawOggSoundInstance(ogg, pitch, volume));
         return true;
     }
 
-    private static final class DirectBufferSoundInstance extends SimpleSoundInstance {
-        private final DecodedAudio buffer;
+    private static final class RawOggSoundInstance extends SimpleSoundInstance {
+        private final byte[] oggBytes;
 
-        DirectBufferSoundInstance(DecodedAudio buffer, float pitch, float volume) {
+        RawOggSoundInstance(byte[] oggBytes, float pitch, float volume) {
             super(CUSTOM_SOUND_LOC, SoundSource.MASTER, volume, pitch, SoundInstance.createUnseededRandom(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true);
-            this.buffer = buffer;
+            this.oggBytes = oggBytes;
             this.sound = new Sound(CUSTOM_SOUND_LOC.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
         }
 
         @Override
         public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {
-            return CompletableFuture.completedFuture(new SoundBufferAudioStream(buffer));
+            return CompletableFuture.supplyAsync(() -> {
+                try {
+                    return new OggAudioStream(new ByteArrayInputStream(oggBytes));
+                } catch (Exception e) {
+                    LOGGER.warn("Dialogues!: failed to stream custom ogg", e);
+                    return new EmptyAudioStream();
+                }
+            }, Util.backgroundExecutor());
         }
     }
 
-    private static final class SoundBufferAudioStream implements AudioStream {
-        private final DecodedAudio buffer;
-        private boolean consumed = false;
-
-        SoundBufferAudioStream(DecodedAudio buffer) {
-            this.buffer = buffer;
-        }
-
-        @Override
-        public AudioFormat getFormat() {
-            return buffer.format;
-        }
-
-        @Override
-        public ByteBuffer read(int size) {
-            if (consumed || buffer.data == null) return BufferUtils.createByteBuffer(0);
-            consumed = true;
-            ByteBuffer dup = buffer.data.duplicate();
-            dup.rewind();
-            int len = Math.min(size, dup.remaining());
-            ByteBuffer out = BufferUtils.createByteBuffer(len);
-            dup.limit(len);
-            out.put(dup);
-            out.flip();
-            return out;
-        }
-
-        @Override
-        public void close() {}
+    private static final class EmptyAudioStream implements AudioStream {
+        private static final AudioFormat FMT = new AudioFormat(44100f, 16, 1, true, false);
+        @Override public AudioFormat getFormat() { return FMT; }
+        @Override public ByteBuffer read(int size) { return BufferUtils.createByteBuffer(0); }
+        @Override public void close() {}
     }
 }

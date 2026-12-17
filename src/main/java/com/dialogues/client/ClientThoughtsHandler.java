@@ -11,15 +11,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
@@ -33,23 +28,25 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = DialoguesMod.MOD_ID, value = Dist.CLIENT)
 public class ClientThoughtsHandler {
 
     public static final KeyMapping THOUGHT_KEY = new KeyMapping(
             "key.dialogues.thought",
-            KeyConflictContext.GUI,
+            KeyConflictContext.UNIVERSAL,
             InputConstants.Type.MOUSE,
             GLFW.GLFW_MOUSE_BUTTON_MIDDLE,
             "key.categories.dialogues"
@@ -73,9 +70,10 @@ public class ClientThoughtsHandler {
     public static boolean canUseThoughts(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null) return false;
         if (mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
+        long now = System.currentTimeMillis();
+        if ((now - lastRequestMs) < 5000L) return false;
         ClientDialogueHandler.pumpDialogues(mc);
         if (!ClientDialogueHandler.activeDialogues.isEmpty()) return false;
-        long now = System.currentTimeMillis();
         if (mc.player.hurtTime > 0 || (now - lastCombatActionMs) < 5000L) return false;
         AABB box = mc.player.getBoundingBox().inflate(7.0, 4.0, 7.0);
         for (Monster m : mc.level.getEntitiesOfClass(Monster.class, box)) {
@@ -92,12 +90,8 @@ public class ClientThoughtsHandler {
         return target;
     }
 
-    public static boolean requiresShiftForEntity(Entity target) {
-        return target instanceof Player || target instanceof AbstractVillager || target instanceof TamableAnimal
-                || target instanceof Boat || target instanceof AbstractMinecart;
-    }
-
     public static String classifyEntity(Entity target) {
+        if (target instanceof Player) return "thought_ally";
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
         if (DialoguesConfig.COMMON.isBossEntity(id) || (target instanceof LivingEntity le && le.getMaxHealth() >= 100.0f && target instanceof Monster)) {
             return "thought_boss";
@@ -108,26 +102,26 @@ public class ClientThoughtsHandler {
     public static String classifyItem(ItemStack stack) {
         if (stack.isEmpty()) return "thought_item";
         var item = stack.getItem();
-        if (item instanceof SwordItem || item instanceof BowItem || item instanceof CrossbowItem || item instanceof TridentItem) {
-            return "thought_weapon";
-        }
-        if (item instanceof ArmorItem || item instanceof ShieldItem) {
-            return "thought_armor";
-        }
-        if (stack.isEdible() || item.getUseAnimation(stack) == UseAnim.DRINK) {
-            return "thought_food";
-        }
-        if (item instanceof DiggerItem) {
-            return "thought_tool";
-        }
+        if (item instanceof SwordItem || item instanceof BowItem || item instanceof CrossbowItem || item instanceof TridentItem) return "thought_weapon";
+        if (item instanceof ArmorItem || item instanceof ShieldItem) return "thought_armor";
+        if (stack.isEdible() || item.getUseAnimation(stack) == UseAnim.DRINK) return "thought_food";
+        if (item instanceof DiggerItem) return "thought_tool";
         return "thought_item";
     }
 
-    private static void sendThought(String category, ResourceLocation id) {
-        long now = System.currentTimeMillis();
-        if (now - lastRequestMs < 1500L) return;
-        lastRequestMs = now;
-        ModNetwork.sendToServer(new ThoughtRequestPacket(category, id));
+    private static void sendThought(String category, ResourceLocation id, UUID allyUuid) {
+        lastRequestMs = System.currentTimeMillis();
+        ModNetwork.sendToServer(new ThoughtRequestPacket(category, id, allyUuid));
+    }
+
+    private static boolean tryInspectWorldEntity(Minecraft mc) {
+        if (mc == null || mc.screen != null) return false;
+        Entity target = getLookedAtEntity(mc);
+        if (target == null || !canUseThoughts(mc)) return false;
+        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
+        UUID ally = (target instanceof Player p) ? p.getUUID() : null;
+        sendThought(classifyEntity(target), id, ally);
+        return true;
     }
 
     @SubscribeEvent
@@ -136,16 +130,17 @@ public class ClientThoughtsHandler {
     }
 
     @SubscribeEvent
-    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!event.getLevel().isClientSide() || event.getHand() != InteractionHand.MAIN_HAND) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (event.getEntity() != mc.player) return;
-        Entity target = event.getTarget();
-        if (requiresShiftForEntity(target) && !mc.player.isShiftKeyDown()) return;
-        if (!canUseThoughts(mc)) return;
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
-        sendThought(classifyEntity(target), id);
-        event.setCanceled(true);
+    public static void onWorldMousePre(InputEvent.MouseButton.Pre event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && THOUGHT_KEY.matchesMouse(event.getButton())) {
+            if (tryInspectWorldEntity(Minecraft.getInstance())) event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onWorldKey(InputEvent.Key event) {
+        if (event.getAction() == GLFW.GLFW_PRESS && THOUGHT_KEY.matches(event.getKey(), event.getScanCode())) {
+            tryInspectWorldEntity(Minecraft.getInstance());
+        }
     }
 
     @SubscribeEvent
@@ -155,7 +150,6 @@ public class ClientThoughtsHandler {
         if (!(mc.screen instanceof AbstractContainerScreen<?>)) return;
         boolean ok = canUseThoughts(mc);
         Component keyName = THOUGHT_KEY.getTranslatedKeyMessage();
-        Component prompt = Component.translatable("dialogues.thoughts.prompt", keyName);
         if (ok) {
             event.getToolTip().add(Component.literal("[").append(keyName).append("] ")
                     .append(Component.translatable("dialogues.thoughts.label")).withStyle(ChatFormatting.GRAY));
@@ -187,7 +181,7 @@ public class ClientThoughtsHandler {
         if (slot == null || !slot.hasItem() || !canUseThoughts(mc)) return false;
         ItemStack stack = slot.getItem();
         ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        sendThought(classifyItem(stack), id);
+        sendThought(classifyItem(stack), id, null);
         return true;
     }
 }

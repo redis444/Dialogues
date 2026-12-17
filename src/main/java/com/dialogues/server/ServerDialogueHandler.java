@@ -291,14 +291,14 @@ public class ServerDialogueHandler {
         return false;
     }
     private static final Set<String> THOUGHT_KEYS = Set.of(
-            "thought_hostile", "thought_passive", "thought_boss",
+            "thought_hostile", "thought_passive", "thought_boss", "thought_ally",
             "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
     );
 
-    public static void handleThoughtRequest(ServerPlayer sender, String category, ResourceLocation targetId) {
+    public static void handleThoughtRequest(ServerPlayer sender, String category, ResourceLocation targetId, UUID allyUuid) {
         if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
         if (!THOUGHT_KEYS.contains(category)) return;
-        if (!canTrigger(sender, "thought_manual", 1800L)) return;
+        if (!canTrigger(sender, "thought_manual", 5000L)) return;
 
         ServerLevel level = sender.serverLevel();
         double radius = DialoguesConfig.COMMON.hearRadius.get();
@@ -311,6 +311,12 @@ public class ServerDialogueHandler {
         for (ServerPlayer p : level.players()) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
                 ModNetwork.sendToPlayer(p, packet);
+            }
+        }
+        if ("thought_ally".equals(category) && allyUuid != null && sender.getServer() != null) {
+            ServerPlayer ally = sender.getServer().getPlayerList().getPlayer(allyUuid);
+            if (ally != null && ally != sender && ally.isAlive() && ally.serverLevel() == level && ally.distanceToSqr(sender) <= radiusSq) {
+                scheduleDirectReply(ally, "reply_thought_ally", 2600L);
             }
         }
     }

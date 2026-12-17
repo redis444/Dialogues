@@ -209,12 +209,12 @@ public class ClientConfigPreview {
 
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
-                        List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                        int totalOpts = constants.length + oggs.size();
+                        List<String> initOggs = CustomVoiceSoundManager.listLocalOggFiles();
+                        int initTotal = constants.length + initOggs.size();
                         String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
                         int initIdx = currentEnum.ordinal();
                         if (!curCustom.isEmpty()) {
-                            int found = oggs.indexOf(curCustom);
+                            int found = initOggs.indexOf(curCustom);
                             if (found >= 0) initIdx = constants.length + found;
                         }
                         mainW.visible = false;
@@ -225,23 +225,38 @@ public class ClientConfigPreview {
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
-                                0, Math.max(1, totalOpts - 1), initIdx, 1, 0, false
+                                0, Math.max(1, initTotal - 1), initIdx, 1, 0, false
                         ) {
+                            private List<String> liveOggs() { return CustomVoiceSoundManager.listLocalOggFiles(); }
+                            private void syncBounds(List<String> oggs) {
+                                this.maxValue = Math.max(1, constants.length + oggs.size() - 1);
+                            }
                             @Override
                             protected void updateMessage() {
-                                int idx = Math.max(0, Math.min(totalOpts - 1, this.getValueInt()));
+                                List<String> oggs = liveOggs();
+                                syncBounds(oggs);
+                                int total = constants.length + oggs.size();
+                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
                                 if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
                                 else setMessage(Component.literal("OGG: " + oggs.get(idx - constants.length)));
                             }
                             @Override
                             protected void applyValue() {
-                                int idx = Math.max(0, Math.min(totalOpts - 1, this.getValueInt()));
+                                List<String> oggs = liveOggs();
+                                syncBounds(oggs);
+                                int total = constants.length + oggs.size();
+                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
                                 try {
                                     if (idx < constants.length) {
                                         holderSetMethod.invoke(holder, constants[idx]);
                                         CustomVoiceSoundManager.setSelectedCustomFile("");
                                     } else {
-                                        CustomVoiceSoundManager.setSelectedCustomFile(oggs.get(idx - constants.length));
+                                        String chosen = oggs.get(idx - constants.length);
+                                        CustomVoiceSoundManager.setSelectedCustomFile(chosen);
+                                        byte[] b = CustomVoiceSoundManager.loadLocalOggBytes(chosen);
+                                        if (Minecraft.getInstance().getConnection() != null) {
+                                            com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
+                                        }
                                     }
                                 } catch (Exception ignored) {}
                             }
@@ -260,7 +275,9 @@ public class ClientConfigPreview {
                                 g.fill(ix + 1, iy + 3, ix + 11, iy + 9, 0xFFFFE066);
                             }
                         };
-                        folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("dialogues.gui.custom_sounds")));
+                        Component tip = Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD)
+                                .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+                        folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
                         event.addListener(folderBtn);

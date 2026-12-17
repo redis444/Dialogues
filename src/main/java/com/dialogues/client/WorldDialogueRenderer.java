@@ -220,8 +220,8 @@ public class WorldDialogueRenderer {
             net.minecraft.world.entity.Entity looked = ClientThoughtsHandler.getLookedAtEntity(mc);
             if (looked != null) {
                 boolean allowed = ClientThoughtsHandler.canUseThoughts(mc);
-                String prefix = ClientThoughtsHandler.requiresShiftForEntity(looked) ? "[Shift+RMB] " : "[RMB] ";
-                net.minecraft.network.chat.Component label = net.minecraft.network.chat.Component.literal(prefix)
+                net.minecraft.network.chat.Component keyComp = ClientThoughtsHandler.THOUGHT_KEY.getTranslatedKeyMessage();
+                net.minecraft.network.chat.Component label = net.minecraft.network.chat.Component.literal("[").append(keyComp).append("] ")
                         .append(net.minecraft.network.chat.Component.translatable("dialogues.thoughts.label"));
                 int textW = font.width(label);
                 int tx = (int) thoughtScreenX - (textW / 2) + (allowed ? 0 : 7);

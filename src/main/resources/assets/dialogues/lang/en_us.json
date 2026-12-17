@@ -73,7 +73,6 @@
     "dialogues.config.maxBanterTurns":  "Max Banter Turns",
     "dialogues.config.replyDelayMinMs":  "Min Reply Delay (ms)",
     "dialogues.config.replyDelayMaxMs":  "Max Reply Delay (ms)",
-    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Allow Underwater Speech Without Scuba",
     "dialogues.config.valuableOres":  "Valuable Ores List",
     "dialogues.config.bossEntities":  "Boss Entities List",
     "dialogues.config.enableInSingleplayer":  "Enable in Singleplayer",
@@ -444,7 +443,6 @@
     "dialogues.config.trigger.banter_step_4":  "Banter Step 4",
     "dialogues.config.customVoiceFile":  "Custom Voice File (.ogg)",
     "dialogues.config.allowNetworkCustomVoices":  "Allow Custom Player Voices",
-    "dialogues.gui.custom_sounds":  "Custom Sounds",
     "dialogues.gui.preview_voice":  "▶ Voice",
     "dialogues.config.trigger.equip_item":  "Equipping Armor / Gear",
     "dialogues.config.trigger.equip_item_default":  "Equipping Armor / Gear (default)",
@@ -504,5 +502,8 @@
     "dialogues.config.customThoughtItemPhrases":  "Custom Item Thoughts",
     "dialogues.config.trigger.thought_hostile":  "Thoughts: Hostile Mob",
     "key.dialogues.thought":  "Thoughts? (Inspect Item)",
-    "dialogues.thoughts.label":  "What do I think about this?"
+    "dialogues.thoughts.label":  "What do I think about this?",
+    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Speak Underwater",
+    "dialogues.gui.custom_sounds":  "Custom Sounds (.ogg only)",
+    "dialogues.gui.custom_sounds.desc":  "Drop short .ogg files here and pick them in Voice Type."
 }
