@@ -80,7 +80,7 @@
     "dialogues.config.enableInMultiplayer":  "Enable in Multiplayer",
     "dialogues.config.languageMode":  "Dialogue Language",
     "dialogues.config.personality":  "Character Personality",
-    "dialogues.config.voiceType":  "Voice Instrument",
+    "dialogues.config.voiceType":  "Voice Type",
     "dialogues.config.voicePitch":  "Voice Pitch",
     "dialogues.config.voiceVolume":  "Voice Volume",
     "dialogues.config.typingSpeedTicks":  "Typing Speed (Ticks)",

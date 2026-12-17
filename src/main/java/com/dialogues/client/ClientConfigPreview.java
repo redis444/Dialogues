@@ -58,7 +58,9 @@ public class ClientConfigPreview {
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
     private static java.lang.ref.WeakReference<Screen> trackedScreenRef = null; private static ContainerEventHandler activeListHandler = null;
-    private static Button activeColorButton = null;
+    private static Button activeColorButton = null; activeFolderButton = null; activeVoiceSlider = null;
+    private static Button activeFolderButton = null;
+    private static AbstractWidget activeVoiceSlider = null;
     private static AbstractWidget activeColorWidget = null;
     private static Object activeColorHolder = null;
     private static long voiceCooldownMs = 0L;
@@ -149,7 +151,7 @@ public class ClientConfigPreview {
     private static void clearTrackedState() {
         overlays.clear();
         trackedScreenRef = null; activeListHandler = null;
-        activeColorButton = null;
+        activeColorButton = null; activeFolderButton = null; activeVoiceSlider = null;
         activeColorWidget = null;
         activeColorHolder = null;
     }
@@ -217,13 +219,11 @@ public class ClientConfigPreview {
                         }
                         mainW.visible = false;
                         mainW.active = false;
-                        int iconW = 20;
-                        int gap = 2;
-                        int sliderWidth = Math.max(50, mainW.getWidth() - iconW - gap);
-                        int rightEdge = mainW.getX() + mainW.getWidth();
+                        int sliderWidth = mainW.getWidth();
+                        int rightEdge = mainW.getX() + sliderWidth;
 
                         ForgeSlider slider = new ForgeSlider(
-                                rightEdge - iconW - gap - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
+                                rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
                                 0, Math.max(1, totalOpts - 1), initIdx, 1, 0, false
                         ) {
@@ -247,9 +247,9 @@ public class ClientConfigPreview {
                             }
                         };
                         event.addListener(slider);
-                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, iconW + gap, sliderWidth, listTop, listBottom));
+                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, 0, sliderWidth, listTop, listBottom));
 
-                        Button folderBtn = new Button(rightEdge - iconW, mainW.getY(), iconW, mainW.getHeight(), Component.empty(), b -> CustomVoiceSoundManager.openSoundsFolder(), Supplier -> Component.empty()) {
+                        Button folderBtn = new Button(mainW.getX() - 24, mainW.getY(), 20, mainW.getHeight(), Component.empty(), b -> CustomVoiceSoundManager.openSoundsFolder(), s -> Component.empty()) {
                             @Override
                             public void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
                                 super.renderWidget(g, mx, my, pt);
@@ -261,8 +261,9 @@ public class ClientConfigPreview {
                             }
                         };
                         folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("dialogues.gui.custom_sounds")));
+                        activeFolderButton = folderBtn;
+                        activeVoiceSlider = slider;
                         event.addListener(folderBtn);
-                        overlays.add(new TrackedOverlay(holder, item, mainW, folderBtn, 0, iconW, listTop, listBottom));
                     } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         if (constants != null && constants.length >= 2) {
@@ -364,6 +365,12 @@ public class ClientConfigPreview {
             if (inBounds) {
                 lastVisibleY = y;
             }
+        }
+        if (activeFolderButton != null && activeVoiceSlider != null) {
+            activeFolderButton.setX(activeVoiceSlider.getX() - 24);
+            activeFolderButton.setY(activeVoiceSlider.getY());
+            activeFolderButton.visible = activeVoiceSlider.visible;
+            activeFolderButton.active = activeVoiceSlider.active;
         }
         if (activeColorButton != null && activeColorWidget != null && activeColorButton.visible) {
             String curHex = null;

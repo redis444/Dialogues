@@ -102,7 +102,6 @@ public class DialoguesConfig {
         public final ForgeConfigSpec.IntValue replyDelayMinMs;
         public final ForgeConfigSpec.IntValue replyDelayMaxMs;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
-        public final ForgeConfigSpec.BooleanValue allowNetworkCustomVoices;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> valuableOres;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> bossEntities;
 
@@ -125,7 +124,6 @@ public class DialoguesConfig {
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
-            allowNetworkCustomVoices = builder.translation("dialogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", true);
             valuableOres = builder.translation("dialogues.config.valuableOres").defineListAllowEmpty("valuableOres",
                     List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
                     o -> o instanceof String);
