@@ -218,30 +218,41 @@ public class ClientConfigPreview {
                         }
                         mainW.visible = false;
                         mainW.active = false;
-                        int iconW = 20;
-                        int gap = 2;
-                        int sliderWidth = Math.max(50, mainW.getWidth() - iconW - gap);
-                        int rightEdge = mainW.getX() + mainW.getWidth();
+                        int sliderWidth = mainW.getWidth();
+                        int rightEdge = mainW.getX() + sliderWidth;
 
                         ForgeSlider slider = new ForgeSlider(
-                                rightEdge - iconW - gap - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
+                                rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
                                 0, Math.max(1, constants.length + initOggs.size() - 1), initIdx, 1, 0, false
                         ) {
-                            private int lastKnownTotal = constants.length + initOggs.size();
-                            private void syncRange(List<String> oggs) {
-                                int total = constants.length + oggs.size();
-                                if (total != lastKnownTotal) {
-                                    int cur = Math.max(0, Math.min(lastKnownTotal - 1, this.getValueInt()));
-                                    lastKnownTotal = total;
-                                    this.maxValue = Math.max(1, total - 1);
-                                    this.setValue(Math.min(cur, total - 1));
+                            private void refreshMax(List<String> oggs) {
+                                int newMax = Math.max(1, constants.length + oggs.size() - 1);
+                                if (this.maxValue != newMax) {
+                                    double oldVal = this.getValue();
+                                    this.maxValue = newMax;
+                                    this.value = net.minecraft.util.Mth.clamp((oldVal - this.minValue) / (this.maxValue - this.minValue), 0.0, 1.0);
                                 }
+                            }
+                            @Override
+                            public void onClick(double mx, double my) {
+                                refreshMax(CustomVoiceSoundManager.listLocalOggFiles());
+                                super.onClick(mx, my);
+                            }
+                            @Override
+                            protected void onDrag(double mx, double my, double dx, double dy) {
+                                refreshMax(CustomVoiceSoundManager.listLocalOggFiles());
+                                super.onDrag(mx, my, dx, dy);
+                            }
+                            @Override
+                            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+                                refreshMax(CustomVoiceSoundManager.listLocalOggFiles());
+                                return super.keyPressed(keyCode, scanCode, modifiers);
                             }
                             @Override
                             protected void updateMessage() {
                                 List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                syncRange(oggs);
+                                refreshMax(oggs);
                                 int total = constants.length + oggs.size();
                                 int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
                                 if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
@@ -254,7 +265,7 @@ public class ClientConfigPreview {
                             @Override
                             protected void applyValue() {
                                 List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                syncRange(oggs);
+                                refreshMax(oggs);
                                 int total = constants.length + oggs.size();
                                 int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
                                 try {
@@ -273,9 +284,9 @@ public class ClientConfigPreview {
                             }
                         };
                         event.addListener(slider);
-                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, iconW + gap, sliderWidth, listTop, listBottom));
+                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, 0, sliderWidth, listTop, listBottom));
 
-                        Button folderBtn = new Button(rightEdge - iconW, mainW.getY(), iconW, mainW.getHeight(), Component.empty(), b -> CustomVoiceSoundManager.openSoundsFolder(), s -> Component.empty()) {
+                        Button folderBtn = new Button(mainW.getX() - 24, mainW.getY(), 20, mainW.getHeight(), Component.empty(), b -> CustomVoiceSoundManager.openSoundsFolder(), s -> Component.empty()) {
                             @Override
                             public void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
                                 super.renderWidget(g, mx, my, pt);
@@ -284,11 +295,15 @@ public class ClientConfigPreview {
                                 g.fill(ix, iy, ix + 5, iy + 2, 0xFFE6B800);
                                 g.fill(ix, iy + 2, ix + 12, iy + 10, 0xFFFFD633);
                                 g.fill(ix + 1, iy + 3, ix + 11, iy + 9, 0xFFFFE066);
+                                if (this.isHoveredOrFocused()) {
+                                    List<net.minecraft.util.FormattedCharSequence> lines = List.of(
+                                            Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD).getVisualOrderText(),
+                                            Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY).getVisualOrderText()
+                                    );
+                                    g.renderTooltip(Minecraft.getInstance().font, lines, mx, my);
+                                }
                             }
                         };
-                        Component tip = Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD)
-                                .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
-                        folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
                         event.addListener(folderBtn);
@@ -395,7 +410,7 @@ public class ClientConfigPreview {
             }
         }
         if (activeFolderButton != null && activeVoiceSlider != null) {
-            activeFolderButton.setX(activeVoiceSlider.getX() + activeVoiceSlider.getWidth() + 2);
+            activeFolderButton.setX(activeVoiceSlider.getX() - 24);
             activeFolderButton.setY(activeVoiceSlider.getY());
             activeFolderButton.visible = activeVoiceSlider.visible;
             activeFolderButton.active = activeVoiceSlider.active;
