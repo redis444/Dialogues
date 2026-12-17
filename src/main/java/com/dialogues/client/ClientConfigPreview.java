@@ -58,7 +58,7 @@ public class ClientConfigPreview {
     private static final Map<Object, NumRange> KNOWN_RANGES = new IdentityHashMap<>();
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
     private static java.lang.ref.WeakReference<Screen> trackedScreenRef = null; private static ContainerEventHandler activeListHandler = null;
-    private static Button activeColorButton = null; activeFolderButton = null; activeVoiceSlider = null;
+    private static Button activeColorButton = null;
     private static Button activeFolderButton = null;
     private static AbstractWidget activeVoiceSlider = null;
     private static AbstractWidget activeColorWidget = null;
@@ -151,7 +151,7 @@ public class ClientConfigPreview {
     private static void clearTrackedState() {
         overlays.clear();
         trackedScreenRef = null; activeListHandler = null;
-        activeColorButton = null; activeFolderButton = null; activeVoiceSlider = null;
+        private static Button activeColorButton = null;
         activeColorWidget = null;
         activeColorHolder = null;
     }
