@@ -318,7 +318,7 @@ public class ServerDialogueHandler {
             if (ally != null && ally != sender && ally.isAlive() && ally.serverLevel() == level && ally.distanceToSqr(sender) <= radiusSq) {
                 WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + 4500L);
                 final UUID targetAllyId = allyUuid;
-                SCHEDULER.schedule(() -> {
+                getScheduler().schedule(() -> {
                     var srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
                     if (srv == null || isServerPaused(srv)) return;
                     srv.execute(() -> {
