@@ -64,7 +64,7 @@ public class CustomVoiceSoundManager {
     }
 
     public static void openSoundsFolder() {
-        Util.getPlatform().openFile(getSoundsDir().toFile());
+        Util.getPlatform().openUri(getSoundsDir().toUri());
     }
 
     public static String sanitizeFileName(String raw) {
@@ -165,21 +165,12 @@ public class CustomVoiceSoundManager {
     }
 
     public static String getSelectedCustomFile() {
-        try {
-            Path f = FMLPaths.CONFIGDIR.get().resolve("dialogues").resolve("selected_voice.txt");
-            if (Files.isRegularFile(f)) return sanitizeFileName(Files.readString(f, java.nio.charset.StandardCharsets.UTF_8));
-        } catch (Exception ignored) {}
-        return "";
+        return sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
     }
 
     public static void setSelectedCustomFile(String fileName) {
-        try {
-            Path dir = FMLPaths.CONFIGDIR.get().resolve("dialogues");
-            Files.createDirectories(dir);
-            Files.writeString(dir.resolve("selected_voice.txt"), sanitizeFileName(fileName), java.nio.charset.StandardCharsets.UTF_8);
-        } catch (Exception ignored) {}
+        DialoguesConfig.CLIENT.customVoiceFile.set(sanitizeFileName(fileName));
     }
-
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
         if (mc == null || speakerId == null || volume <= 0.001f) return false;
         boolean isSelf = mc.player != null && speakerId.equals(mc.player.getUUID());

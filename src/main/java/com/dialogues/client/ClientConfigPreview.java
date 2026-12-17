@@ -207,6 +207,11 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
+                    if (specVal == DialoguesConfig.CLIENT.customVoiceFile) {
+                        mainW.visible = false;
+                        mainW.active = false;
+                        continue;
+                    }
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         List<String> initOggs = CustomVoiceSoundManager.listLocalOggFiles();
