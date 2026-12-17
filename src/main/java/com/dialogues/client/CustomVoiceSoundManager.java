@@ -197,31 +197,28 @@ public class CustomVoiceSoundManager {
         return true;
     }
 
-    private static final class RawOggSoundInstance extends SimpleSoundInstance {
-        private static final ResourceLocation HARP_FALLBACK = new ResourceLocation("minecraft", "block/note_block/harp");
+    private static final class RawOggSoundInstance extends net.minecraft.client.resources.sounds.AbstractSoundInstance {
         private final byte[] oggBytes;
 
         RawOggSoundInstance(byte[] oggBytes, float pitch, float volume) {
-            super(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HARP.get(), SoundSource.MASTER, volume, pitch, SoundInstance.createUnseededRandom(), 0.0, 0.0, 0.0);
+            super(CUSTOM_SOUND_LOC, SoundSource.MASTER, SoundInstance.createUnseededRandom());
+            this.volume = volume;
+            this.pitch = pitch;
             this.attenuation = Attenuation.NONE;
             this.relative = true;
+            this.looping = false;
+            this.delay = 0;
             this.oggBytes = oggBytes;
-            this.sound = new Sound(HARP_FALLBACK.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16) {
-                @Override
-                public boolean shouldStream() { return true; }
-            };
+            this.sound = new Sound(CUSTOM_SOUND_LOC.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
         }
 
         @Override
         public net.minecraft.client.sounds.WeighedSoundEvents resolve(net.minecraft.client.sounds.SoundManager manager) {
-            this.sound = new Sound(CUSTOM_SOUND_LOC.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16) {
-                @Override
-                public boolean shouldStream() { return true; }
-            };
             net.minecraft.client.sounds.WeighedSoundEvents weighed = new net.minecraft.client.sounds.WeighedSoundEvents(CUSTOM_SOUND_LOC, null);
             weighed.addSound(this.sound);
             return weighed;
         }
+
         @Override
         public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {
             return CompletableFuture.supplyAsync(() -> {
