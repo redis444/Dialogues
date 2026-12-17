@@ -77,7 +77,7 @@ public class ClientThoughtsHandler {
         if (mc.player.hurtTime > 0 || (now - lastCombatActionMs) < 5000L) return false;
         AABB box = mc.player.getBoundingBox().inflate(7.0, 4.0, 7.0);
         for (Monster m : mc.level.getEntitiesOfClass(Monster.class, box)) {
-            if (m.isAlive()) return false;
+            if (m.isAlive() && m.getTarget() == mc.player) return false;
         }
         return true;
     }

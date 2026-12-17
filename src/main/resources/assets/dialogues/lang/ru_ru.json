@@ -441,7 +441,6 @@
     "dialogues.config.trigger.banter_step_2":  "Реплика беседы (шаг 2)",
     "dialogues.config.trigger.banter_step_3":  "Реплика беседы (шаг 3)",
     "dialogues.config.trigger.banter_step_4":  "Реплика беседы (шаг 4)",
-    "dialogues.config.customVoiceFile":  "Свой файл голоса (.ogg)",
     "dialogues.config.allowNetworkCustomVoices":  "Разрешить кастомные голоса игроков",
     "dialogues.gui.preview_voice":  "▶ Голос",
     "dialogues.config.trigger.equip_item":  "Надевание брони / снаряжения",

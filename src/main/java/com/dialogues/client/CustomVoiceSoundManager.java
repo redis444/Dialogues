@@ -164,13 +164,18 @@ public class CustomVoiceSoundManager {
         }
     }
 
+    private static volatile String selectedCustomOgg = java.util.prefs.Preferences.userRoot().node("dialogues_mod_v1").get("custom_ogg", "");
+
     public static String getSelectedCustomFile() {
-        return sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
+        return sanitizeFileName(selectedCustomOgg);
     }
 
     public static void setSelectedCustomFile(String fileName) {
-        DialoguesConfig.CLIENT.customVoiceFile.set(sanitizeFileName(fileName));
+        String clean = sanitizeFileName(fileName);
+        selectedCustomOgg = clean;
+        try { java.util.prefs.Preferences.userRoot().node("dialogues_mod_v1").put("custom_ogg", clean); } catch (Exception ignored) {}
     }
+
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
         if (mc == null || speakerId == null || volume <= 0.001f) return false;
         boolean isSelf = mc.player != null && speakerId.equals(mc.player.getUUID());
@@ -189,12 +194,15 @@ public class CustomVoiceSoundManager {
     }
 
     private static final class RawOggSoundInstance extends SimpleSoundInstance {
+        private static final ResourceLocation HARP_FALLBACK = new ResourceLocation("minecraft", "block/note_block/harp");
         private final byte[] oggBytes;
 
         RawOggSoundInstance(byte[] oggBytes, float pitch, float volume) {
-            super(CUSTOM_SOUND_LOC, SoundSource.MASTER, volume, pitch, SoundInstance.createUnseededRandom(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true);
+            super(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HARP.get(), SoundSource.MASTER, volume, pitch, SoundInstance.createUnseededRandom(), 0.0, 0.0, 0.0);
+            this.attenuation = Attenuation.NONE;
+            this.relative = true;
             this.oggBytes = oggBytes;
-            this.sound = new Sound(CUSTOM_SOUND_LOC.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
+            this.sound = new Sound(HARP_FALLBACK.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
         }
 
         @Override

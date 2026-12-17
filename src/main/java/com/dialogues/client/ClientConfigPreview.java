@@ -207,56 +207,36 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
-                    if (specVal == DialoguesConfig.CLIENT.customVoiceFile) {
-                        mainW.visible = false;
-                        mainW.active = false;
-                        continue;
-                    }
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
-                        List<String> initOggs = CustomVoiceSoundManager.listLocalOggFiles();
-                        int initTotal = constants.length + initOggs.size();
-                        String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
-                        int initIdx = currentEnum.ordinal();
-                        if (!curCustom.isEmpty()) {
-                            int found = initOggs.indexOf(curCustom);
-                            if (found >= 0) initIdx = constants.length + found;
-                        }
                         mainW.visible = false;
                         mainW.active = false;
-                        int sliderWidth = mainW.getWidth();
-                        int rightEdge = mainW.getX() + sliderWidth;
+                        int btnWidth = mainW.getWidth();
+                        int rightEdge = mainW.getX() + btnWidth;
 
-                        ForgeSlider slider = new ForgeSlider(
-                                rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
-                                Component.empty(), Component.empty(),
-                                0, Math.max(1, initTotal - 1), initIdx, 1, 0, false
-                        ) {
-                            private List<String> liveOggs() { return CustomVoiceSoundManager.listLocalOggFiles(); }
-                            private void syncBounds(List<String> oggs) {
-                                this.maxValue = Math.max(1, constants.length + oggs.size() - 1);
-                            }
-                            @Override
-                            protected void updateMessage() {
-                                List<String> oggs = liveOggs();
-                                syncBounds(oggs);
-                                int total = constants.length + oggs.size();
-                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
-                                if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
-                                else setMessage(Component.literal("OGG: " + oggs.get(idx - constants.length)));
-                            }
-                            @Override
-                            protected void applyValue() {
-                                List<String> oggs = liveOggs();
-                                syncBounds(oggs);
-                                int total = constants.length + oggs.size();
-                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                        Button voiceBtn = new Button(rightEdge - btnWidth, mainW.getY(), btnWidth, mainW.getHeight(), Component.empty(), b -> {}, s -> Component.empty()) {
+                            private int getCurIdx(List<String> oggs) {
+                                String cur = CustomVoiceSoundManager.getSelectedCustomFile();
+                                if (!cur.isEmpty()) {
+                                    int f = oggs.indexOf(cur);
+                                    if (f >= 0) return constants.length + f;
+                                }
                                 try {
-                                    if (idx < constants.length) {
-                                        holderSetMethod.invoke(holder, constants[idx]);
+                                    Object v = holderGetMethod.invoke(holder);
+                                    if (v instanceof Enum<?> e) return e.ordinal();
+                                } catch (Exception ignored) {}
+                                return 0;
+                            }
+                            private void cycle(int dir) {
+                                List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
+                                int total = constants.length + oggs.size();
+                                int next = Math.floorMod(getCurIdx(oggs) + dir, total);
+                                try {
+                                    if (next < constants.length) {
+                                        holderSetMethod.invoke(holder, constants[next]);
                                         CustomVoiceSoundManager.setSelectedCustomFile("");
                                     } else {
-                                        String chosen = oggs.get(idx - constants.length);
+                                        String chosen = oggs.get(next - constants.length);
                                         CustomVoiceSoundManager.setSelectedCustomFile(chosen);
                                         byte[] b = CustomVoiceSoundManager.loadLocalOggBytes(chosen);
                                         if (Minecraft.getInstance().getConnection() != null) {
@@ -265,9 +245,32 @@ public class ClientConfigPreview {
                                     }
                                 } catch (Exception ignored) {}
                             }
+                            @Override
+                            public void onPress() { cycle(1); }
+                            @Override
+                            public boolean mouseClicked(double mx, double my, int button) {
+                                if (this.active && this.visible && this.isMouseOver(mx, my) && button == 1) {
+                                    this.playDownSound(Minecraft.getInstance().getSoundManager());
+                                    cycle(-1);
+                                    return true;
+                                }
+                                return super.mouseClicked(mx, my, button);
+                            }
+                            @Override
+                            public void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+                                List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
+                                int idx = getCurIdx(oggs);
+                                if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
+                                else {
+                                    String name = oggs.get(idx - constants.length);
+                                    if (name.endsWith(".ogg")) name = name.substring(0, name.length() - 4);
+                                    setMessage(Component.literal("OGG: " + name));
+                                }
+                                super.renderWidget(g, mx, my, pt);
+                            }
                         };
-                        event.addListener(slider);
-                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, 0, sliderWidth, listTop, listBottom));
+                        event.addListener(voiceBtn);
+                        overlays.add(new TrackedOverlay(holder, item, mainW, voiceBtn, 0, btnWidth, listTop, listBottom));
 
                         Button folderBtn = new Button(mainW.getX() - 24, mainW.getY(), 20, mainW.getHeight(), Component.empty(), b -> CustomVoiceSoundManager.openSoundsFolder(), s -> Component.empty()) {
                             @Override
@@ -284,7 +287,7 @@ public class ClientConfigPreview {
                                 .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
                         folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
                         activeFolderButton = folderBtn;
-                        activeVoiceSlider = slider;
+                        activeVoiceSlider = voiceBtn;
                         event.addListener(folderBtn);
                     } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();

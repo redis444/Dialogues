@@ -441,7 +441,6 @@
     "dialogues.config.trigger.banter_step_2":  "Banter Step 2",
     "dialogues.config.trigger.banter_step_3":  "Banter Step 3",
     "dialogues.config.trigger.banter_step_4":  "Banter Step 4",
-    "dialogues.config.customVoiceFile":  "Custom Voice File (.ogg)",
     "dialogues.config.allowNetworkCustomVoices":  "Allow Custom Player Voices",
     "dialogues.gui.preview_voice":  "▶ Voice",
     "dialogues.config.trigger.equip_item":  "Equipping Armor / Gear",
