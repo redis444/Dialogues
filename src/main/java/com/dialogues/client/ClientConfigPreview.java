@@ -250,6 +250,19 @@ public class ClientConfigPreview {
                                 return super.keyPressed(keyCode, scanCode, modifiers);
                             }
                             @Override
+                            public boolean mouseScrolled(double mx, double my, double delta) {
+                                List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
+                                refreshMax(oggs);
+                                int total = constants.length + oggs.size();
+                                int cur = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                                int next = Math.max(0, Math.min(total - 1, cur + (delta > 0 ? 1 : -1)));
+                                if (next != cur) {
+                                    this.setValue(next);
+                                    return true;
+                                }
+                                return super.mouseScrolled(mx, my, delta);
+                            }
+                            @Override
                             protected void updateMessage() {
                                 List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
                                 refreshMax(oggs);
@@ -295,13 +308,7 @@ public class ClientConfigPreview {
                                 g.fill(ix, iy, ix + 5, iy + 2, 0xFFE6B800);
                                 g.fill(ix, iy + 2, ix + 12, iy + 10, 0xFFFFD633);
                                 g.fill(ix + 1, iy + 3, ix + 11, iy + 9, 0xFFFFE066);
-                                if (this.isHoveredOrFocused()) {
-                                    List<net.minecraft.util.FormattedCharSequence> lines = List.of(
-                                            Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD).getVisualOrderText(),
-                                            Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY).getVisualOrderText()
-                                    );
-                                    g.renderTooltip(Minecraft.getInstance().font, lines, mx, my);
-                                }
+
                             }
                         };
                         activeFolderButton = folderBtn;
@@ -423,6 +430,18 @@ public class ClientConfigPreview {
             }
             int rgb = parseHexOrDefault(curHex, DialoguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
+        }
+    }
+    @SubscribeEvent
+    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
+        if (activeFolderButton != null && activeFolderButton.visible && activeFolderButton.isMouseOver(event.getMouseX(), event.getMouseY())) {
+            Component tip = Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD)
+                    .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+            event.getScreen().setTooltipForNextRenderPass(
+                    net.minecraft.client.gui.components.Tooltip.create(tip),
+                    net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE,
+                    true
+            );
         }
     }
     private static int randomizeColor() {

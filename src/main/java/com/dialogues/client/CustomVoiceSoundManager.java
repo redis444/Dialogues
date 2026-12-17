@@ -213,6 +213,14 @@ public class CustomVoiceSoundManager {
         }
 
         @Override
+        public net.minecraft.client.resources.sounds.Sound resolve(net.minecraft.client.sounds.SoundManager manager) {
+            this.sound = new Sound(CUSTOM_SOUND_LOC.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16) {
+                @Override
+                public boolean shouldStream() { return true; }
+            };
+            return this.sound;
+        }
+        @Override
         public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {
             return CompletableFuture.supplyAsync(() -> {
                 try {
