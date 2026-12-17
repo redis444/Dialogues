@@ -1,19 +1,16 @@
 # Roselogues
 
-A client-server Minecraft mod (Forge 1.20.1 / NeoForge 1.21.1) that brings characters to life with contextual dialogue, typewriter text rendering, custom HEX colors, spatial 3D note-block voice audio, character personalities, and multi-turn ally conversations.
+A client-server Minecraft mod (Forge 1.20.1 / NeoForge 1.21.1) that brings characters to life with contextual dialogue, typewriter text rendering, custom HEX colors, spatial 3D note-block & custom `.ogg` voice audio, interactive **Thoughts?** inspection, character personalities, and multi-turn ally conversations.
 
-## Features in 1.4.0
+## Features in 1.5.0
+* **Custom Voice Sounds (`.ogg`)**: Drop any short `.ogg` file (up to 128 KB / 1.0s) into `config/roselogues/sounds/` via the **Custom Sounds** button in the Voice settings, select it in **Voice Type**, and share your voice seamlessly in multiplayer RAM without disk writes or exploits.
+* **Dramatic Ellipsis Pacing (`...`)**: Typewriter text and voice blips automatically slow down by **2.5x** on ellipses (`...`) for natural Undertale/Deltarune-style dramatic pauses.
+* **New Mechanic — "Thoughts?"**: Out of combat and when no one is speaking, look at any entity in the world (`[RMB]` / `[Shift+RMB]`) or hover over an item in your inventory (`[Middle Click]`, rebindable) to voice your character's thoughts. Shows a barrier indicator when unavailable.
 * **Tickless & Zero-Allocation Performance**: 100% tickless server architecture using async schedulers with singleplayer pause awareness, cached configuration values, O(1) active dialogue filtering, and pooled render coordinates for high FPS/TPS stability.
-* **New Exploration, Gear & Crafting Triggers**: Characters react to entering new biomes (with anti-spam history across the last 4 visited biomes), equipping armor/gear (plus sequential ally compliments after the speaker finishes), crafting items, and using an anvil.
-* **Balanced Pacing & Ranged Combat**: Tuned global and per-trigger cooldowns and probabilities for natural, non-repetitive chatter, plus long-range `sniper_hit` reactions starting from **16+ blocks**.
+* **Exploration, Gear & Crafting Triggers**: Characters react to entering new biomes (with anti-spam history across the last 4 visited biomes), equipping armor/gear (plus sequential ally compliments after the speaker finishes), crafting items, and using an anvil.
 * **Character Personalities**: Choose between `DEFAULT`, `OPTIMIST`, `CYNIC`, `CAUTIOUS`, and `RECKLESS` profiles that dynamically shape solo lines, event replies, and every turn of multiplayer banter with live in-game synchronization.
-* **Coherent Multi-Turn Ally Banter & Solo Idle**: Topic-locked multi-turn conversations between nearby allies without topic repeats or overlapping speech queues, plus quiet solo thoughts when exploring alone.
-* **Per-Speaker Speech Queues & 3D Audio**: Independent per-player queues with priority interrupts for critical emergencies (`low_hp`, `totem_used`, `ally_death`), 3D spatial note-block voices for nearby players, and instant audio/subtitle mute on death.
-* **Custom ID Reactions**: Configure custom dialogue lines for specific biomes, equipped gear, crafted/repaired items, mined ores, killed mobs, or attackers (`modid:id|Phrase`) with hover tooltips in the config GUI.
+* **Custom ID Reactions**: Configure custom dialogue lines for specific biomes, equipped gear, crafted/repaired items, mined ores, killed mobs, attackers, or **Thoughts?** targets (`modid:id|Phrase`) with hover tooltips in the config GUI.
 * **Mod Integrations**: Native server-side event and API support for `Cold Sweat`, `Thirst Was Reclaimed`, `Scuba Gear`, `Hand Over Your Items`, and `Vial of Revival`.
-* **Underwater & Scuba Gear**: Characters cannot speak underwater by default unless wearing a `scuba_gear:scuba_helmet` (configurable via `allowUnderwaterSpeechWithoutScuba`).
-* **Config GUI Enhancements**: Smooth sliders for enum and numeric settings, inline HEX color swatch button, hover tooltips for custom lists, and live Voice Preview button.
-* **Optional RoseGold Lore Pack**: Built-in modpack lore lines disabled by default in common config (`enable_rosegold_lore`).
 
 ## License
 MIT License - Created by 1accpermonth.

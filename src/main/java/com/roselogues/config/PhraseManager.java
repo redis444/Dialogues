@@ -25,7 +25,6 @@ public class PhraseManager {
 
     static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
-    private static volatile Map<String, Map<String, List<String>>> roseGoldLorePhrases = Map.of();
 
     private static List<String> sanitizeList(List<? extends String> raw) {
         if (raw == null || raw.isEmpty()) return Collections.emptyList();
@@ -71,7 +70,6 @@ public class PhraseManager {
     public static void loadDefaults() {
         defaultPhrases = loadJsonResource("/assets/roselogues/roselogues.json");
         activePhrases = defaultPhrases;
-        roseGoldLorePhrases = loadJsonResource("/assets/roselogues/rosegold_lore.json");
     }
 
     public static List<String> getDefaultList(String lang, String category) {
@@ -113,6 +111,8 @@ public class PhraseManager {
                 case "attack", "victory", "boss_kill" -> RoseloguesConfig.CLIENT.getCustomKillPhrases(targetId);
                 case "hurt" -> RoseloguesConfig.CLIENT.getCustomHurtByPhrases(targetId);
                 case "attack_passive" -> RoseloguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId);
+                case "thought_hostile", "thought_passive", "thought_boss" -> RoseloguesConfig.CLIENT.getCustomThoughtEntityPhrases(targetId);
+                case "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item" -> RoseloguesConfig.CLIENT.getCustomThoughtItemPhrases(targetId);
                 default -> null;
             };
             if (custom != null && !custom.isEmpty()) {
@@ -120,7 +120,6 @@ public class PhraseManager {
             }
         }
 
-        boolean isBanterCat = "idle_chat".equals(category) || category.startsWith("banter_step_");
         Map<String, List<String>> langMap = activePhrases.getOrDefault(lang, activePhrases.get("en"));
         if (langMap == null) return null;
 
@@ -134,16 +133,6 @@ public class PhraseManager {
         if (basePool.isEmpty()) {
             List<String> baseList = langMap.get(category);
             if (baseList != null) basePool = baseList;
-        }
-
-        if (RoseloguesConfig.COMMON.enableRoseGoldLore.get() && !isBanterCat) {
-            Map<String, List<String>> loreLang = roseGoldLorePhrases.getOrDefault(lang, roseGoldLorePhrases.get("en"));
-            List<String> loreList = (loreLang != null) ? loreLang.get(category) : null;
-            if (loreList != null && !loreList.isEmpty()) {
-                int total = basePool.size() + loreList.size();
-                int idx = Math.floorMod(seedIndex, total);
-                return idx < basePool.size() ? basePool.get(idx) : loreList.get(idx - basePool.size());
-            }
         }
 
         if (basePool.isEmpty()) return null;

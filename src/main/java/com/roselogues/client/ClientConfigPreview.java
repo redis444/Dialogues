@@ -205,7 +205,56 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
-                    if (current instanceof Enum<?> currentEnum) {
+                    if (specVal == RoseloguesConfig.CLIENT.voiceType && current instanceof Enum<?> currentEnum) {
+                        Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
+                        List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
+                        int totalOpts = constants.length + oggs.size();
+                        String curCustom = CustomVoiceSoundManager.sanitizeFileName(RoseloguesConfig.CLIENT.customVoiceFile.get());
+                        int initIdx = currentEnum.ordinal();
+                        if (!curCustom.isEmpty()) {
+                            int found = oggs.indexOf(curCustom);
+                            if (found >= 0) initIdx = constants.length + found;
+                        }
+                        mainW.visible = false;
+                        mainW.active = false;
+                        int folderBtnW = 86;
+                        int gap = 4;
+                        int sliderWidth = Math.max(50, mainW.getWidth() - folderBtnW - gap);
+                        int rightEdge = mainW.getX() + mainW.getWidth();
+
+                        Button folderBtn = Button.builder(Component.translatable("roselogues.gui.custom_sounds"), b -> CustomVoiceSoundManager.openSoundsFolder())
+                                .bounds(rightEdge - folderBtnW, mainW.getY(), folderBtnW, mainW.getHeight()).build();
+                        event.addListener(folderBtn);
+                        overlays.add(new TrackedOverlay(holder, item, mainW, folderBtn, 0, folderBtnW, listTop, listBottom));
+
+                        ForgeSlider slider = new ForgeSlider(
+                                rightEdge - folderBtnW - gap - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
+                                Component.empty(), Component.empty(),
+                                0, Math.max(1, totalOpts - 1), initIdx, 1, 0, false
+                        ) {
+                            @Override
+                            protected void updateMessage() {
+                                int idx = Math.max(0, Math.min(totalOpts - 1, this.getValueInt()));
+                                if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
+                                else setMessage(Component.literal("OGG: " + oggs.get(idx - constants.length)));
+                            }
+                            @Override
+                            protected void applyValue() {
+                                int idx = Math.max(0, Math.min(totalOpts - 1, this.getValueInt()));
+                                try {
+                                    if (idx < constants.length) {
+                                        holderSetMethod.invoke(holder, constants[idx]);
+                                        RoseloguesConfig.CLIENT.customVoiceFile.set("");
+                                    } else {
+                                        RoseloguesConfig.CLIENT.customVoiceFile.set(oggs.get(idx - constants.length));
+                                    }
+                                } catch (Exception ignored) {}
+                            }
+                        };
+                        slider.updateMessage();
+                        event.addListener(slider);
+                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, folderBtnW + gap, sliderWidth, listTop, listBottom));
+                    } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         if (constants != null && constants.length >= 2) {
                             mainW.visible = false;
@@ -399,7 +448,9 @@ public class ClientConfigPreview {
         if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; }
         if (previewTickCounter <= 0) {
             float pitch = previewBasePitch + RNG.nextFloat() * 0.12f;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(previewSound, pitch, previewVolume));
+if (!CustomVoiceSoundManager.tryPlayCustomVoice(Minecraft.getInstance(), Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getUUID() : FALLBACK_UUID, null, pitch, previewVolume)) {
+                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(previewSound, pitch, previewVolume));
+            }
             previewNotesLeft--;
             previewTickCounter = previewStepTicks;
         } else {

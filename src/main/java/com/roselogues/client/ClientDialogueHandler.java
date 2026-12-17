@@ -47,7 +47,8 @@ public class ClientDialogueHandler {
         public final String voiceType;
         public final float voicePitch;
         public final int priority;
-        public long startTimeMs;
+        public long lastUpdateMs;
+        public double progressCp = 1.0;
         private int lastSoundedCodePoint = 1;
         private int cachedLen = -1;
         private int cachedColor = Integer.MIN_VALUE;
@@ -65,20 +66,54 @@ public class ClientDialogueHandler {
             this.voiceType = voiceType;
             this.voicePitch = voicePitch;
             this.priority = priority;
-            this.startTimeMs = System.currentTimeMillis();
+            this.lastUpdateMs = System.currentTimeMillis();
+        }
+
+        private boolean isEllipsisAt(int cpIdx) {
+            if (cpIdx < 0 || cpIdx >= totalCodePoints) return false;
+            int ch = fullText.codePointAt(fullText.offsetByCodePoints(0, cpIdx));
+            if (ch != '.') return false;
+            int run = 1;
+            for (int i = cpIdx - 1; i >= 0 && fullText.codePointAt(fullText.offsetByCodePoints(0, i)) == '.'; i--) run++;
+            for (int i = cpIdx + 1; i < totalCodePoints && fullText.codePointAt(fullText.offsetByCodePoints(0, i)) == '.'; i++) run++;
+            return run >= 3;
+        }
+
+        public void advance(long nowMs) {
+            long dt = Math.max(0L, nowMs - lastUpdateMs);
+            lastUpdateMs = nowMs;
+            if (dt == 0L) return;
+            double stepMs = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get()) * 50.0;
+            double rem = dt;
+            while (rem > 0.0 && progressCp < totalCodePoints) {
+                int curIdx = Math.min(totalCodePoints - 1, (int) progressCp);
+                double mult = isEllipsisAt(curIdx) ? 2.5 : 1.0;
+                double effStep = stepMs * mult;
+                double toNext = (Math.floor(progressCp) + 1.0 - progressCp) * effStep;
+                if (rem >= toNext) {
+                    rem -= toNext;
+                    progressCp = Math.floor(progressCp) + 1.0;
+                } else {
+                    progressCp += rem / effStep;
+                    rem = 0.0;
+                }
+            }
+            if (progressCp >= totalCodePoints && rem > 0.0) {
+                progressCp += rem / stepMs;
+            }
         }
 
         public int getCurrentVisibleCodePoints(long nowMs) {
-            long stepMs = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get()) * 50L;
-            int visible = 1 + (int) ((nowMs - startTimeMs) / stepMs);
-            return Math.max(1, Math.min(totalCodePoints, visible));
+            advance(nowMs);
+            return Math.max(1, Math.min(totalCodePoints, (int) progressCp));
         }
 
         public long getRemainingStayMs(long nowMs) {
-            long stepMs = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get()) * 50L;
-            long typingDurationMs = Math.max(0, totalCodePoints - 1) * stepMs;
-            long stayDurationMs = RoseloguesConfig.CLIENT.stayDurationTicks.get() * 50L;
-            return (startTimeMs + typingDurationMs + stayDurationMs) - nowMs;
+            advance(nowMs);
+            double stepMs = Math.max(1, RoseloguesConfig.CLIENT.typingSpeedTicks.get()) * 50.0;
+            double stayCp = (RoseloguesConfig.CLIENT.stayDurationTicks.get() * 50.0) / stepMs;
+            double remCp = (totalCodePoints + stayCp) - progressCp;
+            return (long) (remCp * stepMs);
         }
 
         public void updateAudioAndProgress(Minecraft mc, long nowMs) {
@@ -128,7 +163,7 @@ public class ClientDialogueHandler {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
-        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.startTimeMs += delta; }
+        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.lastUpdateMs += delta; }
         Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
         while (it.hasNext()) {
             ActiveDialogue dlg = it.next().getValue();
@@ -208,10 +243,11 @@ public class ClientDialogueHandler {
             distScale = (float) Math.max(0.15, 1.0 - (dist / maxDist));
         }
 
-        SoundEvent sound = getPreviewSound(speakerId, voiceType);
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
         float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : getPreviewDefaultPitch(speakerId, voiceType);
         float pitch = basePitch + RNG.nextFloat() * 0.12f;
+        if (CustomVoiceSoundManager.tryPlayCustomVoice(mc, speakerId, null, pitch, volume * distScale)) return;
+        SoundEvent sound = getPreviewSound(speakerId, voiceType);
 
         mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * distScale));
     }
@@ -305,6 +341,9 @@ public class ClientDialogueHandler {
         float vp = RoseloguesConfig.CLIENT.voicePitch.get().floatValue();
         String pers = RoseloguesConfig.CLIENT.personality.get().name().toLowerCase(Locale.ROOT);
         com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientVoiceSyncPacket(vt, vp, pers));
+        String customFile = CustomVoiceSoundManager.sanitizeFileName(RoseloguesConfig.CLIENT.customVoiceFile.get());
+        byte[] ogg = customFile.isEmpty() ? new byte[0] : CustomVoiceSoundManager.loadLocalOggBytes(customFile);
+        com.roselogues.network.ModNetwork.CHANNEL.sendToServer(new com.roselogues.network.ClientCustomSoundPacket(ogg != null ? ogg : new byte[0]));
     }
 
     @SubscribeEvent
@@ -313,6 +352,7 @@ public class ClientDialogueHandler {
     @SubscribeEvent
     public static void onClientLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll(Minecraft.getInstance());
+        CustomVoiceSoundManager.clearAll();
         WorldDialogueRenderer.clearCache();
         
     }

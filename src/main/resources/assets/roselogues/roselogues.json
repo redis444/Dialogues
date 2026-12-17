@@ -750,7 +750,47 @@
                "reply_equip_item":  [
                                         "Looking sharp!",
                                         "Nice gear."
-                                    ]
+                                    ],
+               "thought_weapon":  [
+                                      "Sharp and reliable.",
+                                      "Good for keeping threats away.",
+                                      "Ready for a fight."
+                                  ],
+               "thought_item":  [
+                                    "Interesting... might come in handy.",
+                                    "Just a regular item.",
+                                    "Wonder what I can use this for."
+                                ],
+               "thought_passive":  [
+                                       "Seems harmless enough.",
+                                       "Just minding its own business.",
+                                       "A peaceful creature."
+                                   ],
+               "thought_boss":  [
+                                    "That thing radiates pure danger...",
+                                    "I\u0027d better be fully prepared for that.",
+                                    "Not a fight to take lightly."
+                                ],
+               "thought_hostile":  [
+                                       "Looks unfriendly...",
+                                       "Better keep my distance.",
+                                       "Trouble waiting to happen."
+                                   ],
+               "thought_tool":  [
+                                    "A handy tool for the road.",
+                                    "Built for hard work.",
+                                    "Never leave home without it."
+                                ],
+               "thought_armor":  [
+                                     "Solid protection.",
+                                     "Should absorb a few heavy hits.",
+                                     "Always good to stay covered."
+                                 ],
+               "thought_food":  [
+                                    "Looks decent enough to eat.",
+                                    "Could save me when hunger hits.",
+                                    "Worth keeping in my pack."
+                                ]
            },
     "ru":  {
                "hand":  [
@@ -1503,6 +1543,46 @@
                "reply_equip_item":  [
                                         "Отлично смотрится!",
                                         "Хорошая экипировка."
-                                    ]
+                                    ],
+               "thought_weapon":  [
+                                      "\\u041e\\u0441\\u0442\\u0440\\u043e\\u0435 \\u0438 \\u043d\\u0430\\u0434\\u0451\\u0436\\u043d\\u043e\\u0435.",
+                                      "\\u041f\\u043e\\u043c\\u043e\\u0436\\u0435\\u0442 \\u043e\\u0442\\u0431\\u0438\\u0442\\u044c\\u0441\\u044f \\u043e\\u0442 \\u0432\\u0440\\u0430\\u0433\\u043e\\u0432.",
+                                      "\\u0413\\u043e\\u0442\\u043e\\u0432\\u043e \\u043a \\u0431\\u043e\\u044e."
+                                  ],
+               "thought_item":  [
+                                    "\\u0418\\u043d\\u0442\\u0435\\u0440\\u0435\\u0441\\u043d\\u043e... \\u043c\\u043e\\u0436\\u0435\\u0442 \\u043f\\u0440\\u0438\\u0433\\u043e\\u0434\\u0438\\u0442\\u044c\\u0441\\u044f.",
+                                    "\\u041e\\u0431\\u044b\\u0447\\u043d\\u0430\\u044f \\u0432\\u0435\\u0449\\u044c.",
+                                    "\\u041a\\u0443\\u0434\\u0430 \\u0431\\u044b \\u044d\\u0442\\u043e \\u043f\\u0440\\u0438\\u043c\\u0435\\u043d\\u0438\\u0442\\u044c..."
+                                ],
+               "thought_passive":  [
+                                       "\\u0412\\u0440\\u043e\\u0434\\u0435 \\u0431\\u0435\\u0437\\u043e\\u0431\\u0438\\u0434\\u043d\\u043e\\u0435 \\u0441\\u0443\\u0449\\u0435\\u0441\\u0442\\u0432\\u043e.",
+                                       "\\u0417\\u0430\\u043d\\u0438\\u043c\\u0430\\u0435\\u0442\\u0441\\u044f \\u0441\\u0432\\u043e\\u0438\\u043c\\u0438 \\u0434\\u0435\\u043b\\u0430\\u043c\\u0438.",
+                                       "\\u041c\\u0438\\u0440\\u043d\\u043e\\u0435 \\u0441\\u043e\\u0437\\u0434\\u0430\\u043d\\u0438\\u0435."
+                                   ],
+               "thought_boss":  [
+                                    "\\u041e\\u0442 \\u044d\\u0442\\u043e\\u0433\\u043e \\u0442\\u0430\\u043a \\u0438 \\u0432\\u0435\\u0435\\u0442 \\u043e\\u043f\\u0430\\u0441\\u043d\\u043e\\u0441\\u0442\\u044c\\u044e...",
+                                    "\\u0411\\u0435\\u0437 \\u0441\\u0435\\u0440\\u044c\\u0451\\u0437\\u043d\\u043e\\u0439 \\u043f\\u043e\\u0434\\u0433\\u043e\\u0442\\u043e\\u0432\\u043a\\u0438 \\u043b\\u0443\\u0447\\u0448\\u0435 \\u043d\\u0435 \\u0441\\u0443\\u0432\\u0430\\u0442\\u044c\\u0441\\u044f.",
+                                    "\\u0421\\u0435\\u0440\\u044c\\u0451\\u0437\\u043d\\u044b\\u0439 \\u043f\\u0440\\u043e\\u0442\\u0438\\u0432\\u043d\\u0438\\u043a."
+                                ],
+               "thought_hostile":  [
+                                       "\\u0412\\u044b\\u0433\\u043b\\u044f\\u0434\\u0438\\u0442 \\u043d\\u0435\\u0434\\u0440\\u0443\\u0436\\u0435\\u043b\\u044e\\u0431\\u043d\\u043e...",
+                                       "\\u041b\\u0443\\u0447\\u0448\\u0435 \\u0434\\u0435\\u0440\\u0436\\u0430\\u0442\\u044c\\u0441\\u044f \\u043f\\u043e\\u0434\\u0430\\u043b\\u044c\\u0448\\u0435.",
+                                       "\\u0425\\u043e\\u0434\\u044f\\u0447\\u0430\\u044f \\u043d\\u0435\\u043f\\u0440\\u0438\\u044f\\u0442\\u043d\\u043e\\u0441\\u0442\\u044c."
+                                   ],
+               "thought_tool":  [
+                                    "\\u041f\\u043e\\u043b\\u0435\\u0437\\u043d\\u044b\\u0439 \\u0438\\u043d\\u0441\\u0442\\u0440\\u0443\\u043c\\u0435\\u043d\\u0442 \\u0432 \\u0434\\u043e\\u0440\\u043e\\u0433\\u0435.",
+                                    "\\u0421\\u0434\\u0435\\u043b\\u0430\\u043d\\u043e \\u0434\\u043b\\u044f \\u0440\\u0430\\u0431\\u043e\\u0442\\u044b.",
+                                    "\\u0411\\u0435\\u0437 \\u044d\\u0442\\u043e\\u0433\\u043e \\u043a\\u0430\\u043a \\u0431\\u0435\\u0437 \\u0440\\u0443\\u043a."
+                                ],
+               "thought_armor":  [
+                                     "\\u041d\\u0430\\u0434\\u0451\\u0436\\u043d\\u0430\\u044f \\u0437\\u0430\\u0449\\u0438\\u0442\\u0430.",
+                                     "\\u0412\\u044b\\u0434\\u0435\\u0440\\u0436\\u0438\\u0442 \\u043f\\u0430\\u0440\\u0443 \\u0442\\u044f\\u0436\\u0451\\u043b\\u044b\\u0445 \\u0443\\u0434\\u0430\\u0440\\u043e\\u0432.",
+                                     "\\u041b\\u0438\\u0448\\u043d\\u044f\\u044f \\u0431\\u0440\\u043e\\u043d\\u044f \\u043d\\u0435 \\u043f\\u043e\\u043c\\u0435\\u0448\\u0430\\u0435\\u0442."
+                                 ],
+               "thought_food":  [
+                                    "\\u0412\\u044b\\u0433\\u043b\\u044f\\u0434\\u0438\\u0442 \\u0432\\u043f\\u043e\\u043b\\u043d\\u0435 \\u0441\\u044a\\u0435\\u0434\\u043e\\u0431\\u043d\\u043e.",
+                                    "\\u041f\\u0440\\u0438\\u0433\\u043e\\u0434\\u0438\\u0442\\u0441\\u044f, \\u043a\\u043e\\u0433\\u0434\\u0430 \\u043f\\u0440\\u043e\\u0433\\u043e\\u043b\\u043e\\u0434\\u0430\\u044e\\u0441\\u044c.",
+                                    "\\u0421\\u0442\\u043e\\u0438\\u0442 \\u0434\\u0435\\u0440\\u0436\\u0430\\u0442\\u044c \\u043f\\u043e\\u0434 \\u0440\\u0443\\u043a\\u043e\\u0439."
+                                ]
            }
 }

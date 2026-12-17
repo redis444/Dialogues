@@ -45,6 +45,9 @@ public class WorldDialogueRenderer {
     private static final Matrix4f combinedMatrix = new Matrix4f();
 
     private static long lastItemNameRenderMs = 0L;
+    private static final net.minecraft.world.item.ItemStack BARRIER_ICON = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BARRIER);
+    private static float thoughtScreenX = 0f, thoughtScreenY = 0f;
+    private static boolean hasThoughtTarget = false;
     private static boolean hasActiveProjections = false;
 
     private static volatile boolean cachedEnableWorld = true;
@@ -111,14 +114,16 @@ public class WorldDialogueRenderer {
             for (MutablePos mp : projectedPositions.values()) mp.active = false;
         }
 
-        if (!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) {
+        hasThoughtTarget = false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        net.minecraft.world.entity.Entity lookedEntity = ClientThoughtsHandler.getLookedAtEntity(mc);
+
+        if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
             if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;
         }
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null) return;
 
         Camera camera = event.getCamera();
         Vec3 camPos = camera.getPosition();
@@ -165,6 +170,22 @@ public class WorldDialogueRenderer {
             mp.active = true;
             hasActiveProjections = true;
         }
+        if (lookedEntity != null) {
+            double ex = lookedEntity.xo + (lookedEntity.getX() - lookedEntity.xo) * partialTick - camPos.x;
+            double ey = lookedEntity.yo + (lookedEntity.getY() - lookedEntity.yo) * partialTick + lookedEntity.getBbHeight() * 0.55 - camPos.y;
+            double ez = lookedEntity.zo + (lookedEntity.getZ() - lookedEntity.zo) * partialTick - camPos.z;
+            tempVec.set((float) ex, (float) ey, (float) ez, 1.0f);
+            tempVec.mul(combinedMatrix);
+            if (tempVec.w > 0.05f) {
+                float ndcX = tempVec.x / tempVec.w;
+                float ndcY = tempVec.y / tempVec.w;
+                if (ndcX >= -1.1f && ndcX <= 1.1f && ndcY >= -1.1f && ndcY <= 1.1f) {
+                    thoughtScreenX = (ndcX * 0.5f + 0.5f) * screenWidth;
+                    thoughtScreenY = (0.5f - ndcY * 0.5f) * screenHeight;
+                    hasThoughtTarget = true;
+                }
+            }
+        }
     }
     @SubscribeEvent
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
@@ -174,7 +195,7 @@ public class WorldDialogueRenderer {
         if (mc.level == null) return;
 
         List<FormattedCharSequence> ownLines = ClientDialogueHandler.getOwnWrappedLines(mc);
-        if (ownLines.isEmpty() && !hasActiveProjections) return;
+        if (ownLines.isEmpty() && !hasActiveProjections && !hasThoughtTarget) return;
 
         GuiGraphics guiGraphics = event.getGuiGraphics();
         Font font = mc.font;
@@ -195,6 +216,26 @@ public class WorldDialogueRenderer {
             }
         }
 
+        if (hasThoughtTarget && mc.screen == null) {
+            net.minecraft.world.entity.Entity looked = ClientThoughtsHandler.getLookedAtEntity(mc);
+            if (looked != null) {
+                boolean allowed = ClientThoughtsHandler.canUseThoughts(mc);
+                String prefix = ClientThoughtsHandler.requiresShiftForEntity(looked) ? "[Shift+RMB] " : "[RMB] ";
+                net.minecraft.network.chat.Component label = net.minecraft.network.chat.Component.literal(prefix)
+                        .append(net.minecraft.network.chat.Component.translatable("roselogues.thoughts.label"));
+                int textW = font.width(label);
+                int tx = (int) thoughtScreenX - (textW / 2) + (allowed ? 0 : 7);
+                int ty = (int) thoughtScreenY - 4;
+                if (!allowed) {
+                    guiGraphics.pose().pushPose();
+                    guiGraphics.pose().translate(tx - 13, ty - 2, 0.0f);
+                    guiGraphics.pose().scale(0.65f, 0.65f, 1.0f);
+                    guiGraphics.renderItem(BARRIER_ICON, 0, 0);
+                    guiGraphics.pose().popPose();
+                }
+                guiGraphics.drawString(font, label, tx, ty, allowed ? 0xFFE8E8E8 : 0xFF888888, true);
+            }
+        }
         if (hasActiveProjections) {
             PoseStack poseStack = guiGraphics.pose();
             float scale = cachedScale;

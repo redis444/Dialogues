@@ -50,11 +50,6 @@ public class RoseloguesMod {
             try {
                 var cfg = modConfig.getConfigData();
                 if (cfg != null) {
-                    if (cfg.contains("general.enableRoseGoldLore")) {
-                        Object oldLore = cfg.get("general.enableRoseGoldLore");
-                        if (oldLore instanceof Boolean b) RoseloguesConfig.COMMON.enableRoseGoldLore.set(b);
-                        cfg.remove("general.enableRoseGoldLore");
-                    }
                     if (cfg.contains("general.oreBlocks")) {
                         Object oldOres = cfg.get("general.oreBlocks");
                         if (oldOres instanceof java.util.List<?> list) {

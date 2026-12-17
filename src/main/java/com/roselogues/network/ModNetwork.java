@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public class ModNetwork {
-    private static final String PROTOCOL_VERSION = "5";
+    private static final String PROTOCOL_VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(RoseloguesMod.MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
@@ -31,13 +31,31 @@ public class ModNetwork {
                 .encoder(ClientVoiceSyncPacket::encode)
                 .consumerMainThread(ClientVoiceSyncPacket::handle)
                 .add();
+
+        CHANNEL.messageBuilder(ClientCustomSoundPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(ClientCustomSoundPacket::decode)
+                .encoder(ClientCustomSoundPacket::encode)
+                .consumerMainThread(ClientCustomSoundPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(ServerCustomSoundPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(ServerCustomSoundPacket::decode)
+                .encoder(ServerCustomSoundPacket::encode)
+                .consumerMainThread(ServerCustomSoundPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(ThoughtRequestPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(ThoughtRequestPacket::decode)
+                .encoder(ThoughtRequestPacket::encode)
+                .consumerMainThread(ThoughtRequestPacket::handle)
+                .add();
     }
 
     public static void sendToServer(Object packet) {
         CHANNEL.sendToServer(packet);
     }
 
-    public static void sendToPlayer(ServerPlayer player, ServerBroadcastPacket packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    public static void sendToPlayer(ServerPlayer player, Object packet) {
+        PacketDistributor.PLAYER.with(() -> player).send(packet);
     }
 }

@@ -101,8 +101,8 @@ public class RoseloguesConfig {
         public final ForgeConfigSpec.IntValue maxBanterTurns;
         public final ForgeConfigSpec.IntValue replyDelayMinMs;
         public final ForgeConfigSpec.IntValue replyDelayMaxMs;
-        public final ForgeConfigSpec.BooleanValue enableRoseGoldLore;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
+        public final ForgeConfigSpec.BooleanValue allowNetworkCustomVoices;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> valuableOres;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> bossEntities;
 
@@ -124,8 +124,8 @@ public class RoseloguesConfig {
             maxBanterTurns = builder.translation("roselogues.config.maxBanterTurns").defineInRange("maxBanterTurns", 3, 2, 4);
             replyDelayMinMs = builder.translation("roselogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("roselogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
-            enableRoseGoldLore = builder.translation("roselogues.config.enable_rosegold_lore").define("enable_rosegold_lore", false);
             allowUnderwaterSpeechWithoutScuba = builder.translation("roselogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
+            allowNetworkCustomVoices = builder.translation("roselogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", true);
             valuableOres = builder.translation("roselogues.config.valuableOres").defineListAllowEmpty("valuableOres",
                     List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
                     o -> o instanceof String);
@@ -214,6 +214,8 @@ public class RoseloguesConfig {
         public final ForgeConfigSpec.EnumValue<Personality> personality;
 
         public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
+        public final ForgeConfigSpec.ConfigValue<String> customVoiceFile;
+        public final ForgeConfigSpec.BooleanValue allowNetworkCustomVoices;
         public final ForgeConfigSpec.DoubleValue voicePitch;
         public final ForgeConfigSpec.DoubleValue voiceVolume;
         public final ForgeConfigSpec.IntValue typingSpeedTicks;
@@ -235,6 +237,8 @@ public final ForgeConfigSpec.ConfigValue<List<? extends String>> customOrePhrase
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customKillPhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customHurtByPhrases;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> customPassiveAttackPhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customThoughtEntityPhrases;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customThoughtItemPhrases;
 
         public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesEn = new HashMap<>();
         public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesRu = new HashMap<>();
@@ -247,6 +251,8 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
         private volatile Map<String, List<String>> cachedKillMap = Map.of();
         private volatile Map<String, List<String>> cachedHurtByMap = Map.of();
         private volatile Map<String, List<String>> cachedPassiveMap = Map.of();
+        private volatile Map<String, List<String>> cachedThoughtEntityMap = Map.of();
+        private volatile Map<String, List<String>> cachedThoughtItemMap = Map.of();
 
         public Client(ForgeConfigSpec.Builder builder) {
             builder.translation("roselogues.config.category.general").push("general");
@@ -258,6 +264,8 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
 
             builder.translation("roselogues.config.category.voice").push("voice");
             voiceType = builder.translation("roselogues.config.voiceType").defineEnum("voiceType", VoiceType.AUTO);
+            customVoiceFile = builder.translation("roselogues.config.customVoiceFile").define("customVoiceFile", "");
+            allowNetworkCustomVoices = builder.translation("roselogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", true);
             voicePitch = builder.translation("roselogues.config.voicePitch").defineInRange("voicePitch", 1.0, 0.0, 1.5);
             voiceVolume = builder.translation("roselogues.config.voiceVolume").defineInRange("voiceVolume", 0.8, 0.0, 2.0);
             typingSpeedTicks = builder.translation("roselogues.config.typingSpeedTicks").defineInRange("typingSpeedTicks", 1, 1, 10);
@@ -283,6 +291,8 @@ customOrePhrases = builder.translation("roselogues.config.customOrePhrases").def
             customKillPhrases = builder.translation("roselogues.config.customKillPhrases").defineListAllowEmpty("customKillPhrases", List.of(), o -> o instanceof String);
             customHurtByPhrases = builder.translation("roselogues.config.customHurtByPhrases").defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
             customPassiveAttackPhrases = builder.translation("roselogues.config.customPassiveAttackPhrases").defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
+            customThoughtEntityPhrases = builder.translation("roselogues.config.customThoughtEntityPhrases").defineListAllowEmpty("customThoughtEntityPhrases", List.of(), o -> o instanceof String);
+            customThoughtItemPhrases = builder.translation("roselogues.config.customThoughtItemPhrases").defineListAllowEmpty("customThoughtItemPhrases", List.of(), o -> o instanceof String);
             builder.pop();
             Set<String> allKeys = new TreeSet<>(PhraseManager.defaultPhrases.getOrDefault("en", Map.of()).keySet());
             allKeys.addAll(PhraseManager.defaultPhrases.getOrDefault("ru", Map.of()).keySet());
@@ -343,6 +353,8 @@ cachedOreMap = parseCustomMap(customOrePhrases.get());
             cachedKillMap = parseCustomMap(customKillPhrases.get());
             cachedHurtByMap = parseCustomMap(customHurtByPhrases.get());
             cachedPassiveMap = parseCustomMap(customPassiveAttackPhrases.get());
+            cachedThoughtEntityMap = parseCustomMap(customThoughtEntityPhrases.get());
+            cachedThoughtItemMap = parseCustomMap(customThoughtItemPhrases.get());
             PhraseManager.syncFromConfig();
         }
 
@@ -377,5 +389,7 @@ public List<String> getCustomOrePhrases(ResourceLocation id) { return id == null
         public List<String> getCustomKillPhrases(ResourceLocation id) { return id == null ? List.of() : cachedKillMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
         public List<String> getCustomHurtByPhrases(ResourceLocation id) { return id == null ? List.of() : cachedHurtByMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
         public List<String> getCustomPassiveAttackPhrases(ResourceLocation id) { return id == null ? List.of() : cachedPassiveMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+        public List<String> getCustomThoughtEntityPhrases(ResourceLocation id) { return id == null ? List.of() : cachedThoughtEntityMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+        public List<String> getCustomThoughtItemPhrases(ResourceLocation id) { return id == null ? List.of() : cachedThoughtItemMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
     }
 }

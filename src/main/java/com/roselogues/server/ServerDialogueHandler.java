@@ -118,6 +118,7 @@ public class ServerDialogueHandler {
 
     private static final PlayerProfile DEFAULT_PROFILE = new PlayerProfile("auto", 0.0f, "default");
     private static final Map<UUID, PlayerProfile> playerProfiles = new ConcurrentHashMap<>();
+    private static final Map<UUID, byte[]> playerCustomSounds = new ConcurrentHashMap<>();
     private static final Map<UUID, Map<String, Long>> playerCooldowns = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, String> weatherStateByDim = new ConcurrentHashMap<>();
     private static final Map<String, String> raidStateById = new ConcurrentHashMap<>();
@@ -234,6 +235,32 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(player, fallbackKey);
     }
 
+    public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
+        if (sender == null || !canTrigger(sender, "custom_sound_sync", 1000L)) return;
+        if (!RoseloguesConfig.COMMON.allowNetworkCustomVoices.get()) return;
+        UUID id = sender.getUUID();
+        boolean valid = com.roselogues.client.CustomVoiceSoundManager.isValidOggHeader(oggData);
+        byte[] payload = valid ? oggData : new byte[0];
+        if (valid) playerCustomSounds.put(id, payload);
+        else playerCustomSounds.remove(id);
+        if (sender.getServer() != null) {
+            var pkt = new com.roselogues.network.ServerCustomSoundPacket(id, payload);
+            for (ServerPlayer other : sender.getServer().getPlayerList().getPlayers()) {
+                if (!other.getUUID().equals(id)) ModNetwork.sendToPlayer(other, pkt);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoginSyncSounds(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer joined)) return;
+        if (!RoseloguesConfig.COMMON.allowNetworkCustomVoices.get()) return;
+        for (var entry : playerCustomSounds.entrySet()) {
+            if (!entry.getKey().equals(joined.getUUID())) {
+                ModNetwork.sendToPlayer(joined, new com.roselogues.network.ServerCustomSoundPacket(entry.getKey(), entry.getValue()));
+            }
+        }
+    }
     public static void updatePlayerProfile(ServerPlayer sender, String voiceType, float voicePitch, String personality) {
         if (sender == null || !canTrigger(sender, "voice_sync", 500L)) return;
         String cleanType = (voiceType != null) ? voiceType.toLowerCase(Locale.ROOT).trim() : "auto";
@@ -264,6 +291,30 @@ public class ServerDialogueHandler {
     public static boolean canTrigger(Player player, String category, long cooldownMs) {
         if (isOffCooldown(player, category, cooldownMs)) { commitCooldown(player, category, cooldownMs); return true; }
         return false;
+    }
+    private static final Set<String> THOUGHT_KEYS = Set.of(
+            "thought_hostile", "thought_passive", "thought_boss",
+            "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
+    );
+
+    public static void handleThoughtRequest(ServerPlayer sender, String category, ResourceLocation targetId) {
+        if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
+        if (!THOUGHT_KEYS.contains(category)) return;
+        if (!canTrigger(sender, "thought_manual", 1800L)) return;
+
+        ServerLevel level = sender.serverLevel();
+        double radius = RoseloguesConfig.COMMON.hearRadius.get();
+        double radiusSq = radius * radius;
+        PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
+        int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
+        ServerBroadcastPacket packet = new ServerBroadcastPacket(
+                category, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
+        );
+        for (ServerPlayer p : level.players()) {
+            if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
+                ModNetwork.sendToPlayer(p, packet);
+            }
+        }
     }
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
         tryTriggerDialogue(sender, key, null);
@@ -1025,6 +1076,7 @@ public class ServerDialogueHandler {
         UUID uuid = event.getEntity().getUUID();
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
+        playerCustomSounds.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
         LAST_PLAYER_TEMP.remove(uuid);
@@ -1053,6 +1105,7 @@ public class ServerDialogueHandler {
         PENDING_TASKS.clear(); if (REPLY_SCHEDULER != null) { REPLY_SCHEDULER.shutdownNow(); REPLY_SCHEDULER = null; }
         playerCooldowns.clear();
         playerProfiles.clear();
+        playerCustomSounds.clear();
         LAST_PLAYER_THIRST.clear();
         LAST_PLAYER_HUNGER.clear();
         RECENT_BIOMES.clear();
