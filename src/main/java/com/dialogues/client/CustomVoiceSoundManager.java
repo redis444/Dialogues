@@ -89,8 +89,12 @@ public class CustomVoiceSoundManager {
     }
 
     public static boolean isValidOggHeader(byte[] data) {
-        return data != null && data.length >= 32 && data.length <= MAX_FILE_BYTES
-                && data[0] == 'O' && data[1] == 'g' && data[2] == 'g' && data[3] == 'S';
+        if (data == null || data.length < 32 || data.length > MAX_FILE_BYTES) return false;
+        int scan = Math.min(64, data.length - 4);
+        for (int i = 0; i <= scan; i++) {
+            if (data[i] == 'O' && data[i + 1] == 'g' && data[i + 2] == 'g' && data[i + 3] == 'S') return true;
+        }
+        return false;
     }
     public static byte[] loadLocalOggBytes(String fileName) {
         String clean = sanitizeFileName(fileName);
@@ -202,7 +206,10 @@ public class CustomVoiceSoundManager {
             this.attenuation = Attenuation.NONE;
             this.relative = true;
             this.oggBytes = oggBytes;
-            this.sound = new Sound(HARP_FALLBACK.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
+            this.sound = new Sound(HARP_FALLBACK.toString(), ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16) {
+                @Override
+                public boolean shouldStream() { return true; }
+            };
         }
 
         @Override
