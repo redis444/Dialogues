@@ -237,7 +237,6 @@ public class ServerDialogueHandler {
 
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
         if (sender == null || !canTrigger(sender, "custom_sound_sync", 1000L)) return;
-        if (!DialoguesConfig.COMMON.allowNetworkCustomVoices.get()) return;
         UUID id = sender.getUUID();
         boolean valid = com.dialogues.client.CustomVoiceSoundManager.isValidOggHeader(oggData);
         byte[] payload = valid ? oggData : new byte[0];
@@ -254,7 +253,6 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onPlayerLoginSyncSounds(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer joined)) return;
-        if (!DialoguesConfig.COMMON.allowNetworkCustomVoices.get()) return;
         for (var entry : playerCustomSounds.entrySet()) {
             if (!entry.getKey().equals(joined.getUUID())) {
                 ModNetwork.sendToPlayer(joined, new com.dialogues.network.ServerCustomSoundPacket(entry.getKey(), entry.getValue()));

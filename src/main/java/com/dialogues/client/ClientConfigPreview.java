@@ -205,7 +205,10 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
-                    if (specVal == DialoguesConfig.CLIENT.voiceType && current instanceof Enum<?> currentEnum) {
+                    if (specVal == DialoguesConfig.CLIENT.customVoiceFile) {
+                        continue;
+                    }
+                    if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
                         int totalOpts = constants.length + oggs.size();
