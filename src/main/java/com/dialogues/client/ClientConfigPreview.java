@@ -210,7 +210,7 @@ public class ClientConfigPreview {
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                        int total = Math.max(2, constants.length + oggs.size());
+                        int total = constants.length + oggs.size();
                         String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
                         int initIdx = currentEnum.ordinal();
                         if (!curCustom.isEmpty()) {
@@ -226,8 +226,23 @@ public class ClientConfigPreview {
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
-                                0, total - 1, Math.min(initIdx, total - 1), 1, 0, false
+                                0.0, (double) Math.max(1, total - 1), (double) Math.min(initIdx, Math.max(1, total - 1)), 1.0, 0, false
                         ) {
+                            private double dragStartX = -1;
+                            @Override
+                            public void onClick(double mx, double my) {
+                                dragStartX = mx;
+                                super.onClick(mx, my);
+                            }
+                            @Override
+                            public void onRelease(double mx, double my) {
+                                super.onRelease(mx, my);
+                                if (dragStartX >= 0 && Math.abs(mx - dragStartX) < 3.0 && total > 1) {
+                                    int next = (this.getValueInt() + 1) % total;
+                                    this.setValue(next);
+                                }
+                                dragStartX = -1;
+                            }
                             @Override
                             protected void updateMessage() {
                                 int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
@@ -394,11 +409,19 @@ public class ClientConfigPreview {
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
         if (activeFolderButton != null && activeFolderButton.visible && activeFolderButton.isMouseOver(event.getMouseX(), event.getMouseY())) {
+            Screen scr = event.getScreen();
             try {
-                for (Field f : Screen.class.getDeclaredFields()) {
-                    if (f.getType().getSimpleName().contains("DeferredTooltip")) {
-                        f.setAccessible(true);
-                        f.set(event.getScreen(), null);
+                for (Class<?> c = scr.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                    for (Field f : c.getDeclaredFields()) {
+                        if (List.class.isAssignableFrom(f.getType()) || f.getType().getName().contains("DeferredTooltip")) {
+                            f.setAccessible(true);
+                            Object v = f.get(scr);
+                            if (v instanceof List<?> l && !l.isEmpty() && l.get(0) instanceof net.minecraft.util.FormattedCharSequence) {
+                                f.set(scr, null);
+                            } else if (v != null && f.getType().getName().contains("DeferredTooltip")) {
+                                f.set(scr, null);
+                            }
+                        }
                     }
                 }
             } catch (Exception ignored) {}
