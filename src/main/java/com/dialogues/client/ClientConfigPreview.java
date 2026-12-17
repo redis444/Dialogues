@@ -251,7 +251,6 @@ public class ClientConfigPreview {
                                 } catch (Exception ignored) {}
                             }
                         };
-                        slider.updateMessage();
                         event.addListener(slider);
                         overlays.add(new TrackedOverlay(holder, item, mainW, slider, folderBtnW + gap, sliderWidth, listTop, listBottom));
                     } else if (current instanceof Enum<?> currentEnum) {
