@@ -10,7 +10,7 @@ logoFile="logo.png"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-[modproperties.roselogues]
+[modproperties.dialogues]
     catalogueImageIcon="logo.png"
 
 [[dependencies.${mod_id}]]

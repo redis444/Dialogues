@@ -1,9 +1,9 @@
-# Roselogues
+# Dialogues!
 
 A client-server Minecraft mod (Forge 1.20.1 / NeoForge 1.21.1) that brings characters to life with contextual dialogue, typewriter text rendering, custom HEX colors, spatial 3D note-block & custom `.ogg` voice audio, interactive **Thoughts?** inspection, character personalities, and multi-turn ally conversations.
 
 ## Features in 1.5.0
-* **Custom Voice Sounds (`.ogg`)**: Drop any short `.ogg` file (up to 128 KB / 1.0s) into `config/roselogues/sounds/` via the **Custom Sounds** button in the Voice settings, select it in **Voice Type**, and share your voice seamlessly in multiplayer RAM without disk writes or exploits.
+* **Custom Voice Sounds (`.ogg`)**: Drop any short `.ogg` file (up to 128 KB / 1.0s) into `config/dialogues/sounds/` via the **Custom Sounds** button in the Voice settings, select it in **Voice Type**, and share your voice seamlessly in multiplayer RAM without disk writes or exploits.
 * **Dramatic Ellipsis Pacing (`...`)**: Typewriter text and voice blips automatically slow down by **2.5x** on ellipses (`...`) for natural Undertale/Deltarune-style dramatic pauses.
 * **New Mechanic — "Thoughts?"**: Out of combat and when no one is speaking, look at any entity in the world (`[RMB]` / `[Shift+RMB]`) or hover over an item in your inventory (`[Middle Click]`, rebindable) to voice your character's thoughts. Shows a barrier indicator when unavailable.
 * **Tickless & Zero-Allocation Performance**: 100% tickless server architecture using async schedulers with singleplayer pause awareness, cached configuration values, O(1) active dialogue filtering, and pooled render coordinates for high FPS/TPS stability.
