@@ -151,7 +151,7 @@ public class ClientConfigPreview {
     private static void clearTrackedState() {
         overlays.clear();
         trackedScreenRef = null; activeListHandler = null;
-        private static Button activeColorButton = null;
+        activeColorButton = null; activeFolderButton = null; activeVoiceSlider = null;
         activeColorWidget = null;
         activeColorHolder = null;
     }
