@@ -208,14 +208,29 @@ public class ClientConfigPreview {
                     if (mainW == null) continue;
 
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
+                        try {
+                            for (Field f : item.getClass().getDeclaredFields()) {
+                                if (List.class.isAssignableFrom(f.getType())) {
+                                    f.setAccessible(true);
+                                    Object val = f.get(item);
+                                    if (val instanceof List<?> l && !l.isEmpty() && l.get(0) instanceof net.minecraft.util.FormattedCharSequence) {
+                                        f.set(item, List.of());
+                                    }
+                                }
+                            }
+                        } catch (Exception ignored) {}
+
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         List<String> initOggs = CustomVoiceSoundManager.listLocalOggFiles();
+                        int initTotal = Math.max(2, constants.length + initOggs.size());
                         String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
                         int initIdx = currentEnum.ordinal();
                         if (!curCustom.isEmpty()) {
-                            int f = initOggs.indexOf(curCustom);
-                            if (f >= 0) initIdx = constants.length + f;
+                            int found = initOggs.indexOf(curCustom);
+                            if (found >= 0) initIdx = constants.length + found;
                         }
+                        double initSliderPos = (initIdx * 1000.0) / Math.max(1, initTotal - 1);
+
                         mainW.visible = false;
                         mainW.active = false;
                         int sliderWidth = mainW.getWidth();
@@ -224,40 +239,21 @@ public class ClientConfigPreview {
                         ForgeSlider slider = new ForgeSlider(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
-                                0, Math.max(1, constants.length + initOggs.size() - 1), initIdx, 1, 0, false
+                                0.0, 1000.0, initSliderPos, 1.0, 0, false
                         ) {
-                            private void refreshMax(List<String> oggs) {
-                                int newMax = Math.max(1, constants.length + oggs.size() - 1);
-                                if (this.maxValue != newMax) {
-                                    double oldVal = this.getValue();
-                                    this.maxValue = newMax;
-                                    this.value = net.minecraft.util.Mth.clamp((oldVal - this.minValue) / (this.maxValue - this.minValue), 0.0, 1.0);
-                                }
-                            }
-                            @Override
-                            public void onClick(double mx, double my) {
-                                refreshMax(CustomVoiceSoundManager.listLocalOggFiles());
-                                super.onClick(mx, my);
-                            }
-                            @Override
-                            protected void onDrag(double mx, double my, double dx, double dy) {
-                                refreshMax(CustomVoiceSoundManager.listLocalOggFiles());
-                                super.onDrag(mx, my, dx, dy);
-                            }
-                            @Override
-                            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-                                refreshMax(CustomVoiceSoundManager.listLocalOggFiles());
-                                return super.keyPressed(keyCode, scanCode, modifiers);
+                            private int resolveIndex(List<String> oggs) {
+                                int total = Math.max(1, constants.length + oggs.size());
+                                if (total <= 1) return 0;
+                                return Math.max(0, Math.min(total - 1, (int) Math.round(this.value * (total - 1))));
                             }
                             @Override
                             public boolean mouseScrolled(double mx, double my, double delta) {
                                 List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                refreshMax(oggs);
                                 int total = constants.length + oggs.size();
-                                int cur = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                                int cur = resolveIndex(oggs);
                                 int next = Math.max(0, Math.min(total - 1, cur + (delta > 0 ? 1 : -1)));
-                                if (next != cur) {
-                                    this.setValue(next);
+                                if (next != cur && total > 1) {
+                                    this.setValue((next * 1000.0) / (total - 1));
                                     return true;
                                 }
                                 return super.mouseScrolled(mx, my, delta);
@@ -265,9 +261,7 @@ public class ClientConfigPreview {
                             @Override
                             protected void updateMessage() {
                                 List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                refreshMax(oggs);
-                                int total = constants.length + oggs.size();
-                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                                int idx = resolveIndex(oggs);
                                 if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
                                 else {
                                     String name = oggs.get(idx - constants.length);
@@ -278,9 +272,7 @@ public class ClientConfigPreview {
                             @Override
                             protected void applyValue() {
                                 List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
-                                refreshMax(oggs);
-                                int total = constants.length + oggs.size();
-                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                                int idx = resolveIndex(oggs);
                                 try {
                                     if (idx < constants.length) {
                                         holderSetMethod.invoke(holder, constants[idx]);
@@ -308,9 +300,11 @@ public class ClientConfigPreview {
                                 g.fill(ix, iy, ix + 5, iy + 2, 0xFFE6B800);
                                 g.fill(ix, iy + 2, ix + 12, iy + 10, 0xFFFFD633);
                                 g.fill(ix + 1, iy + 3, ix + 11, iy + 9, 0xFFFFE066);
-
                             }
                         };
+                        Component tip = Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD)
+                                .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+                        folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
                         event.addListener(folderBtn);
@@ -430,18 +424,6 @@ public class ClientConfigPreview {
             }
             int rgb = parseHexOrDefault(curHex, DialoguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
-        }
-    }
-    @SubscribeEvent
-    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
-        if (activeFolderButton != null && activeFolderButton.visible && activeFolderButton.isMouseOver(event.getMouseX(), event.getMouseY())) {
-            Component tip = Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD)
-                    .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
-            event.getScreen().setTooltipForNextRenderPass(
-                    net.minecraft.client.gui.components.Tooltip.create(tip),
-                    net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE,
-                    true
-            );
         }
     }
     private static int randomizeColor() {
