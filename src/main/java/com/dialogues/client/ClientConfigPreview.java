@@ -208,18 +208,6 @@ public class ClientConfigPreview {
                     if (mainW == null) continue;
 
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
-                        try {
-                            for (Field f : item.getClass().getDeclaredFields()) {
-                                if (List.class.isAssignableFrom(f.getType())) {
-                                    f.setAccessible(true);
-                                    Object val = f.get(item);
-                                    if (val instanceof List<?> l && !l.isEmpty() && l.get(0) instanceof net.minecraft.util.FormattedCharSequence) {
-                                        f.set(item, List.of());
-                                    }
-                                }
-                            }
-                        } catch (Exception ignored) {}
-
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
                         int total = Math.max(2, constants.length + oggs.size());
@@ -282,9 +270,6 @@ public class ClientConfigPreview {
                                 g.fill(ix + 1, iy + 3, ix + 11, iy + 9, 0xFFFFE066);
                             }
                         };
-                        Component tip = Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD)
-                                .append(Component.literal("\n")).append(Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
-                        folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
                         event.addListener(folderBtn);
@@ -404,6 +389,24 @@ public class ClientConfigPreview {
             }
             int rgb = parseHexOrDefault(curHex, DialoguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
+        }
+    }
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
+        if (activeFolderButton != null && activeFolderButton.visible && activeFolderButton.isMouseOver(event.getMouseX(), event.getMouseY())) {
+            try {
+                for (Field f : Screen.class.getDeclaredFields()) {
+                    if (f.getType().getSimpleName().contains("DeferredTooltip")) {
+                        f.setAccessible(true);
+                        f.set(event.getScreen(), null);
+                    }
+                }
+            } catch (Exception ignored) {}
+            List<net.minecraft.util.FormattedCharSequence> lines = List.of(
+                    Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD).getVisualOrderText(),
+                    Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY).getVisualOrderText()
+            );
+            event.getGuiGraphics().renderTooltip(Minecraft.getInstance().font, lines, event.getMouseX(), event.getMouseY());
         }
     }
     private static int randomizeColor() {
