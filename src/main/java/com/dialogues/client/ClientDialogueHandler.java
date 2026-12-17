@@ -341,7 +341,7 @@ public class ClientDialogueHandler {
         float vp = DialoguesConfig.CLIENT.voicePitch.get().floatValue();
         String pers = DialoguesConfig.CLIENT.personality.get().name().toLowerCase(Locale.ROOT);
         com.dialogues.network.ModNetwork.CHANNEL.sendToServer(new com.dialogues.network.ClientVoiceSyncPacket(vt, vp, pers));
-        String customFile = CustomVoiceSoundManager.sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
+        String customFile = CustomVoiceSoundManager.sanitizeFileName(CustomVoiceSoundManager.getSelectedCustomFile());
         byte[] ogg = customFile.isEmpty() ? new byte[0] : CustomVoiceSoundManager.loadLocalOggBytes(customFile);
         com.dialogues.network.ModNetwork.CHANNEL.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(ogg != null ? ogg : new byte[0]));
     }

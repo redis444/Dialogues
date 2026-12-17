@@ -205,14 +205,11 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
-                    if (specVal == DialoguesConfig.CLIENT.customVoiceFile) {
-                        continue;
-                    }
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
                         int totalOpts = constants.length + oggs.size();
-                        String curCustom = CustomVoiceSoundManager.sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
+                        String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
                         int initIdx = currentEnum.ordinal();
                         if (!curCustom.isEmpty()) {
                             int found = oggs.indexOf(curCustom);
@@ -220,18 +217,13 @@ public class ClientConfigPreview {
                         }
                         mainW.visible = false;
                         mainW.active = false;
-                        int folderBtnW = 86;
-                        int gap = 4;
-                        int sliderWidth = Math.max(50, mainW.getWidth() - folderBtnW - gap);
+                        int iconW = 20;
+                        int gap = 2;
+                        int sliderWidth = Math.max(50, mainW.getWidth() - iconW - gap);
                         int rightEdge = mainW.getX() + mainW.getWidth();
 
-                        Button folderBtn = Button.builder(Component.translatable("dialogues.gui.custom_sounds"), b -> CustomVoiceSoundManager.openSoundsFolder())
-                                .bounds(rightEdge - folderBtnW, mainW.getY(), folderBtnW, mainW.getHeight()).build();
-                        event.addListener(folderBtn);
-                        overlays.add(new TrackedOverlay(holder, item, mainW, folderBtn, 0, folderBtnW, listTop, listBottom));
-
                         ForgeSlider slider = new ForgeSlider(
-                                rightEdge - folderBtnW - gap - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
+                                rightEdge - iconW - gap - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
                                 Component.empty(), Component.empty(),
                                 0, Math.max(1, totalOpts - 1), initIdx, 1, 0, false
                         ) {
@@ -247,15 +239,30 @@ public class ClientConfigPreview {
                                 try {
                                     if (idx < constants.length) {
                                         holderSetMethod.invoke(holder, constants[idx]);
-                                        DialoguesConfig.CLIENT.customVoiceFile.set("");
+                                        CustomVoiceSoundManager.setSelectedCustomFile("");
                                     } else {
-                                        DialoguesConfig.CLIENT.customVoiceFile.set(oggs.get(idx - constants.length));
+                                        CustomVoiceSoundManager.setSelectedCustomFile(oggs.get(idx - constants.length));
                                     }
                                 } catch (Exception ignored) {}
                             }
                         };
                         event.addListener(slider);
-                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, folderBtnW + gap, sliderWidth, listTop, listBottom));
+                        overlays.add(new TrackedOverlay(holder, item, mainW, slider, iconW + gap, sliderWidth, listTop, listBottom));
+
+                        Button folderBtn = new Button(rightEdge - iconW, mainW.getY(), iconW, mainW.getHeight(), Component.empty(), b -> CustomVoiceSoundManager.openSoundsFolder(), Supplier -> Component.empty()) {
+                            @Override
+                            public void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+                                super.renderWidget(g, mx, my, pt);
+                                int ix = this.getX() + 4;
+                                int iy = this.getY() + 5;
+                                g.fill(ix, iy, ix + 5, iy + 2, 0xFFE6B800);
+                                g.fill(ix, iy + 2, ix + 12, iy + 10, 0xFFFFD633);
+                                g.fill(ix + 1, iy + 3, ix + 11, iy + 9, 0xFFFFE066);
+                            }
+                        };
+                        folderBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("dialogues.gui.custom_sounds")));
+                        event.addListener(folderBtn);
+                        overlays.add(new TrackedOverlay(holder, item, mainW, folderBtn, 0, iconW, listTop, listBottom));
                     } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         if (constants != null && constants.length >= 2) {
