@@ -217,35 +217,24 @@ public class ClientConfigPreview {
                             int found = oggs.indexOf(curCustom);
                             if (found >= 0) initIdx = constants.length + found;
                         }
+                        double normInit = total <= 1 ? 0.0 : (double) Math.min(initIdx, total - 1) / (double) (total - 1);
 
                         mainW.visible = false;
                         mainW.active = false;
                         int sliderWidth = mainW.getWidth();
                         int rightEdge = mainW.getX() + sliderWidth;
 
-                        ForgeSlider slider = new ForgeSlider(
+                        net.minecraft.client.gui.components.AbstractSliderButton slider = new net.minecraft.client.gui.components.AbstractSliderButton(
                                 rightEdge - sliderWidth, mainW.getY(), sliderWidth, mainW.getHeight(),
-                                Component.empty(), Component.empty(),
-                                0.0, (double) Math.max(1, total - 1), (double) Math.min(initIdx, Math.max(1, total - 1)), 1.0, 0, false
+                                Component.empty(), normInit
                         ) {
-                            private double dragStartX = -1;
-                            @Override
-                            public void onClick(double mx, double my) {
-                                dragStartX = mx;
-                                super.onClick(mx, my);
-                            }
-                            @Override
-                            public void onRelease(double mx, double my) {
-                                super.onRelease(mx, my);
-                                if (dragStartX >= 0 && Math.abs(mx - dragStartX) < 3.0 && total > 1) {
-                                    int next = (this.getValueInt() + 1) % total;
-                                    this.setValue(next);
-                                }
-                                dragStartX = -1;
+                            private int getIdx() {
+                                if (total <= 1) return 0;
+                                return Math.max(0, Math.min(total - 1, (int) Math.round(this.value * (total - 1))));
                             }
                             @Override
                             protected void updateMessage() {
-                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                                int idx = getIdx();
                                 if (idx < constants.length) setMessage(Component.literal(constants[idx].name()));
                                 else {
                                     String name = oggs.get(idx - constants.length);
@@ -255,7 +244,7 @@ public class ClientConfigPreview {
                             }
                             @Override
                             protected void applyValue() {
-                                int idx = Math.max(0, Math.min(total - 1, this.getValueInt()));
+                                int idx = getIdx();
                                 try {
                                     if (idx < constants.length) {
                                         holderSetMethod.invoke(holder, constants[idx]);
@@ -270,6 +259,7 @@ public class ClientConfigPreview {
                                     }
                                 } catch (Exception ignored) {}
                             }
+                            { updateMessage(); }
                         };
                         event.addListener(slider);
                         overlays.add(new TrackedOverlay(holder, item, mainW, slider, 0, sliderWidth, listTop, listBottom));
@@ -405,26 +395,10 @@ public class ClientConfigPreview {
             int rgb = parseHexOrDefault(curHex, DialoguesConfig.CLIENT.getSubtitleRgb());
             activeColorButton.setMessage(buildColorIcon(rgb));
         }
-    }
-    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
-    public static void onScreenRenderPost(ScreenEvent.Render.Post event) {
         if (activeFolderButton != null && activeFolderButton.visible && activeFolderButton.isMouseOver(event.getMouseX(), event.getMouseY())) {
-            Screen scr = event.getScreen();
-            try {
-                for (Class<?> c = scr.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
-                    for (Field f : c.getDeclaredFields()) {
-                        if (List.class.isAssignableFrom(f.getType()) || f.getType().getName().contains("DeferredTooltip")) {
-                            f.setAccessible(true);
-                            Object v = f.get(scr);
-                            if (v instanceof List<?> l && !l.isEmpty() && l.get(0) instanceof net.minecraft.util.FormattedCharSequence) {
-                                f.set(scr, null);
-                            } else if (v != null && f.getType().getName().contains("DeferredTooltip")) {
-                                f.set(scr, null);
-                            }
-                        }
-                    }
-                }
-            } catch (Exception ignored) {}
+            event.setCanceled(true);
+            screen.render(event.getGuiGraphics(), -1000, -1000, event.getPartialTick());
+            activeFolderButton.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTick());
             List<net.minecraft.util.FormattedCharSequence> lines = List.of(
                     Component.translatable("dialogues.gui.custom_sounds").withStyle(net.minecraft.ChatFormatting.GOLD).getVisualOrderText(),
                     Component.translatable("dialogues.gui.custom_sounds.desc").withStyle(net.minecraft.ChatFormatting.GRAY).getVisualOrderText()
