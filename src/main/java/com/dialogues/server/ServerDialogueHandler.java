@@ -77,6 +77,7 @@ public class ServerDialogueHandler {
     private static volatile int lastObservedTick = -1;
     private static volatile long lastTickAdvanceMs = 0L;
     private static final Map<UUID, Long> LAST_HAND_DRINK_MS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_CHECKED_POS = new ConcurrentHashMap<>();
     private static final Map<UUID, java.util.Deque<ResourceLocation>> RECENT_BIOMES = new ConcurrentHashMap<>();
 
     private static boolean isServerPaused(MinecraftServer server) {
@@ -755,7 +756,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
         RECENT_BIOMES.remove(uuid);
-        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid);
+        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
         if (player.isCreative() || player.isSpectator()) return;
         ResourceLocation fromDim = event.getFrom().location();
@@ -786,7 +787,7 @@ public class ServerDialogueHandler {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             if (!server.isRunning() || serverSessionId != session) return;
-            if (isServerPaused(server)) { scheduleStatusLoop(server, session); return; }
+            if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleStatusLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
                 if (level.players().isEmpty()) continue;
                 boolean canBeDark = !level.dimensionType().hasCeiling() && !level.dimensionType().hasFixedTime();
@@ -795,7 +796,10 @@ public class ServerDialogueHandler {
                     UUID pid = p.getUUID();
 
                     int curFood = p.getFoodData().getFoodLevel();
-                    p.level().getBiome(p.blockPosition()).unwrapKey().ifPresent(bKey -> {
+                    long curPosLong = p.blockPosition().asLong();
+                    Long prevPosLong = LAST_CHECKED_POS.put(pid, curPosLong);
+                    boolean movedBlock = (prevPosLong == null || prevPosLong != curPosLong);
+                    if (movedBlock && DialoguesConfig.COMMON.isTriggerEnabled("biome_enter")) p.level().getBiome(p.blockPosition()).unwrapKey().ifPresent(bKey -> {
                         ResourceLocation curBiome = bKey.location();
                         java.util.Deque<ResourceLocation> hist = RECENT_BIOMES.computeIfAbsent(pid, k -> new java.util.ArrayDeque<>(4));
                         if (hist.isEmpty()) {
@@ -811,7 +815,7 @@ public class ServerDialogueHandler {
                         tryTriggerDialogue(p, "hunger");
                     }
 
-                    BlockState state = level.getBlockState(p.blockPosition());
+                    BlockState state = (movedBlock || WAS_STUCK.contains(pid)) && DialoguesConfig.COMMON.isTriggerEnabled("stuck") ? level.getBlockState(p.blockPosition()) : Blocks.AIR.defaultBlockState();
                     boolean isStuckNow = state.is(Blocks.COBWEB) || state.is(Blocks.SWEET_BERRY_BUSH);
                     if (isStuckNow) {
                         if (WAS_STUCK.add(pid)) tryTriggerDialogue(p, "stuck");
@@ -819,7 +823,7 @@ public class ServerDialogueHandler {
                         WAS_STUCK.remove(pid);
                     }
 
-                    boolean isDarkNow = canBeDark && !p.hasEffect(MobEffects.NIGHT_VISION)
+                    boolean isDarkNow = movedBlock && canBeDark && DialoguesConfig.COMMON.isTriggerEnabled("darkness") && !p.hasEffect(MobEffects.NIGHT_VISION)
                             && level.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= 4
                             && level.getBrightness(LightLayer.SKY, p.blockPosition()) <= 4;
                     if (isDarkNow) {
@@ -851,13 +855,13 @@ public class ServerDialogueHandler {
                 }
             }
             scheduleStatusLoop(server, session);
-        }, java.util.concurrent.CompletableFuture.delayedExecutor(300L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(1000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
     }
     private static void scheduleWorldLoop(MinecraftServer server, int session) {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         java.util.concurrent.CompletableFuture.runAsync(() -> {
             if (!server.isRunning() || serverSessionId != session) return;
-            if (isServerPaused(server)) { scheduleWorldLoop(server, session); return; }
+            if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
                 if (level.dimension().equals(Level.OVERWORLD)) {
                     String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
@@ -874,7 +878,7 @@ public class ServerDialogueHandler {
                 Set<String> activeRaidKeys = new HashSet<>();
                 for (ServerPlayer p : level.players()) {
                     if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
-                    Raid raid = level.getRaidAt(p.blockPosition());
+                    Raid raid = (DialoguesConfig.COMMON.isTriggerEnabled("raid_start") || DialoguesConfig.COMMON.isTriggerEnabled("raid_victory")) ? level.getRaidAt(p.blockPosition()) : null;
                     if (raid == null) continue;
                     String rKey = dimPrefix + raid.getId();
                     activeRaidKeys.add(rKey);
@@ -1107,7 +1111,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid);
-        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid);
+        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
     }
 
@@ -1139,7 +1143,7 @@ public class ServerDialogueHandler {
         raidStateById.clear();
         GROUP_BANTER_CD.clear(); WORLD_BANTER_LOCK_UNTIL.clear();
         ACTIVE_BANTER_TOPIC.clear();
-        WAS_IN_DARKNESS.clear(); LAST_HAND_DRINK_MS.clear();
+        WAS_IN_DARKNESS.clear(); LAST_HAND_DRINK_MS.clear(); LAST_CHECKED_POS.clear();
         WAS_STUCK.clear();
         LAST_BANTER_TOPIC = -1;
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
