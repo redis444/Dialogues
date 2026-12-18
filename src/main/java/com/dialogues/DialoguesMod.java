@@ -81,7 +81,7 @@ public class DialoguesMod {
                 if (java.nio.file.Files.isRegularFile(oldFile) && !java.nio.file.Files.exists(newFile)) {
                     String content = java.nio.file.Files.readString(oldFile, java.nio.charset.StandardCharsets.UTF_8);
                     content = content.replace("roselogues", "dialogues");
-                    java.nio.file.Files.writeString(newFile, content, java.nio.charset.StandardCharsets.UTF_8);
+                    java.nio.file.Files.writeString(newFile, content, java.nio.charset.StandardCharsets.UTF_8); java.nio.file.Files.deleteIfExists(oldFile);
                 }
             }
             java.nio.file.Path oldSounds = cfgDir.resolve("roselogues").resolve("sounds");
