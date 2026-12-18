@@ -72,6 +72,7 @@ public class ClientDialogueHandler {
         private boolean isEllipsisAt(int cpIdx) {
             if (cpIdx < 0 || cpIdx >= totalCodePoints) return false;
             int ch = fullText.codePointAt(fullText.offsetByCodePoints(0, cpIdx));
+            if (ch == 0x2026) return true;
             if (ch != '.') return false;
             int run = 1;
             for (int i = cpIdx - 1; i >= 0 && fullText.codePointAt(fullText.offsetByCodePoints(0, i)) == '.'; i--) run++;
@@ -91,7 +92,7 @@ public class ClientDialogueHandler {
             double rem = dt;
             while (rem > 0.0 && progressCp < totalCodePoints) {
                 int curIdx = Math.min(totalCodePoints - 1, (int) progressCp);
-                double mult = isEllipsisAt(curIdx) ? 2.5 : 1.0;
+                double mult = isEllipsisAt(curIdx) ? 3.0 : 1.0;
                 double effStep = stepMs * mult;
                 double toNext = (Math.floor(progressCp) + 1.0 - progressCp) * effStep;
                 if (rem >= toNext) {
