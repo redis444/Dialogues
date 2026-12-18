@@ -64,11 +64,7 @@ public class CustomVoiceSoundManager {
     }
 
     public static void openSoundsFolder() {
-        Path dir = getSoundsDir();
-        Minecraft mc = Minecraft.getInstance();
-        if (mc != null && mc.keyboardHandler != null) {
-            mc.keyboardHandler.setClipboard(dir.toAbsolutePath().toString());
-        }
+        Util.getPlatform().openFile(getSoundsDir().toFile());
     }
 
     public static String sanitizeFileName(String raw) {
