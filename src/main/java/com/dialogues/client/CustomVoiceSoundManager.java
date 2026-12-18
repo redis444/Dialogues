@@ -64,6 +64,7 @@ public class CustomVoiceSoundManager {
     }
 
     public static void openSoundsFolder() {
+        invalidateOggCache();
         Util.getPlatform().openFile(getSoundsDir().toFile());
     }
 
@@ -75,26 +76,36 @@ public class CustomVoiceSoundManager {
         return s.length() <= 64 ? s : "";
     }
 
-    public static List<String> listLocalOggFiles() {
-        Path dir = getSoundsDir();
-        List<String> out = new ArrayList<>();
-        try (Stream<Path> st = Files.list(dir)) {
-            st.filter(Files::isRegularFile).forEach(f -> {
-                String name = sanitizeFileName(f.getFileName().toString());
-                if (!name.isEmpty()) out.add(name);
-            });
-        } catch (IOException ignored) {}
-        Collections.sort(out, String.CASE_INSENSITIVE_ORDER);
-        return out;
+    private static volatile List<String> cachedOggList = null;
+    private static boolean wasWindowActive = true;
+
+    public static void invalidateOggCache() {
+        cachedOggList = null;
     }
 
-    public static boolean isValidOggHeader(byte[] data) {
-        if (data == null || data.length < 32 || data.length > MAX_FILE_BYTES) return false;
-        int scan = Math.min(64, data.length - 4);
-        for (int i = 0; i <= scan; i++) {
-            if (data[i] == 'O' && data[i + 1] == 'g' && data[i + 2] == 'g' && data[i + 3] == 'S') return true;
+    public static List<String> listLocalOggFiles() {
+        Minecraft mc = Minecraft.getInstance();
+        boolean active = mc != null && mc.isWindowActive();
+        if (active && !wasWindowActive) {
+            cachedOggList = null;
         }
-        return false;
+        wasWindowActive = active;
+        if (cachedOggList != null) return cachedOggList;
+
+        Path dir = getSoundsDir();
+        java.util.Set<String> set = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Path d : new Path[]{dir, FMLPaths.CONFIGDIR.get().resolve("roselogues").resolve("sounds")}) {
+            if (Files.isDirectory(d)) {
+                try (Stream<Path> st = Files.list(d)) {
+                    st.filter(Files::isRegularFile).forEach(f -> {
+                        String name = sanitizeFileName(f.getFileName().toString());
+                        if (!name.isEmpty()) set.add(name);
+                    });
+                } catch (IOException ignored) {}
+            }
+        }
+        cachedOggList = List.copyOf(set);
+        return cachedOggList;
     }
     public static byte[] loadLocalOggBytes(String fileName) {
         String clean = sanitizeFileName(fileName);

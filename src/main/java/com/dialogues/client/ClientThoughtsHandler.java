@@ -67,19 +67,26 @@ public class ClientThoughtsHandler {
         lastCombatActionMs = System.currentTimeMillis();
     }
 
+    private static long lastDangerCheckMs = 0L;
+    private static boolean cachedHostileNear = false;
+
     public static boolean canUseThoughts(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null) return false;
         if (mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
         long now = System.currentTimeMillis();
         if ((now - lastRequestMs) < 5000L) return false;
-        ClientDialogueHandler.pumpDialogues(mc);
         if (!ClientDialogueHandler.activeDialogues.isEmpty()) return false;
         if (mc.player.hurtTime > 0 || (now - lastCombatActionMs) < 5000L) return false;
-        AABB box = mc.player.getBoundingBox().inflate(7.0, 4.0, 7.0);
-        for (Monster m : mc.level.getEntitiesOfClass(Monster.class, box)) {
-            if (m.isAlive() && m.getTarget() == mc.player) return false;
+        if ((now - lastDangerCheckMs) >= 250L) {
+            lastDangerCheckMs = now;
+            boolean danger = false;
+            AABB box = mc.player.getBoundingBox().inflate(7.0, 4.0, 7.0);
+            for (Monster m : mc.level.getEntitiesOfClass(Monster.class, box)) {
+                if (m.isAlive() && m.getTarget() == mc.player) { danger = true; break; }
+            }
+            cachedHostileNear = danger;
         }
-        return true;
+        return !cachedHostileNear;
     }
 
     public static Entity getLookedAtEntity(Minecraft mc) {
@@ -143,20 +150,29 @@ public class ClientThoughtsHandler {
         }
     }
 
+    private static InputConstants.Key cachedKeyRef = null;
+    private static Component cachedReadyComp = null;
+    private static Component cachedBlockedComp = null;
+
+    public static Component getCachedHintComponent(boolean ready) {
+        InputConstants.Key cur = THOUGHT_KEY.getKey();
+        if (cachedReadyComp == null || cachedBlockedComp == null || !cur.equals(cachedKeyRef)) {
+            cachedKeyRef = cur;
+            Component keyName = THOUGHT_KEY.getTranslatedKeyMessage();
+            cachedReadyComp = Component.literal("[").append(keyName).append("] ")
+                    .append(Component.translatable("dialogues.thoughts.label")).withStyle(ChatFormatting.GRAY);
+            cachedBlockedComp = Component.literal("\u2716 [").append(keyName).append("] ")
+                    .append(Component.translatable("dialogues.thoughts.label")).withStyle(ChatFormatting.DARK_GRAY);
+        }
+        return ready ? cachedReadyComp : cachedBlockedComp;
+    }
+
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || event.getEntity() != mc.player || event.getItemStack().isEmpty()) return;
         if (!(mc.screen instanceof AbstractContainerScreen<?>)) return;
-        boolean ok = canUseThoughts(mc);
-        Component keyName = THOUGHT_KEY.getTranslatedKeyMessage();
-        if (ok) {
-            event.getToolTip().add(Component.literal("[").append(keyName).append("] ")
-                    .append(Component.translatable("dialogues.thoughts.label")).withStyle(ChatFormatting.GRAY));
-        } else {
-            event.getToolTip().add(Component.literal("\u2716 [").append(keyName).append("] ")
-                    .append(Component.translatable("dialogues.thoughts.label")).withStyle(ChatFormatting.DARK_GRAY));
-        }
+        event.getToolTip().add(getCachedHintComponent(canUseThoughts(mc)));
     }
 
     @SubscribeEvent

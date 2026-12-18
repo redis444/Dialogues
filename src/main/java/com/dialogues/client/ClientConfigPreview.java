@@ -59,6 +59,8 @@ public class ClientConfigPreview {
     private static final List<TrackedOverlay> overlays = new ArrayList<>();
     private static java.lang.ref.WeakReference<Screen> trackedScreenRef = null; private static ContainerEventHandler activeListHandler = null;
     private static Button activeColorButton = null;
+    private static String lastCachedHex = null;
+    private static int lastCachedHexRgb = 0xFFFFFF;
     private static Button activeFolderButton = null;
     private static AbstractWidget activeVoiceSlider = null;
     private static AbstractWidget activeColorWidget = null;
@@ -392,8 +394,11 @@ public class ClientConfigPreview {
             else if (activeColorHolder != null && holderGetMethod != null) {
                 try { Object v = holderGetMethod.invoke(activeColorHolder); if (v != null) curHex = v.toString(); } catch (Exception ignored) {}
             }
-            int rgb = parseHexOrDefault(curHex, DialoguesConfig.CLIENT.getSubtitleRgb());
-            activeColorButton.setMessage(buildColorIcon(rgb));
+            if (curHex != null && !curHex.equals(lastCachedHex)) {
+                lastCachedHex = curHex;
+                lastCachedHexRgb = parseHexOrDefault(curHex, DialoguesConfig.CLIENT.getSubtitleRgb());
+            }
+            activeColorButton.setMessage(buildColorIcon(curHex != null ? lastCachedHexRgb : DialoguesConfig.CLIENT.getSubtitleRgb()));
         }
         if (activeFolderButton != null && activeFolderButton.visible && activeFolderButton.isMouseOver(event.getMouseX(), event.getMouseY())) {
             event.setCanceled(true);
