@@ -122,7 +122,7 @@ public class ClientDialogueHandler {
                 int everyN = Math.max(1, DialoguesConfig.CLIENT.soundEveryNChars.get());
                 for (int cpIdx = lastSoundedCodePoint; cpIdx < visible; cpIdx++) {
                     int nextCount = cpIdx + 1;
-                    if (nextCount % everyN == 0) {
+                    if (isEllipsisAt(cpIdx) || (nextCount % everyN == 0)) {
                         int charIdx = fullText.offsetByCodePoints(0, cpIdx);
                         if (!Character.isWhitespace(fullText.codePointAt(charIdx))) {
                             playSpeechSound(mc, speakerId, voiceType, voicePitch);

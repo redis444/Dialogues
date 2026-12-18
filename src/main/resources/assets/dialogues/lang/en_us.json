@@ -501,7 +501,7 @@
     "dialogues.config.customThoughtItemPhrases":  "Custom Item Thoughts",
     "dialogues.config.trigger.thought_hostile":  "Thoughts: Hostile Mob",
     "key.dialogues.thought":  "Thoughts? (Inspect Item)",
-    "dialogues.thoughts.label":  "What do I think about this?",
+    "dialogues.thoughts.label":  "Thoughts?",
     "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Speak Underwater",
     "dialogues.gui.custom_sounds":  "Custom Sounds (.ogg only)",
     "dialogues.gui.custom_sounds.desc":  "Drop short .ogg files here and pick them in Voice Type."
