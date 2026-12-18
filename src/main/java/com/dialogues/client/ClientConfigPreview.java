@@ -63,6 +63,10 @@ public class ClientConfigPreview {
     private static int lastCachedHexRgb = 0xFFFFFF;
     private static Button activeFolderButton = null;
     private static AbstractWidget activeVoiceSlider = null;
+    private static Object activeVoiceHolder = null;
+    private static String savedOggBeforeEdit = "";
+    private static String pendingOggSelection = "";
+    private static boolean oggDirty = false;
     private static AbstractWidget activeColorWidget = null;
     private static Object activeColorHolder = null;
     private static long voiceCooldownMs = 0L;
@@ -250,13 +254,18 @@ public class ClientConfigPreview {
                                 try {
                                     if (idx < constants.length) {
                                         holderSetMethod.invoke(holder, constants[idx]);
-                                        CustomVoiceSoundManager.setSelectedCustomFile("");
+                                        pendingOggSelection = "";
+                                        oggDirty = !savedOggBeforeEdit.isEmpty();
+                                        applyOggToRuntime("");
                                     } else {
                                         String chosen = oggs.get(idx - constants.length);
-                                        CustomVoiceSoundManager.setSelectedCustomFile(chosen);
-                                        byte[] b = CustomVoiceSoundManager.loadLocalOggBytes(chosen);
-                                        if (Minecraft.getInstance().getConnection() != null) {
-                                            com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
+                                        pendingOggSelection = chosen;
+                                        oggDirty = !chosen.equals(savedOggBeforeEdit);
+                                        applyOggToRuntime(chosen);
+                                        Object curVal = holderGetMethod.invoke(holder);
+                                        if (constants.length > 1 && curVal == constants[0]) {
+                                            holderSetMethod.invoke(holder, constants[1]);
+                                            holderSetMethod.invoke(holder, constants[0]);
                                         }
                                     }
                                 } catch (Exception ignored) {}
@@ -279,6 +288,10 @@ public class ClientConfigPreview {
                         };
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
+                        activeVoiceHolder = holder;
+                        savedOggBeforeEdit = CustomVoiceSoundManager.getSelectedCustomFile();
+                        pendingOggSelection = savedOggBeforeEdit;
+                        oggDirty = false;
                         event.addListener(folderBtn);
                     } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
@@ -474,6 +487,40 @@ public class ClientConfigPreview {
 
         @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
+        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen()) && activeVoiceSlider != null) {
+            Minecraft mc = Minecraft.getInstance();
+            for (GuiEventListener child : event.getScreen().children()) {
+                if (child instanceof Button btn && btn.isMouseOver(event.getMouseX(), event.getMouseY())) {
+                    String msg = btn.getMessage().getString().toLowerCase(Locale.ROOT);
+                    if (msg.contains("apply") || msg.contains("done") || msg.contains("save") || msg.contains("\u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c") || msg.contains("\u0433\u043e\u0442\u043e\u0432\u043e")) {
+                        if (oggDirty) {
+                            savedOggBeforeEdit = pendingOggSelection;
+                            applyOggToRuntime(savedOggBeforeEdit);
+                            oggDirty = false;
+                        }
+                    } else if (msg.contains("reset") || msg.contains("\u0441\u0431\u0440\u043e\u0441")) {
+                        pendingOggSelection = "";
+                        oggDirty = !savedOggBeforeEdit.isEmpty();
+                        applyOggToRuntime("");
+                        event.getScreen().init(mc, event.getScreen().width, event.getScreen().height);
+                    }
+                }
+            }
+            if (activeVoiceHolder != null && holderGetMethod != null) {
+                try {
+                    Object hv = holderGetMethod.invoke(activeVoiceHolder);
+                    if (hv instanceof Enum<?> ev && ev.ordinal() == 0 && oggDirty && !activeVoiceSlider.isMouseOver(event.getMouseX(), event.getMouseY())) {
+                        int sy = activeVoiceSlider.getY();
+                        if (event.getMouseY() >= sy && event.getMouseY() <= sy + activeVoiceSlider.getHeight() && event.getMouseX() > activeVoiceSlider.getX() + activeVoiceSlider.getWidth()) {
+                            pendingOggSelection = savedOggBeforeEdit;
+                            oggDirty = false;
+                            applyOggToRuntime(savedOggBeforeEdit);
+                            event.getScreen().init(mc, event.getScreen().width, event.getScreen().height);
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
         if (overlays.isEmpty() || holderGetMethod == null) return; if (trackedScreenRef == null || trackedScreenRef.get() != event.getScreen()) { clearTrackedState(); return; }
         for (TrackedOverlay ov : overlays) {
             if (ov.overlay().visible && ov.overlay() instanceof ForgeSlider fs) {

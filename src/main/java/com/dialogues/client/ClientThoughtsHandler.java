@@ -90,7 +90,9 @@ public class ClientThoughtsHandler {
     }
 
     public static Entity getLookedAtEntity(Minecraft mc) {
-        if (mc == null || mc.player == null || !(mc.hitResult instanceof EntityHitResult ehr)) return null;
+        if (mc == null || mc.player == null) return null;
+        if (mc.hitResult == null && mc.gameRenderer != null) mc.gameRenderer.pick(1.0F);
+        if (!(mc.hitResult instanceof EntityHitResult ehr)) return null;
         Entity target = ehr.getEntity();
         if (target == null || !target.isAlive() || target == mc.player) return null;
         if (target.distanceToSqr(mc.player) > 25.0) return null;
