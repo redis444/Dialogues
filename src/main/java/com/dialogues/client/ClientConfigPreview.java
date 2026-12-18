@@ -499,7 +499,7 @@ public class ClientConfigPreview {
         if (configScreenClass != null && configScreenClass.isInstance(event.getScreen()) && activeVoiceSlider != null) {
             Minecraft mc = Minecraft.getInstance();
             for (GuiEventListener child : event.getScreen().children()) {
-                if (child instanceof Button btn && btn.isMouseOver(event.getMouseX(), event.getMouseY())) {
+                if (child instanceof Button btn && btn.active && btn.visible && btn.isMouseOver(event.getMouseX(), event.getMouseY())) {
                     String msg = btn.getMessage().getString().toLowerCase(Locale.ROOT);
                     if (msg.contains("apply") || msg.contains("done") || msg.contains("save") || msg.contains("\u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c") || msg.contains("\u0433\u043e\u0442\u043e\u0432\u043e")) {
                         if (oggDirty) {
@@ -507,7 +507,7 @@ public class ClientConfigPreview {
                             applyOggToRuntime(savedOggBeforeEdit);
                             oggDirty = false;
                         }
-                    } else if (msg.contains("reset") || msg.contains("\u0441\u0431\u0440\u043e\u0441")) {
+                    } else if (msg.contains("undo") || msg.contains("\u043e\u0442\u043c\u0435\u043d")) { pendingOggSelection = savedOggBeforeEdit; oggDirty = false; applyOggToRuntime(savedOggBeforeEdit); event.getScreen().init(mc, event.getScreen().width, event.getScreen().height); } else if (msg.contains("reset") || msg.contains("\u0441\u0431\u0440\u043e\u0441")) {
                         pendingOggSelection = "";
                         oggDirty = !savedOggBeforeEdit.isEmpty();
                         applyOggToRuntime("");
