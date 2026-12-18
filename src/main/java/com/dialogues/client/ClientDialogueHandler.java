@@ -50,9 +50,6 @@ public class ClientDialogueHandler {
         public long lastUpdateMs;
         public double progressCp = 1.0;
         private int lastSoundedCodePoint = 1;
-        private boolean interrupted = false;
-        private String interruptedText = null;
-        private long interruptedAtMs = 0L;
         private int cachedLen = -1;
         private int cachedColor = Integer.MIN_VALUE;
         private DialoguesConfig.TextAnimationType cachedAnim = null;
@@ -83,6 +80,10 @@ public class ClientDialogueHandler {
         }
 
         public void advance(long nowMs) {
+            if (Minecraft.getInstance().isPaused()) {
+                if (pausedAtMs == 0L) pausedAtMs = nowMs;
+                return;
+            }
             long dt = Math.max(0L, nowMs - lastUpdateMs);
             lastUpdateMs = nowMs;
             if (dt == 0L) return;
@@ -111,24 +112,7 @@ public class ClientDialogueHandler {
             return Math.max(1, Math.min(totalCodePoints, (int) progressCp));
         }
 
-        public void interruptNow(long nowMs) {
-            if (interrupted) return;
-            int vis = getCurrentVisibleCodePoints(nowMs);
-            if (vis >= totalCodePoints) return;
-            int charEnd = fullText.offsetByCodePoints(0, vis);
-            String cut = fullText.substring(0, charEnd).replaceAll("[\\s.,!?;:\\-]+$", "");
-            if (cut.isEmpty()) cut = fullText.substring(0, charEnd).trim();
-            this.interruptedText = cut + "-";
-            this.interrupted = true;
-            this.interruptedAtMs = nowMs;
-            this.lastSoundedCodePoint = totalCodePoints;
-            this.cachedLen = -1;
-            this.cachedWorldLines = null;
-            this.cachedOwnLines = null;
-        }
-
         public long getRemainingStayMs(long nowMs) {
-            if (interrupted) return Math.max(0L, 1200L - (nowMs - interruptedAtMs));
             advance(nowMs);
             double stepMs = Math.max(1, DialoguesConfig.CLIENT.typingSpeedTicks.get()) * 50.0;
             double stayCp = (DialoguesConfig.CLIENT.stayDurationTicks.get() * 50.0) / stepMs;
@@ -185,7 +169,7 @@ public class ClientDialogueHandler {
         public Component getVisibleComponent(int rgb) { ensureCache(rgb, System.currentTimeMillis()); return cachedComp; }
         public List<FormattedCharSequence> getWrappedLines(Minecraft mc, int rgb) { ensureCache(rgb, System.currentTimeMillis()); if (cachedWorldLines == null) cachedWorldLines = mc.font.split(cachedComp, 160); return cachedWorldLines; }
         public List<FormattedCharSequence> getOwnWrappedLines(Minecraft mc, int rgb) { ensureCache(rgb, System.currentTimeMillis()); if (cachedOwnLines == null) { int maxWidth = Math.max(180, mc.getWindow().getGuiScaledWidth() - 80); cachedOwnLines = mc.font.split(cachedComp, maxWidth); } return cachedOwnLines; }
-        public boolean isTyping(long nowMs) { return !interrupted && getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
+        public boolean isTyping(long nowMs) { return getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
     private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) {
@@ -197,12 +181,6 @@ public class ClientDialogueHandler {
         Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
         while (it.hasNext()) {
             ActiveDialogue dlg = it.next().getValue();
-            if (!dlg.interrupted && dlg.priority == 1 && dlg.isTyping(nowMs)) {
-                Player sp = mc.level.getPlayerByUUID(dlg.speakerId);
-                if (sp != null && sp.hurtTime > 0) {
-                    dlg.interruptNow(nowMs);
-                }
-            }
             if (dlg.isExpired(nowMs)) {
                 it.remove();
             } else {
@@ -322,7 +300,7 @@ public class ClientDialogueHandler {
         return mc.player != null ? activeDialogues.get(mc.player.getUUID()) : null;
     }
 
-    public static int getAlpha(ActiveDialogue dlg) { if (dlg == null) return 0; long rem = dlg.getRemainingStayMs(System.currentTimeMillis()); if (rem <= 0L) return 0; if (rem > 500L) return 255; return Math.max(0, Math.min(255, (int) (255.0 * (rem / 500.0)))); }
+    public static int getAlpha(ActiveDialogue dlg) { if (dlg == null) return 0; long rem = dlg.getRemainingStayMs(pausedAtMs != 0L ? pausedAtMs : System.currentTimeMillis()); if (rem <= 0L) return 0; if (rem > 500L) return 255; return Math.max(0, Math.min(255, (int) (255.0 * (rem / 500.0)))); }
 
     public static int getOwnAlpha() { return getAlpha(getOwnDialogue()); }
     public static int getWorldAlpha(UUID uuid) { return getAlpha(activeDialogues.get(uuid)); }
