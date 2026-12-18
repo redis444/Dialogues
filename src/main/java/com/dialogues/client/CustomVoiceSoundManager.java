@@ -107,6 +107,14 @@ public class CustomVoiceSoundManager {
         cachedOggList = List.copyOf(set);
         return cachedOggList;
     }
+    public static boolean isValidOggHeader(byte[] data) {
+        if (data == null || data.length < 32 || data.length > MAX_FILE_BYTES) return false;
+        int scan = Math.min(64, data.length - 4);
+        for (int i = 0; i <= scan; i++) {
+            if (data[i] == 'O' && data[i + 1] == 'g' && data[i + 2] == 'g' && data[i + 3] == 'S') return true;
+        }
+        return false;
+    }
     public static byte[] loadLocalOggBytes(String fileName) {
         String clean = sanitizeFileName(fileName);
         if (clean.isEmpty()) return null;
