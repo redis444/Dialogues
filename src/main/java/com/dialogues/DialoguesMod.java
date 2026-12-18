@@ -50,8 +50,7 @@ public class DialoguesMod {
     public DialoguesMod() {
         migrateLegacyConfig();
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
-            com.dialogues.client.CustomVoiceSoundManager.refreshCustomFiles();
-        }
+            }
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         migrateLegacyRoseloguesConfig();
