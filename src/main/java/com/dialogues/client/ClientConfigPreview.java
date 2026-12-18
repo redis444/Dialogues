@@ -37,6 +37,7 @@ import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = DialoguesMod.MOD_ID, value = Dist.CLIENT)
 public class ClientConfigPreview {
+    private static boolean sliderIsOgg = false;
 
     private static final boolean CONFIGURED_LOADED = ModList.get().isLoaded("configured");
     private static final UUID FALLBACK_UUID = UUID.randomUUID();
