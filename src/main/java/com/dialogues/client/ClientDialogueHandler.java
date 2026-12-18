@@ -92,9 +92,8 @@ public class ClientDialogueHandler {
             double rem = dt;
             while (rem > 0.0 && progressCp < totalCodePoints) {
                 int curIdx = Math.min(totalCodePoints - 1, (int) progressCp);
-                boolean afterEllipsisSpace = curIdx > 0 && isEllipsisAt(curIdx - 1)
-        && Character.isWhitespace(fullText.codePointAt(fullText.offsetByCodePoints(0, curIdx)));
-double mult = isEllipsisAt(curIdx) ? 3.5 : (afterEllipsisSpace ? 4.5 : 1.0);
+                boolean rightAfterEllipsis = curIdx > 0 && isEllipsisAt(curIdx - 1) && !isEllipsisAt(curIdx);
+double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 double effStep = stepMs * mult;
                 double toNext = (Math.floor(progressCp) + 1.0 - progressCp) * effStep;
                 if (rem >= toNext) {
