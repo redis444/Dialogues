@@ -22,7 +22,7 @@ public class DialoguesConfig {
     public static final Client CLIENT;
 
     public enum LanguageMode { AUTO, EN, RU }
-    public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS, CUSTOM }
+    public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS }
     public enum Personality { DEFAULT, OPTIMIST, CYNIC, CAUTIOUS, RECKLESS }
 
     public enum TextAnimationType {
@@ -214,7 +214,6 @@ public class DialoguesConfig {
         public final ForgeConfigSpec.EnumValue<Personality> personality;
 
         public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
-        public final ForgeConfigSpec.ConfigValue<String> customVoiceFile;
         public final ForgeConfigSpec.BooleanValue allowNetworkCustomVoices;
         public final ForgeConfigSpec.DoubleValue voicePitch;
         public final ForgeConfigSpec.DoubleValue voiceVolume;
@@ -264,7 +263,6 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
 
             builder.translation("dialogues.config.category.voice").push("voice");
             voiceType = builder.translation("dialogues.config.voiceType").defineEnum("voiceType", VoiceType.AUTO);
-            customVoiceFile = builder.translation("dialogues.config.customVoiceFile").define("customVoiceFile", "", o -> o instanceof String);
             allowNetworkCustomVoices = builder.translation("dialogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", true);
             voicePitch = builder.translation("dialogues.config.voicePitch").defineInRange("voicePitch", 1.0, 0.0, 1.5);
             voiceVolume = builder.translation("dialogues.config.voiceVolume").defineInRange("voiceVolume", 0.8, 0.0, 2.0);

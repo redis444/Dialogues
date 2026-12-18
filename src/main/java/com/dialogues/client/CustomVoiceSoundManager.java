@@ -187,25 +187,26 @@ public class CustomVoiceSoundManager {
         }
     }
 
-    private static volatile String previewCustomOgg = null;
+    private static volatile String selectedCustomOgg = loadSavedSelection();
 
-    public static String getSelectedCustomFile() {
-        if (previewCustomOgg != null) return sanitizeFileName(previewCustomOgg);
+    private static String loadSavedSelection() {
         try {
-            return sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
-        } catch (Throwable ignored) {
-            return "";
-        }
+            Path p = getSoundsDir().getParent().resolve("selected_voice.txt");
+            if (Files.isRegularFile(p)) return sanitizeFileName(Files.readString(p, StandardCharsets.UTF_8));
+        } catch (Throwable ignored) {}
+        return "";
     }
 
-    public static void setPreviewCustomFile(String fileName) {
-        previewCustomOgg = (fileName == null) ? null : sanitizeFileName(fileName);
+    public static String getSelectedCustomFile() {
+        return sanitizeFileName(selectedCustomOgg);
     }
 
     public static void setSelectedCustomFile(String fileName) {
-        previewCustomOgg = null;
+        selectedCustomOgg = sanitizeFileName(fileName);
         try {
-            DialoguesConfig.CLIENT.customVoiceFile.set(sanitizeFileName(fileName));
+            Path p = getSoundsDir().getParent().resolve("selected_voice.txt");
+            Files.createDirectories(p.getParent());
+            Files.writeString(p, selectedCustomOgg, StandardCharsets.UTF_8);
         } catch (Throwable ignored) {}
     }
 

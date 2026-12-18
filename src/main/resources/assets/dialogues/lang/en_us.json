@@ -79,7 +79,6 @@
     "dialogues.config.enableInMultiplayer":  "Enable in Multiplayer",
     "dialogues.config.languageMode":  "Dialogue Language",
     "dialogues.config.personality":  "Character Personality",
-    "dialogues.config.customVoiceFile":  "Custom Voice File (.ogg)",
     "dialogues.config.voiceType":  "Voice Type",
     "dialogues.config.voicePitch":  "Voice Pitch",
     "dialogues.config.voiceVolume":  "Voice Volume",

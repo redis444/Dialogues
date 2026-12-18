@@ -79,7 +79,6 @@
     "dialogues.config.enableInMultiplayer":  "Включить в сетевой игре",
     "dialogues.config.languageMode":  "Язык реплик",
     "dialogues.config.personality":  "Характер персонажа",
-    "dialogues.config.customVoiceFile":  "\u041a\u0430\u0441\u0442\u043e\u043c\u043d\u044b\u0439 \u0444\u0430\u0439\u043b \u0433\u043e\u043b\u043e\u0441\u0430 (.ogg)",
     "dialogues.config.voiceType":  "Тембр голоса",
     "dialogues.config.voicePitch":  "Высота голоса",
     "dialogues.config.voiceVolume":  "Громкость голоса",

@@ -63,6 +63,10 @@ public class ClientConfigPreview {
     private static int lastCachedHexRgb = 0xFFFFFF;
     private static Button activeFolderButton = null;
     private static AbstractWidget activeVoiceSlider = null;
+    private static Object activeVoiceHolder = null;
+    private static String committedOgg = "";
+    private static String draftOgg = "";
+    private static boolean draftChanged = false;
     private static Object activeVoiceTypeHolder = null;
     private static Object activeCustomVoiceHolder = null;
     private static List<String> cachedVoiceOggs = List.of();
@@ -202,7 +206,12 @@ public class ClientConfigPreview {
     }
 
     @SubscribeEvent
-    public static void onScreenOpening(ScreenEvent.Opening event) { if (!overlays.isEmpty() || activeListHandler != null) clearTrackedState(); } @SubscribeEvent public static void onScreenClosing(ScreenEvent.Closing event) {
+    public static void onScreenOpening(ScreenEvent.Opening event) { if (!overlays.isEmpty() || activeListHandler != null) clearTrackedState(); }
+    @SubscribeEvent public static void onScreenClosing(ScreenEvent.Closing event) {
+        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen()) && draftChanged) {
+            CustomVoiceSoundManager.setSelectedCustomFile(committedOgg);
+            draftChanged = false;
+        }
         if (configScreenClass != null && configScreenClass.isInstance(event.getScreen())) {
             clearTrackedState();
         }
@@ -336,6 +345,10 @@ public class ClientConfigPreview {
                         };
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
+                        activeVoiceHolder = holder;
+                        committedOgg = CustomVoiceSoundManager.getSelectedCustomFile();
+                        draftOgg = committedOgg;
+                        draftChanged = false;
                         event.addListener(folderBtn);
                     } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
@@ -533,6 +546,38 @@ public class ClientConfigPreview {
 
         @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
+        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen()) && activeVoiceSlider != null) {
+            for (GuiEventListener child : event.getScreen().children()) {
+                if (child instanceof Button btn && btn.active && btn.visible && btn.isMouseOver(event.getMouseX(), event.getMouseY())) {
+                    String msg = btn.getMessage().getString().toLowerCase(java.util.Locale.ROOT);
+                    if (msg.equals("save") || msg.equals("apply") || msg.equals("\u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c") || msg.equals("\u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c")) {
+                        if (draftChanged) {
+                            committedOgg = draftOgg;
+                            CustomVoiceSoundManager.setSelectedCustomFile(committedOgg);
+                            draftChanged = false;
+                            if (Minecraft.getInstance().getConnection() != null) {
+                                byte[] b = committedOgg.isEmpty() ? null : CustomVoiceSoundManager.loadLocalOggBytes(committedOgg);
+                                com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
+                            }
+                        }
+                    } else if (msg.contains("reset") || msg.contains("\u0441\u0431\u0440\u043e\u0441")) {
+                        draftOgg = "";
+                        draftChanged = !committedOgg.isEmpty();
+                        CustomVoiceSoundManager.setSelectedCustomFile("");
+                        if (activeVoiceSlider instanceof net.minecraft.client.gui.components.AbstractSliderButton sl) {
+                            try {
+                                java.lang.reflect.Field vf = net.minecraft.client.gui.components.AbstractSliderButton.class.getDeclaredField("value");
+                                vf.setAccessible(true);
+                                vf.setDouble(sl, 0.0);
+                                java.lang.reflect.Method um = net.minecraft.client.gui.components.AbstractSliderButton.class.getDeclaredMethod("updateMessage");
+                                um.setAccessible(true);
+                                um.invoke(sl);
+                            } catch (Throwable ignored) {}
+                        }
+                    }
+                }
+            }
+        }
         if (previewNotesLeft <= 0 || previewSound == null) return;
         if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; }
         if (previewTickCounter <= 0) {
