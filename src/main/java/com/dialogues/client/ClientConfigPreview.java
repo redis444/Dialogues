@@ -166,8 +166,8 @@ public class ClientConfigPreview {
             if (!(vObj instanceof DialoguesConfig.VoiceType vt)) return;
             if (vt != lastWrittenVt) {
                 lastWrittenVt = vt;
-                String targetCustom = (vt == DialoguesConfig.VoiceType.CUSTOM) ? initialCustomOnOpen : "";
-                if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, targetCustom);
+                String targetCustom = (vt == DialoguesConfig.VoiceType.AUTO) ? initialCustomOnOpen : "";
+                
             }
             DialoguesConfig.VoiceType[] constants = new DialoguesConfig.VoiceType[]{
                 DialoguesConfig.VoiceType.AUTO, DialoguesConfig.VoiceType.HARP, DialoguesConfig.VoiceType.FLUTE,
@@ -180,7 +180,7 @@ public class ClientConfigPreview {
             }
             int total = constants.length + cachedVoiceOggs.size();
             int idx = vt.ordinal();
-            if (vt == DialoguesConfig.VoiceType.CUSTOM && !customStr.isEmpty()) {
+            if (vt == DialoguesConfig.VoiceType.AUTO && !customStr.isEmpty()) {
                 int found = cachedVoiceOggs.indexOf(customStr);
                 if (found >= 0) idx = constants.length + found;
             }
@@ -261,14 +261,14 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
-                    if (specVal == DialoguesConfig.CLIENT.customVoiceFile) { activeCustomVoiceHolder = holder; continue; }
+                    
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
                         CustomVoiceSoundManager.invalidateOggCache();
                         List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
                         cachedVoiceOggs = oggs;
                         activeVoiceTypeHolder = holder;
-                        initialCustomOnOpen = CustomVoiceSoundManager.sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
+                        initialCustomOnOpen = CustomVoiceSoundManager.sanitizeFileName(CustomVoiceSoundManager.getSelectedCustomFile());
                         lastWrittenVt = currentEnum;
                         int total = constants.length + oggs.size();
                         String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
@@ -309,17 +309,17 @@ public class ClientConfigPreview {
                                     if (idx < constants.length) {
                                         lastWrittenVt = (DialoguesConfig.VoiceType) constants[idx];
                                         holderSetMethod.invoke(holder, constants[idx]);
-                                        if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, "");
-                                        CustomVoiceSoundManager.setPreviewCustomFile(null);
+                                        
+                                        
                                         if (Minecraft.getInstance().getConnection() != null) {
                                             com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(new byte[0]));
                                         }
                                     } else {
                                         String chosen = oggs.get(idx - constants.length);
-                                        lastWrittenVt = DialoguesConfig.VoiceType.CUSTOM;
-                                        holderSetMethod.invoke(holder, DialoguesConfig.VoiceType.CUSTOM);
-                                        if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, chosen);
-                                        CustomVoiceSoundManager.setPreviewCustomFile(chosen);
+                                        lastWrittenVt = DialoguesConfig.VoiceType.AUTO;
+                                        holderSetMethod.invoke(holder, DialoguesConfig.VoiceType.AUTO);
+                                        
+                                        
                                         if (Minecraft.getInstance().getConnection() != null) {
                                             byte[] b = CustomVoiceSoundManager.loadLocalOggBytes(chosen);
                                             com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
