@@ -155,15 +155,6 @@ public class ClientConfigPreview {
         try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
 
-    private static void applyOggToRuntime(String fileName) {
-        String clean = (fileName == null) ? "" : fileName;
-        CustomVoiceSoundManager.setSelectedCustomFile(clean);
-        if (Minecraft.getInstance().getConnection() != null) {
-            byte[] b = clean.isEmpty() ? null : CustomVoiceSoundManager.loadLocalOggBytes(clean);
-            com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
-        }
-    }
-
     private static void clearTrackedState() {
         overlays.clear();
         trackedScreenRef = null; activeListHandler = null;
@@ -504,55 +495,6 @@ public class ClientConfigPreview {
 
         @SubscribeEvent
     public static void onMouseReleased(ScreenEvent.MouseButtonReleased.Post event) {
-        if (configScreenClass != null && configScreenClass.isInstance(event.getScreen()) && activeVoiceSlider != null) {
-            Minecraft mc = Minecraft.getInstance();
-            for (GuiEventListener child : event.getScreen().children()) {
-                if (child instanceof Button btn && btn.active && btn.visible && btn.isMouseOver(event.getMouseX(), event.getMouseY())) {
-                    String msg = btn.getMessage().getString().toLowerCase(Locale.ROOT);
-                    if (msg.contains("apply") || msg.contains("done") || msg.contains("save") || msg.contains("\u043f\u0440\u0438\u043c\u0435\u043d\u0438\u0442\u044c") || msg.contains("\u0433\u043e\u0442\u043e\u0432\u043e")) {
-                        if (oggDirty) {
-                            savedOggBeforeEdit = pendingOggSelection;
-                            applyOggToRuntime(savedOggBeforeEdit);
-                            oggDirty = false;
-                        }
-                    } else if (msg.contains("undo") || msg.contains("\u043e\u0442\u043c\u0435\u043d")) { pendingOggSelection = savedOggBeforeEdit; oggDirty = false; applyOggToRuntime(savedOggBeforeEdit); event.getScreen().init(mc, event.getScreen().width, event.getScreen().height); } else if (msg.contains("reset") || msg.contains("\u0441\u0431\u0440\u043e\u0441")) {
-                        pendingOggSelection = "";
-                        oggDirty = !savedOggBeforeEdit.isEmpty();
-                        applyOggToRuntime("");
-                        event.getScreen().init(mc, event.getScreen().width, event.getScreen().height);
-                    }
-                }
-            }
-            if (activeVoiceHolder != null && holderGetMethod != null) {
-                try {
-                    Object hv = holderGetMethod.invoke(activeVoiceHolder);
-                    if (hv instanceof Enum<?> ev && ev.ordinal() == 0 && oggDirty && !activeVoiceSlider.isMouseOver(event.getMouseX(), event.getMouseY())) {
-                        int sy = activeVoiceSlider.getY();
-                        if (event.getMouseY() >= sy && event.getMouseY() <= sy + activeVoiceSlider.getHeight() && event.getMouseX() > activeVoiceSlider.getX() + activeVoiceSlider.getWidth()) {
-                            pendingOggSelection = savedOggBeforeEdit;
-                            oggDirty = false;
-                            applyOggToRuntime(savedOggBeforeEdit);
-                            event.getScreen().init(mc, event.getScreen().width, event.getScreen().height);
-                        }
-                    }
-                } catch (Exception ignored) {}
-            }
-        }
-        if (overlays.isEmpty() || holderGetMethod == null) return; if (trackedScreenRef == null || trackedScreenRef.get() != event.getScreen()) { clearTrackedState(); return; }
-        for (TrackedOverlay ov : overlays) {
-            if (ov.overlay().visible && ov.overlay() instanceof ForgeSlider fs) {
-                try {
-                    Object val = holderGetMethod.invoke(ov.holder());
-                    if (val instanceof Enum<?> e && fs.getValueInt() != e.ordinal()) fs.setValue(e.ordinal());
-                    else if (val instanceof Number n && Math.abs(fs.getValue() - n.doubleValue()) > 0.0001) fs.setValue(n.doubleValue());
-                } catch (Exception ignored) {}
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
         if (previewNotesLeft <= 0 || previewSound == null) return;
         if (previewVolume <= 0.001f) { previewNotesLeft = 0; return; }
         if (previewTickCounter <= 0) {
