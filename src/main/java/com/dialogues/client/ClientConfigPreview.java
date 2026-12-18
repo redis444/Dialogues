@@ -155,6 +155,44 @@ public class ClientConfigPreview {
         try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
 
+    private static void syncVoiceSliderFromHolders() {
+        if (!(activeVoiceSlider instanceof net.minecraft.client.gui.components.AbstractSliderButton sl) || activeVoiceTypeHolder == null || holderGetMethod == null) return;
+        try {
+            Object vObj = holderGetMethod.invoke(activeVoiceTypeHolder);
+            if (!(vObj instanceof DialoguesConfig.VoiceType vt)) return;
+            if (vt != lastWrittenVt) {
+                lastWrittenVt = vt;
+                String targetCustom = (vt == DialoguesConfig.VoiceType.CUSTOM) ? initialCustomOnOpen : "";
+                if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, targetCustom);
+            }
+            DialoguesConfig.VoiceType[] constants = new DialoguesConfig.VoiceType[]{
+                DialoguesConfig.VoiceType.AUTO, DialoguesConfig.VoiceType.HARP, DialoguesConfig.VoiceType.FLUTE,
+                DialoguesConfig.VoiceType.GUITAR, DialoguesConfig.VoiceType.XYLOPHONE, DialoguesConfig.VoiceType.BANJO, DialoguesConfig.VoiceType.BASS
+            };
+            String customStr = "";
+            if (activeCustomVoiceHolder != null) {
+                Object cObj = holderGetMethod.invoke(activeCustomVoiceHolder);
+                if (cObj instanceof String s) customStr = CustomVoiceSoundManager.sanitizeFileName(s);
+            }
+            int total = constants.length + cachedVoiceOggs.size();
+            int idx = vt.ordinal();
+            if (vt == DialoguesConfig.VoiceType.CUSTOM && !customStr.isEmpty()) {
+                int found = cachedVoiceOggs.indexOf(customStr);
+                if (found >= 0) idx = constants.length + found;
+            }
+            double targetNorm = total <= 1 ? 0.0 : (double) Math.min(idx, total - 1) / (double) (total - 1);
+            java.lang.reflect.Field vf = net.minecraft.client.gui.components.AbstractSliderButton.class.getDeclaredField("value");
+            vf.setAccessible(true);
+            if (Math.abs(vf.getDouble(sl) - targetNorm) > 1e-4) {
+                vf.setDouble(sl, targetNorm);
+                java.lang.reflect.Method um = net.minecraft.client.gui.components.AbstractSliderButton.class.getDeclaredMethod("updateMessage");
+                um.setAccessible(true);
+                um.invoke(sl);
+            }
+            CustomVoiceSoundManager.setPreviewCustomFile(customStr.isEmpty() ? null : customStr);
+        } catch (Throwable ignored) {}
+    }
+
     private static void clearTrackedState() {
         overlays.clear();
         trackedScreenRef = null; activeListHandler = null;
@@ -260,7 +298,7 @@ public class ClientConfigPreview {
                                 int idx = getIdx();
                                 try {
                                     if (idx < constants.length) {
-                                        lastWrittenVt = constants[idx];
+                                        lastWrittenVt = (DialoguesConfig.VoiceType) constants[idx];
                                         holderSetMethod.invoke(holder, constants[idx]);
                                         if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, "");
                                         CustomVoiceSoundManager.setPreviewCustomFile(null);
@@ -320,7 +358,7 @@ public class ClientConfigPreview {
                                 @Override
                                 protected void applyValue() {
                                     int idx = Math.max(0, Math.min(constants.length - 1, this.getValueInt()));
-                                    try { lastWrittenVt = constants[idx];
+                                    try { lastWrittenVt = (DialoguesConfig.VoiceType) constants[idx];
                                         holderSetMethod.invoke(holder, constants[idx]); } catch (Exception ignored) {}
                                 }
                             };
