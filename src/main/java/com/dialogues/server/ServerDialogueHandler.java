@@ -237,7 +237,7 @@ public class ServerDialogueHandler {
     }
 
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
-        if (sender == null || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
+        if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
         boolean valid = com.dialogues.client.CustomVoiceSoundManager.isValidOggHeader(oggData);
         byte[] payload = valid ? oggData : new byte[0];

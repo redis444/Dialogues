@@ -102,6 +102,7 @@ public class DialoguesConfig {
         public final ForgeConfigSpec.IntValue replyDelayMinMs;
         public final ForgeConfigSpec.IntValue replyDelayMaxMs;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
+        public final ForgeConfigSpec.BooleanValue allowCustomVoicesOnServer;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> valuableOres;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> bossEntities;
 
@@ -124,6 +125,7 @@ public class DialoguesConfig {
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
+            allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", true);
             valuableOres = builder.translation("dialogues.config.valuableOres").defineListAllowEmpty("valuableOres",
                     List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
                     o -> o instanceof String);
@@ -213,7 +215,6 @@ public class DialoguesConfig {
 
         public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
         public final ForgeConfigSpec.BooleanValue allowNetworkCustomVoices;
-        public final ForgeConfigSpec.BooleanValue notifyCustomVoices;
         public final ForgeConfigSpec.DoubleValue voicePitch;
         public final ForgeConfigSpec.DoubleValue voiceVolume;
         public final ForgeConfigSpec.IntValue typingSpeedTicks;
@@ -263,7 +264,6 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
             builder.translation("dialogues.config.category.voice").push("voice");
             voiceType = builder.translation("dialogues.config.voiceType").defineEnum("voiceType", VoiceType.AUTO);
             allowNetworkCustomVoices = builder.translation("dialogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", true);
-            notifyCustomVoices = builder.translation("dialogues.config.notifyCustomVoices").define("notifyCustomVoices", true);
             voicePitch = builder.translation("dialogues.config.voicePitch").defineInRange("voicePitch", 1.0, 0.0, 1.5);
             voiceVolume = builder.translation("dialogues.config.voiceVolume").defineInRange("voiceVolume", 0.8, 0.0, 2.0);
             typingSpeedTicks = builder.translation("dialogues.config.typingSpeedTicks").defineInRange("typingSpeedTicks", 1, 1, 10);
