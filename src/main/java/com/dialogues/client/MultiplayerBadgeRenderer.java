@@ -29,7 +29,6 @@ public class MultiplayerBadgeRenderer {
     private static Field modDataField = null;
     private static Method modsMapMethod = null;
 
-    @SuppressWarnings("unchecked")
     private static boolean serverHasDialogues(ServerData data) {
         if (data == null || data.forgeData == null) return false;
         ExtendedServerListData ext = data.forgeData;
@@ -86,8 +85,13 @@ public class MultiplayerBadgeRenderer {
         List<ServerSelectionList.Entry> entries = serverList.children();
         for (int i = 0; i < entries.size(); i++) {
             ServerSelectionList.Entry entry = entries.get(i);
-            if (!(entry instanceof ServerSelectionList.OnlineServerEntry onlineEntry)) continue;
-            if (!serverHasDialogues(onlineEntry.getServerData())) continue;
+            boolean showBadge = false;
+            if (entry instanceof ServerSelectionList.OnlineServerEntry onlineEntry) {
+                showBadge = serverHasDialogues(onlineEntry.getServerData());
+            } else if (entry instanceof ServerSelectionList.NetworkServerEntry) {
+                showBadge = true;
+            }
+            if (!showBadge) continue;
 
             int rowTop = listTop + 4 - scroll + i * 36;
             int rowBottom = rowTop + 36;
