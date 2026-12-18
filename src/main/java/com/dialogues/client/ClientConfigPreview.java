@@ -154,6 +154,15 @@ public class ClientConfigPreview {
         try { return Integer.parseInt(clean, 16) & 0xFFFFFF; } catch (NumberFormatException e) { return fallback; }
     }
 
+    private static void applyOggToRuntime(String fileName) {
+        String clean = (fileName == null) ? "" : fileName;
+        CustomVoiceSoundManager.setSelectedCustomFile(clean);
+        if (Minecraft.getInstance().getConnection() != null) {
+            byte[] b = clean.isEmpty() ? null : CustomVoiceSoundManager.loadLocalOggBytes(clean);
+            com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
+        }
+    }
+
     private static void clearTrackedState() {
         overlays.clear();
         trackedScreenRef = null; activeListHandler = null;
