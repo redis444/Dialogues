@@ -5,29 +5,54 @@ import com.dialogues.config.DialoguesConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.ExtendedServerListData;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.ExtendedServerListData;
-import net.minecraftforge.network.NetworkHooks;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = DialoguesMod.MOD_ID, value = Dist.CLIENT)
 public class MultiplayerBadgeRenderer {
 
+    private static boolean reflectChecked = false;
+    private static Method modDataMethod = null;
+    private static Field modDataField = null;
+    private static Method modsMapMethod = null;
+
+    @SuppressWarnings("unchecked")
     private static boolean serverHasDialogues(ServerData data) {
-        if (data == null) return false;
-        ExtendedServerListData ext = NetworkHooks.getServerData(data);
-        if (ext == null || ext.modData == null) return false;
-        return ext.modData.mods().containsKey(DialoguesMod.MOD_ID);
+        if (data == null || data.forgeData == null) return false;
+        ExtendedServerListData ext = data.forgeData;
+        try {
+            if (!reflectChecked) {
+                reflectChecked = true;
+                try {
+                    modDataMethod = ExtendedServerListData.class.getMethod("modData");
+                } catch (NoSuchMethodException e) {
+                    modDataField = ExtendedServerListData.class.getField("modData");
+                }
+            }
+            Object pingData = (modDataMethod != null) ? modDataMethod.invoke(ext) : (modDataField != null ? modDataField.get(ext) : null);
+            if (pingData == null) return false;
+            if (modsMapMethod == null) {
+                modsMapMethod = pingData.getClass().getMethod("mods");
+            }
+            Object modsObj = modsMapMethod.invoke(pingData);
+            if (modsObj instanceof Map<?, ?> map) {
+                return map.containsKey(DialoguesMod.MOD_ID);
+            }
+        } catch (Throwable ignored) {}
+        return false;
     }
 
     @SubscribeEvent
@@ -53,6 +78,7 @@ public class MultiplayerBadgeRenderer {
         int listBottom = serverList.getBottom();
         int rowLeft = serverList.getRowLeft();
         int rowWidth = serverList.getRowWidth();
+        int scroll = (int) serverList.getScrollAmount();
 
         Component badge = Component.translatable("dialogues.gui.server_badge").withStyle(ChatFormatting.GOLD);
         int badgeW = mc.font.width(badge);
@@ -63,7 +89,7 @@ public class MultiplayerBadgeRenderer {
             if (!(entry instanceof ServerSelectionList.OnlineServerEntry onlineEntry)) continue;
             if (!serverHasDialogues(onlineEntry.getServerData())) continue;
 
-            int rowTop = serverList.getRowTop(i);
+            int rowTop = listTop + 4 - scroll + i * 36;
             int rowBottom = rowTop + 36;
             if (rowBottom < listTop || rowTop > listBottom) continue;
 
