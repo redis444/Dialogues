@@ -63,10 +63,11 @@ public class ClientConfigPreview {
     private static int lastCachedHexRgb = 0xFFFFFF;
     private static Button activeFolderButton = null;
     private static AbstractWidget activeVoiceSlider = null;
-    private static Object activeVoiceHolder = null;
-    private static String savedOggBeforeEdit = "";
-    private static String pendingOggSelection = "";
-    private static boolean oggDirty = false;
+    private static Object activeVoiceTypeHolder = null;
+    private static Object activeCustomVoiceHolder = null;
+    private static List<String> cachedVoiceOggs = List.of();
+    private static DialoguesConfig.VoiceType lastWrittenVt = null;
+    private static String initialCustomOnOpen = "";
     private static AbstractWidget activeColorWidget = null;
     private static Object activeColorHolder = null;
     private static long voiceCooldownMs = 0L;
@@ -222,9 +223,15 @@ public class ClientConfigPreview {
                     AbstractWidget mainW = findMainWidget(item);
                     if (mainW == null) continue;
 
+                    if (specVal == DialoguesConfig.CLIENT.customVoiceFile) { activeCustomVoiceHolder = holder; continue; }
                     if (current instanceof DialoguesConfig.VoiceType currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
+                        CustomVoiceSoundManager.invalidateOggCache();
                         List<String> oggs = CustomVoiceSoundManager.listLocalOggFiles();
+                        cachedVoiceOggs = oggs;
+                        activeVoiceTypeHolder = holder;
+                        initialCustomOnOpen = CustomVoiceSoundManager.sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
+                        lastWrittenVt = currentEnum;
                         int total = constants.length + oggs.size();
                         String curCustom = CustomVoiceSoundManager.getSelectedCustomFile();
                         int initIdx = currentEnum.ordinal();
@@ -262,19 +269,22 @@ public class ClientConfigPreview {
                                 int idx = getIdx();
                                 try {
                                     if (idx < constants.length) {
+                                        lastWrittenVt = constants[idx];
                                         holderSetMethod.invoke(holder, constants[idx]);
-                                        pendingOggSelection = "";
-                                        oggDirty = !savedOggBeforeEdit.isEmpty();
-                                        applyOggToRuntime("");
+                                        if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, "");
+                                        CustomVoiceSoundManager.setPreviewCustomFile(null);
+                                        if (Minecraft.getInstance().getConnection() != null) {
+                                            com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(new byte[0]));
+                                        }
                                     } else {
                                         String chosen = oggs.get(idx - constants.length);
-                                        pendingOggSelection = chosen;
-                                        oggDirty = !chosen.equals(savedOggBeforeEdit);
-                                        applyOggToRuntime(chosen);
-                                        Object curVal = holderGetMethod.invoke(holder);
-                                        if (constants.length > 1 && curVal == constants[0]) {
-                                            holderSetMethod.invoke(holder, constants[1]);
-                                            holderSetMethod.invoke(holder, constants[0]);
+                                        lastWrittenVt = DialoguesConfig.VoiceType.CUSTOM;
+                                        holderSetMethod.invoke(holder, DialoguesConfig.VoiceType.CUSTOM);
+                                        if (activeCustomVoiceHolder != null) holderSetMethod.invoke(activeCustomVoiceHolder, chosen);
+                                        CustomVoiceSoundManager.setPreviewCustomFile(chosen);
+                                        if (Minecraft.getInstance().getConnection() != null) {
+                                            byte[] b = CustomVoiceSoundManager.loadLocalOggBytes(chosen);
+                                            com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(b != null ? b : new byte[0]));
                                         }
                                     }
                                 } catch (Exception ignored) {}
@@ -297,10 +307,6 @@ public class ClientConfigPreview {
                         };
                         activeFolderButton = folderBtn;
                         activeVoiceSlider = slider;
-                        activeVoiceHolder = holder;
-                        savedOggBeforeEdit = CustomVoiceSoundManager.getSelectedCustomFile();
-                        pendingOggSelection = savedOggBeforeEdit;
-                        oggDirty = false;
                         event.addListener(folderBtn);
                     } else if (current instanceof Enum<?> currentEnum) {
                         Enum<?>[] constants = currentEnum.getDeclaringClass().getEnumConstants();
@@ -323,7 +329,8 @@ public class ClientConfigPreview {
                                 @Override
                                 protected void applyValue() {
                                     int idx = Math.max(0, Math.min(constants.length - 1, this.getValueInt()));
-                                    try { holderSetMethod.invoke(holder, constants[idx]); } catch (Exception ignored) {}
+                                    try { lastWrittenVt = constants[idx];
+                                        holderSetMethod.invoke(holder, constants[idx]); } catch (Exception ignored) {}
                                 }
                             };
                             event.addListener(slider);
@@ -404,6 +411,7 @@ public class ClientConfigPreview {
                 lastVisibleY = y;
             }
         }
+        if (activeVoiceSlider != null) syncVoiceSliderFromHolders();
         if (activeFolderButton != null && activeVoiceSlider != null) {
             activeFolderButton.setX(activeVoiceSlider.getX() - 24);
             activeFolderButton.setY(activeVoiceSlider.getY());

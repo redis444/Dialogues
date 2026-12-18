@@ -187,14 +187,26 @@ public class CustomVoiceSoundManager {
         }
     }
 
-    private static volatile String selectedCustomOgg = "";
+    private static volatile String previewCustomOgg = null;
 
     public static String getSelectedCustomFile() {
-        return sanitizeFileName(selectedCustomOgg);
+        if (previewCustomOgg != null) return sanitizeFileName(previewCustomOgg);
+        try {
+            return sanitizeFileName(DialoguesConfig.CLIENT.customVoiceFile.get());
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static void setPreviewCustomFile(String fileName) {
+        previewCustomOgg = (fileName == null) ? null : sanitizeFileName(fileName);
     }
 
     public static void setSelectedCustomFile(String fileName) {
-        selectedCustomOgg = sanitizeFileName(fileName);
+        previewCustomOgg = null;
+        try {
+            DialoguesConfig.CLIENT.customVoiceFile.set(sanitizeFileName(fileName));
+        } catch (Throwable ignored) {}
     }
 
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
