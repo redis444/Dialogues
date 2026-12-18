@@ -446,7 +446,6 @@
     "dialogues.gui.server_badge.tip1":  "Dialogues! is installed on this server (players may use custom .ogg voices).",
     "dialogues.gui.server_badge.tip2":  "You can disable other players' custom sounds in Mod Config -> Voice.",
     "dialogues.config.allowNetworkCustomVoices":  "Allow Custom Player Voices",
-    "dialogues.gui.preview_voice":  "▶ Voice",
     "dialogues.config.trigger.equip_item":  "Equipping Armor / Gear",
     "dialogues.config.trigger.equip_item_default":  "Equipping Armor / Gear (default)",
     "dialogues.config.trigger.equip_item_optimist":  "Equipping Armor / Gear (optimist)",
@@ -506,7 +505,5 @@
     "dialogues.config.trigger.thought_hostile":  "Thoughts: Hostile Mob",
     "key.dialogues.thought": "Thoughts",
     "dialogues.thoughts.label":  "Thoughts?",
-    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Speak Underwater",
-    "dialogues.gui.custom_sounds":  "Custom Sounds (.ogg only)",
-    "dialogues.gui.custom_sounds.desc":  "Drop short .ogg files here and pick them in Voice Type."
+    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Speak Underwater"
 }

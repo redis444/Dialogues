@@ -446,7 +446,6 @@
     "dialogues.gui.server_badge.tip1":  "\u041d\u0430 \u044d\u0442\u043e\u043c \u0441\u0435\u0440\u0432\u0435\u0440\u0435 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d Dialogues! (\u0432\u043e\u0437\u043c\u043e\u0436\u043d\u044b \u043a\u0430\u0441\u0442\u043e\u043c\u043d\u044b\u0435 .ogg \u0433\u043e\u043b\u043e\u0441\u0430 \u0438\u0433\u0440\u043e\u043a\u043e\u0432).",
     "dialogues.gui.server_badge.tip2":  "\u041e\u0442\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0447\u0443\u0436\u0438\u0435 \u043a\u0430\u0441\u0442\u043e\u043c\u043d\u044b\u0435 \u0437\u0432\u0443\u043a\u0438 \u043c\u043e\u0436\u043d\u043e \u0432 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445 \u043c\u043e\u0434\u0430 (\u0413\u043e\u043b\u043e\u0441).",
     "dialogues.config.allowNetworkCustomVoices":  "Разрешить кастомные голоса игроков",
-    "dialogues.gui.preview_voice":  "▶ Голос",
     "dialogues.config.trigger.equip_item":  "Надевание брони / снаряжения",
     "dialogues.config.trigger.equip_item_default":  "Надевание брони / снаряжения (default)",
     "dialogues.config.trigger.equip_item_optimist":  "Надевание брони / снаряжения (optimist)",
@@ -506,7 +505,5 @@
     "dialogues.config.trigger.thought_hostile":  "\\u041c\\u044b\\u0441\\u043b\\u0438: \\u0412\\u0440\\u0430\\u0436\\u0434\\u0435\\u0431\\u043d\\u044b\\u0439 \\u043c\\u043e\\u0431",
     "key.dialogues.thought": "\u041c\u044b\u0441\u043b\u0438",
     "dialogues.thoughts.label": "\u041c\u044b\u0441\u043b\u0438?",
-    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "\\u0420\\u0435\\u0447\\u044c \\u043f\\u043e\\u0434 \\u0432\\u043e\\u0434\\u043e\\u0439",
-    "dialogues.gui.custom_sounds":  "Custom Sounds (.ogg only)",
-    "dialogues.gui.custom_sounds.desc":  "\\u041a\\u0438\\u0434\\u0430\\u0439\\u0442\\u0435 \\u043a\\u043e\\u0440\\u043e\\u0442\\u043a\\u0438\\u0435 .ogg \\u0444\\u0430\\u0439\\u043b\\u044b \\u0441\\u044e\\u0434\\u0430 \\u0438 \\u0432\\u044b\\u0431\\u0438\\u0440\\u0430\\u0439\\u0442\\u0435 \\u0432 Voice Type."
+    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "\\u0420\\u0435\\u0447\\u044c \\u043f\\u043e\\u0434 \\u0432\\u043e\\u0434\\u043e\\u0439"
 }

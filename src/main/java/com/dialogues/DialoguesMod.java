@@ -19,38 +19,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 public class DialoguesMod {
     public static final String MOD_ID = "dialogues";
 
-        private static void migrateLegacyConfig() {
-        try {
-            java.nio.file.Path cfgDir = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get();
-            for (String type : new String[]{"client", "common"}) {
-                java.nio.file.Path oldFile = cfgDir.resolve("roselogues-" + type + ".toml");
-                java.nio.file.Path newFile = cfgDir.resolve("dialogues-" + type + ".toml");
-                if (java.nio.file.Files.isRegularFile(oldFile) && !java.nio.file.Files.exists(newFile)) {
-                    java.nio.file.Files.copy(oldFile, newFile);
-                }
-            }
-            java.nio.file.Path oldSounds = cfgDir.resolve("roselogues").resolve("sounds");
-            java.nio.file.Path newSounds = cfgDir.resolve("dialogues").resolve("sounds");
-            if (java.nio.file.Files.isDirectory(oldSounds)) {
-                java.nio.file.Files.createDirectories(newSounds);
-                try (java.util.stream.Stream<java.nio.file.Path> st = java.nio.file.Files.list(oldSounds)) {
-                    st.filter(java.nio.file.Files::isRegularFile).forEach(src -> {
-                        try {
-                            java.nio.file.Path dst = newSounds.resolve(src.getFileName().toString());
-                            if (!java.nio.file.Files.exists(dst)) {
-                                java.nio.file.Files.copy(src, dst);
-                            }
-                        } catch (Exception ignored) {}
-                    });
-                }
-            }
-        } catch (Exception ignored) {}
-    }
-
-    public DialoguesMod() {
-        migrateLegacyConfig();
-        if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
-            }
+        public DialoguesMod() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         migrateLegacyRoseloguesConfig();
