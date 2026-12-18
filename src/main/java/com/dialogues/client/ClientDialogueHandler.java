@@ -139,16 +139,6 @@ public class ClientDialogueHandler {
         }
 
         private void ensureCache(int rgb, long nowMs) {
-            if (interrupted && interruptedText != null) {
-                if (cachedLen != -2 || cachedColor != rgb) {
-                    cachedLen = -2;
-                    cachedColor = rgb;
-                    cachedComp = Component.literal(interruptedText).withStyle(Style.EMPTY.withColor(rgb));
-                    cachedWorldLines = null;
-                    cachedOwnLines = null;
-                }
-                return;
-            }
             int cpLen = getCurrentVisibleCodePoints(nowMs);
             DialoguesConfig.TextAnimationType anim = DialoguesConfig.CLIENT.getTextAnimation();
             if (cpLen != cachedLen || rgb != cachedColor || anim != cachedAnim) {
