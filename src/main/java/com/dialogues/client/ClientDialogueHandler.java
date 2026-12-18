@@ -197,7 +197,7 @@ public class ClientDialogueHandler {
         Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
         while (it.hasNext()) {
             ActiveDialogue dlg = it.next().getValue();
-            if (!dlg.interrupted && dlg.priority < 3 && dlg.isTyping(nowMs)) {
+            if (!dlg.interrupted && dlg.priority == 1 && dlg.isTyping(nowMs)) {
                 Player sp = mc.level.getPlayerByUUID(dlg.speakerId);
                 if (sp != null && sp.hurtTime > 0) {
                     dlg.interruptNow(nowMs);

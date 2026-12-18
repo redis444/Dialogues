@@ -845,7 +845,7 @@ public class ServerDialogueHandler {
                         Integer curThirst = getServerThirstLevel(p);
                         if (curThirst != null) {
                             Integer prevThirst = LAST_PLAYER_THIRST.put(pid, curThirst);
-                            if (prevThirst != null && curThirst > prevThirst && !p.isUsingItem() && p.getMainHandItem().isEmpty()) { LAST_HAND_DRINK_MS.put(pid, System.currentTimeMillis()); tryTriggerDialogue(p, "hand"); } else if (prevThirst != null && prevThirst > 6 && curThirst <= 6) { tryTriggerDialogue(p, "thirst"); }
+                            if (p.tickCount >= 40 && prevThirst != null && curThirst > prevThirst && !p.isUsingItem() && p.getMainHandItem().isEmpty()) { LAST_HAND_DRINK_MS.put(pid, System.currentTimeMillis()); tryTriggerDialogue(p, "hand"); } else if (prevThirst != null && prevThirst > 6 && curThirst <= 6) { tryTriggerDialogue(p, "thirst"); }
                         }
                     }
                 }
