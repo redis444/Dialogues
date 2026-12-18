@@ -64,7 +64,11 @@ public class CustomVoiceSoundManager {
     }
 
     public static void openSoundsFolder() {
-        Util.getPlatform().openUri(getSoundsDir().toUri());
+        Path dir = getSoundsDir();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.keyboardHandler != null) {
+            mc.keyboardHandler.setClipboard(dir.toAbsolutePath().toString());
+        }
     }
 
     public static String sanitizeFileName(String raw) {
@@ -168,16 +172,14 @@ public class CustomVoiceSoundManager {
         }
     }
 
-    private static volatile String selectedCustomOgg = java.util.prefs.Preferences.userRoot().node("dialogues_mod_v1").get("custom_ogg", "");
+    private static volatile String selectedCustomOgg = "";
 
     public static String getSelectedCustomFile() {
         return sanitizeFileName(selectedCustomOgg);
     }
 
     public static void setSelectedCustomFile(String fileName) {
-        String clean = sanitizeFileName(fileName);
-        selectedCustomOgg = clean;
-        try { java.util.prefs.Preferences.userRoot().node("dialogues_mod_v1").put("custom_ogg", clean); } catch (Exception ignored) {}
+        selectedCustomOgg = sanitizeFileName(fileName);
     }
 
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
