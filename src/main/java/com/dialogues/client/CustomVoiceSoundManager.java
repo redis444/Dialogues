@@ -240,12 +240,65 @@ public class CustomVoiceSoundManager {
         public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    return new OggAudioStream(new ByteArrayInputStream(oggBytes));
+                    return new NoteBlockLengthAudioStream(new OggAudioStream(new ByteArrayInputStream(oggBytes)));
                 } catch (Exception e) {
                     LOGGER.warn("Dialogues!: failed to stream custom ogg", e);
                     return new EmptyAudioStream();
                 }
             }, Util.backgroundExecutor());
+        }
+    }
+
+    private static final class NoteBlockLengthAudioStream implements AudioStream {
+        private final AudioStream delegate;
+        private final AudioFormat format;
+        private final int maxBytes;
+        private int bytesRead = 0;
+
+        NoteBlockLengthAudioStream(AudioStream delegate) {
+            this.delegate = delegate;
+            this.format = delegate.getFormat();
+            int frameSize = Math.max(2, format.getFrameSize());
+            float sampleRate = format.getSampleRate() > 0 ? format.getSampleRate() : 44100f;
+            int rawLimit = (int) (sampleRate * frameSize * 0.22f);
+            this.maxBytes = Math.max(frameSize, (rawLimit / frameSize) * frameSize);
+        }
+
+        @Override
+        public AudioFormat getFormat() {
+            return format;
+        }
+
+        @Override
+        public ByteBuffer read(int size) throws IOException {
+            int rem = maxBytes - bytesRead;
+            if (rem <= 0) {
+                return BufferUtils.createByteBuffer(0);
+            }
+            ByteBuffer buf = delegate.read(Math.min(size, rem));
+            if (buf.remaining() > rem) {
+                buf.limit(buf.position() + rem);
+            }
+            int take = buf.remaining();
+            int fadeWindow = Math.max(2, maxBytes / 6);
+            int fadeStart = maxBytes - fadeWindow;
+            if (bytesRead + take > fadeStart && take >= 2) {
+                for (int i = 0; i + 1 < take; i += 2) {
+                    int pos = bytesRead + i;
+                    if (pos > fadeStart) {
+                        float gain = Math.max(0.0f, 1.0f - (float) (pos - fadeStart) / fadeWindow);
+                        short sample = buf.getShort(buf.position() + i);
+                        buf.putShort(buf.position() + i, (short) (sample * gain));
+                    }
+                }
+            }
+            bytesRead += take;
+            return buf;
+        }
+
+        @Override
+        public void close() throws IOException {
+            delegate.close();
         }
     }
 

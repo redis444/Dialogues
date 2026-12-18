@@ -500,7 +500,7 @@
     "dialogues.config.customThoughtEntityPhrases":  "Custom Entity Thoughts",
     "dialogues.config.customThoughtItemPhrases":  "Custom Item Thoughts",
     "dialogues.config.trigger.thought_hostile":  "Thoughts: Hostile Mob",
-    "key.dialogues.thought":  "Thoughts? (Inspect Item)",
+    "key.dialogues.thought": "Thoughts",
     "dialogues.thoughts.label":  "Thoughts?",
     "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Speak Underwater",
     "dialogues.gui.custom_sounds":  "Custom Sounds (.ogg only)",
