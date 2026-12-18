@@ -224,6 +224,9 @@ public class WorldDialogueRenderer {
                 int textW = font.width(label);
                 int tx = (int) thoughtScreenX - (textW / 2) + (allowed ? 0 : 7);
                 int ty = (int) thoughtScreenY - 4;
+if (looked instanceof net.minecraft.world.entity.player.Player && ClientDialogueHandler.hasActiveDialogue(looked.getUUID())) {
+    ty -= 18;
+}
                 if (!allowed) {
                     guiGraphics.pose().pushPose();
                     guiGraphics.pose().translate(tx - 13, ty - 2, 0.0f);
