@@ -237,7 +237,7 @@ public class ServerDialogueHandler {
     }
 
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
-        if (sender == null || !canTrigger(sender, "custom_sound_sync", 1000L)) return;
+        if (sender == null || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
         boolean valid = com.dialogues.client.CustomVoiceSoundManager.isValidOggHeader(oggData);
         byte[] payload = valid ? oggData : new byte[0];
@@ -342,6 +342,43 @@ public class ServerDialogueHandler {
             }
         }
     }
+    public static boolean forceTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
+        if (sender == null || key == null || key.isBlank()) return false;
+        ServerLevel level = sender.serverLevel();
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) return false;
+        double radius = DialoguesConfig.COMMON.hearRadius.get();
+        double radiusSq = radius * radius;
+        PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
+        int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
+        ServerBroadcastPacket packet = new ServerBroadcastPacket(key.trim(), sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex);
+        for (ServerPlayer p : players) {
+            if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
+                ModNetwork.sendToPlayer(p, packet);
+            }
+        }
+        return true;
+    }
+
+    public static boolean forceTriggerCustomText(ServerPlayer sender, String rawText) {
+        if (sender == null || rawText == null || rawText.isBlank()) return false;
+        String clean = rawText.trim();
+        if (clean.length() > 240) clean = clean.substring(0, 240);
+        ServerLevel level = sender.serverLevel();
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) return false;
+        double radius = DialoguesConfig.COMMON.hearRadius.get();
+        double radiusSq = radius * radius;
+        PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
+        ServerBroadcastPacket packet = new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, clean, null, 0);
+        for (ServerPlayer p : players) {
+            if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
+                ModNetwork.sendToPlayer(p, packet);
+            }
+        }
+        return true;
+    }
+
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
         tryTriggerDialogue(sender, key, null);
     }

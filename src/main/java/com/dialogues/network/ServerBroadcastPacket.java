@@ -35,7 +35,7 @@ public class ServerBroadcastPacket {
         buf.writeUUID(msg.speakerUuid);
         buf.writeUtf(msg.voiceType, 32);
         buf.writeFloat(msg.voicePitch);
-        buf.writeUtf(msg.personality, 32);
+        buf.writeUtf(msg.personality, 256);
         buf.writeBoolean(msg.targetId != null);
         if (msg.targetId != null) {
             buf.writeResourceLocation(msg.targetId);
@@ -48,7 +48,7 @@ public class ServerBroadcastPacket {
         UUID uuid = buf.readUUID();
         String vType = buf.readUtf(32);
         float vPitch = buf.readFloat();
-        String pers = buf.readUtf(32);
+        String pers = buf.readUtf(256);
         ResourceLocation tId = buf.readBoolean() ? buf.readResourceLocation() : null;
         int idx = buf.readVarInt();
         return new ServerBroadcastPacket(key, uuid, vType, vPitch, pers, tId, idx);

@@ -138,6 +138,13 @@ public class CustomVoiceSoundManager {
         }
     }
 
+    private static volatile boolean sessionConsentGranted = false;
+    private static volatile boolean warningPromptShownThisSession = false;
+
+    public static void setSessionConsent(boolean granted) {
+        sessionConsentGranted = granted;
+    }
+
     public static void setRemoteOgg(UUID playerId, byte[] oggBytes) {
         if (playerId == null) return;
         if (oggBytes == null || !isValidOggHeader(oggBytes)) {
@@ -146,6 +153,17 @@ public class CustomVoiceSoundManager {
         } else {
             REMOTE_PLAYER_OGG.put(playerId, oggBytes);
             invalidateKey("remote:" + playerId);
+            Minecraft mc = Minecraft.getInstance();
+            if (mc != null && !warningPromptShownThisSession && DialoguesConfig.CLIENT.allowNetworkCustomVoices.get() && DialoguesConfig.CLIENT.notifyCustomVoices.get()) {
+                boolean isOtherPlayer = (mc.player == null) || !playerId.equals(mc.player.getUUID());
+                boolean isMultiplayer = !mc.hasSingleplayerServer() || (mc.getSingleplayerServer() != null && mc.getSingleplayerServer().isPublished());
+                if (isOtherPlayer && isMultiplayer) {
+                    warningPromptShownThisSession = true;
+                    if (!(mc.screen instanceof CustomVoiceWarningScreen)) {
+                        mc.setScreen(new CustomVoiceWarningScreen(mc.screen));
+                    }
+                }
+            }
         }
     }
 
@@ -155,6 +173,8 @@ public class CustomVoiceSoundManager {
 
     public static synchronized void clearAll() {
         REMOTE_PLAYER_OGG.clear();
+        sessionConsentGranted = false;
+        warningPromptShownThisSession = false;
         BUFFER_CACHE.clear();
         localCachedBytes = null;
         localCachedName = "";
@@ -207,6 +227,7 @@ public class CustomVoiceSoundManager {
             ogg = loadLocalOggBytes(cfgFile);
         } else {
             if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get()) return false;
+            if (DialoguesConfig.CLIENT.notifyCustomVoices.get() && !sessionConsentGranted) return false;
             ogg = REMOTE_PLAYER_OGG.get(speakerId);
         }
         if (!isValidOggHeader(ogg)) return false;

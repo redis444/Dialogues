@@ -327,10 +327,15 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             String mcLang = mc.getLanguageManager().getSelected();
             lang = (mcLang != null && mcLang.startsWith("ru")) ? "ru" : "en";
         }
-        String pers = (personality != null && !personality.isBlank()) ? personality.toLowerCase(Locale.ROOT) : "default";
-        if (pers.contains("|")) pers = pers.split("\\|")[1];
         String actualVoice = (voiceType != null && voiceType.contains("|")) ? voiceType.split("\\|")[0] : voiceType;
-        String text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, pers, targetId, phraseIndex);
+        String text;
+        if ("__raw__".equals(key)) {
+            text = personality;
+        } else {
+            String pers = (personality != null && !personality.isBlank()) ? personality.toLowerCase(Locale.ROOT) : "default";
+            if (pers.contains("|")) pers = pers.split("\\|")[1];
+            text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, pers, targetId, phraseIndex);
+        }
         int prio = (key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1;
         String speakerName = "";
         if (mc.level != null && speakerId != null) {
