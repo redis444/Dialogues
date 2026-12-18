@@ -275,7 +275,7 @@ public class ClientConfigPreview {
                         int initIdx = currentEnum.ordinal();
                         if (!curCustom.isEmpty()) {
                             int found = oggs.indexOf(curCustom);
-                            if (found >= 0) initIdx = constants.length + found;
+                            if (found >= 0) { initIdx = constants.length + found; sliderIsOgg = true; } else sliderIsOgg = false;
                         }
                         double normInit = total <= 1 ? 0.0 : (double) Math.min(initIdx, total - 1) / (double) (total - 1);
 
