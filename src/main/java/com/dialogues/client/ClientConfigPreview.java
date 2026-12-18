@@ -193,7 +193,7 @@ public class ClientConfigPreview {
                 um.setAccessible(true);
                 um.invoke(sl);
             }
-            CustomVoiceSoundManager.setPreviewCustomFile(customStr.isEmpty() ? null : customStr);
+            
         } catch (Throwable ignored) {}
     }
 
