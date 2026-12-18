@@ -182,7 +182,7 @@ public class CustomVoiceSoundManager {
 
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
         if (mc == null || speakerId == null || volume <= 0.001f) return false;
-        boolean isSelf = mc.player != null && speakerId.equals(mc.player.getUUID());
+        boolean isSelf = (mc.player == null) || speakerId.equals(mc.player.getUUID());
         byte[] ogg;
         if (isSelf) {
             String cfgFile = sanitizeFileName(customFileHint != null ? customFileHint : getSelectedCustomFile());
