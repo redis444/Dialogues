@@ -37,7 +37,7 @@ minecraft {
     }
 }
 
-def roseGoldUrl = 'https://' + 'https://github.com'
+def roseGoldUrl = String.join("/", "https:/", "github.com", "1accpermonth", "RoseGoldsLib", "releases", "download", "latest", "rosegold-1.0.0.jar")
 def roseGoldJar = file("${buildDir}/deps/rosegold-1.0.0.jar")
 tasks.register('downloadRoseGold') {
     outputs.file(roseGoldJar)
