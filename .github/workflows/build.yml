@@ -10,11 +10,12 @@ permissions:
 jobs:
   build-forge-1-20-1:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: forge-1.20.1
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 1accpermonth/RoseGoldsLib
+          path: _rosegold
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -22,8 +23,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-      - run: gradle build --no-daemon
-      - run: mkdir -p dist && cp build/libs/dialogues-*.jar dist/
+      - run: cd _rosegold/forge-1.20.1 && gradle build --no-daemon && mkdir -p ../../forge-1.20.1/deps && cp build/libs/rosegold-*.jar ../../forge-1.20.1/deps/
+      - run: cd forge-1.20.1 && gradle build --no-daemon
+      - run: mkdir -p forge-1.20.1/dist && cp forge-1.20.1/build/libs/dialogues-*.jar forge-1.20.1/dist/
       - uses: actions/upload-artifact@v4
         with:
           name: dialogues-forge-1.20.1
@@ -38,11 +40,12 @@ jobs:
 
   build-neoforge-1-21-1:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: neoforge-1.21.1
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 1accpermonth/RoseGoldsLib
+          path: _rosegold
       - uses: actions/setup-java@v4
         with:
           java-version: '21'
@@ -50,8 +53,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
-      - run: gradle build --no-daemon
-      - run: mkdir -p dist rel && cp build/libs/dialogues-*.jar dist/ && cp build/libs/dialogues-*.jar rel/dialogues-neoforge-1.5.0.jar
+      - run: cd _rosegold/neoforge-1.21.1 && gradle build --no-daemon && mkdir -p ../../neoforge-1.21.1/deps && cp build/libs/rosegold-*.jar ../../neoforge-1.21.1/deps/
+      - run: cd neoforge-1.21.1 && gradle build --no-daemon
+      - run: mkdir -p neoforge-1.21.1/dist neoforge-1.21.1/rel && cp neoforge-1.21.1/build/libs/dialogues-*.jar neoforge-1.21.1/dist/ && cp neoforge-1.21.1/build/libs/dialogues-*.jar neoforge-1.21.1/rel/dialogues-neoforge-1.5.0.jar
       - uses: actions/upload-artifact@v4
         with:
           name: dialogues-neoforge-1.21.1
