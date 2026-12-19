@@ -10,20 +10,8 @@ group = mod_group_id
 base { archivesName = mod_id }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-def roseGoldJar = file("${buildDir}/deps/rosegold-neoforge-1.0.0.jar")
-tasks.register('downloadRoseGold') {
-    outputs.file(roseGoldJar)
-    doLast {
-        roseGoldJar.parentFile.mkdirs()
-        new URL(String.join("/", "https:/", "github.com", "1accpermonth", "RoseGoldsLib", "releases", "download", "latest", "rosegold-neoforge-1.0.0.jar")).withInputStream { i ->
-            roseGoldJar.withOutputStream { it << i }
-        }
-    }
-}
-tasks.named('compileJava') { dependsOn 'downloadRoseGold' }
-
 dependencies {
-    compileOnly files(roseGoldJar)
+    compileOnly fileTree(dir: 'deps', include: ['*.jar'])
 }
 
 neoForge {
