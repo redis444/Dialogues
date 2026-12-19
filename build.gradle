@@ -9,7 +9,7 @@ buildscript {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.rosegold:rosegold:1.0.0')
+    compileOnly project.fg.deobf('com.rosegold:rosegold:1.0.0')
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '6.0.+', changing: true
     }
 }
@@ -64,7 +64,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('com.rosegold:rosegold:1.0.0')
+    compileOnly project.fg.deobf('com.rosegold:rosegold:1.0.0')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 }
 
