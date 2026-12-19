@@ -201,7 +201,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         if (priority >= 3) {
             SPEECH_QUEUE.clear();
             activeDialogues.clear();
-        } else if (!activeDialogues.isEmpty()) {
+        } else if (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId)) {
             if (SPEECH_QUEUE.size() < 6) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
             }
