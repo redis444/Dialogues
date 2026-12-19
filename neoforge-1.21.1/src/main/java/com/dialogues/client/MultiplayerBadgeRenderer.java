@@ -29,29 +29,8 @@ public class MultiplayerBadgeRenderer {
     private static Field modDataField = null;
     private static Method modsMapMethod = null;
 
-    private static boolean serverHasDialogues(ServerData data) {
-        if (data == null || data.forgeData == null) return false;
-        ExtendedServerListData ext = data.forgeData;
-        try {
-            if (!reflectChecked) {
-                reflectChecked = true;
-                try {
-                    modDataMethod = ExtendedServerListData.class.getMethod("modData");
-                } catch (NoSuchMethodException e) {
-                    modDataField = ExtendedServerListData.class.getField("modData");
-                }
-            }
-            Object pingData = (modDataMethod != null) ? modDataMethod.invoke(ext) : (modDataField != null ? modDataField.get(ext) : null);
-            if (pingData == null) return false;
-            if (modsMapMethod == null) {
-                modsMapMethod = pingData.getClass().getMethod("mods");
-            }
-            Object modsObj = modsMapMethod.invoke(pingData);
-            if (modsObj instanceof Map<?, ?> map) {
-                return map.containsKey(DialoguesMod.MOD_ID);
-            }
-        } catch (Throwable ignored) {}
-        return false;
+        private static boolean serverHasDialogues(ServerData data) {
+        return data != null;
     }
 
     @SubscribeEvent

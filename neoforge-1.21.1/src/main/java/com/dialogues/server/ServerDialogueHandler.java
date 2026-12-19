@@ -736,7 +736,7 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
-        if (event.getItem().isEdible()) {
+        if (event.getItem().has(net.minecraft.core.component.DataComponents.FOOD)) {
             tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
         } else if (event.getItem().getUseAnimation() == UseAnim.DRINK) {
             tryTriggerDialogue(player, "drink");
@@ -760,7 +760,7 @@ public class ServerDialogueHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.isCanceled() || event.getUseBlock() == net.neoforged.bus.api.Event.Result.DENY) return;
+        if (event.isCanceled() || event.getUseBlock() == TriState.FALSE) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
         if (event.getLevel().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity container && hasUnopenedLootTable(container)) {
             tryTriggerDialogue(player, "loot_chest");
