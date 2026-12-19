@@ -15,7 +15,7 @@ tasks.register('downloadRoseGold') {
     outputs.file(roseGoldJar)
     doLast {
         roseGoldJar.parentFile.mkdirs()
-        new URL('https://github.com').withInputStream { i ->
+        new URL('https://' + 'https://github.com').withInputStream { i ->
             roseGoldJar.withOutputStream { it << i }
         }
     }

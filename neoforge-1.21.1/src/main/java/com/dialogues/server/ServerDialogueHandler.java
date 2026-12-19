@@ -588,30 +588,7 @@ public class ServerDialogueHandler {
         if (!THIRST_MOD_LOADED || player == null || thirstReflectState == ReflectState.FAILED) return null;
         try {
             if (thirstReflectState == ReflectState.UNINITIALIZED) {
-                Class<?> helperCls = Class.forName("cn.mlus.thirst.api.ThirstHelper"); serverGetThirstMethod = helperCls.getMethod("getThirst", Player.class); thirstReflectState = ReflectState.READY; Object val = serverGetThirstMethod.invoke(null, player); return (val instanceof Number n) ? n.intValue() : null; } catch (Throwable t) { thirstReflectState = ReflectState.FAILED; return null; } } private static Integer unusedOldThirst(ServerPlayer player) { try {
-                serverThirstCap = (Capability<?>) capsClass.getField("PLAYER_THIRST").get(null);
-                if (serverThirstCap == null) throw new IllegalStateException("PLAYER_THIRST capability is null");
-                thirstReflectState = ReflectState.READY;
-            }
-            final Integer[] result = {null};
-            player.getCapability(serverThirstCap).ifPresent(cap -> {
-                try {
-                    if (serverGetThirstMethod == null) {
-                        serverGetThirstMethod = cap.getClass().getMethod("getThirst");
-                    }
-                    Object val = serverGetThirstMethod.invoke(cap);
-                    if (val instanceof Number n) result[0] = n.intValue();
-                } catch (Throwable t) {
-                    thirstReflectState = ReflectState.FAILED;
-                    LOGGER.warn("Dialogues!: Thirst capability read failed, disabling thirst triggers.", t);
-                }
-            });
-            return result[0];
-        } catch (Throwable t) {
-            thirstReflectState = ReflectState.FAILED;
-            LOGGER.warn("Dialogues!: Thirst Was Reclaimed API unavailable, disabling thirst triggers.", t);
-            return null;
-        }
+                Class<?> helperCls = Class.forName("cn.mlus.thirst.api.ThirstHelper"); serverGetThirstMethod = helperCls.getMethod("getThirst", Player.class); thirstReflectState = ReflectState.READY; Object val = serverGetThirstMethod.invoke(null, player); return (val instanceof Number n) ? n.intValue() : null; } catch (Throwable t) { thirstReflectState = ReflectState.FAILED; return null; } } 
     }
     private static int countServerTotems(Player player) {
         int total = 0;
