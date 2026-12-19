@@ -801,8 +801,6 @@ public class ServerDialogueHandler {
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
         RECENT_BIOMES.remove(uuid);
-        RECENT_BIOMES.remove(uuid);
-        RECENT_BIOMES.remove(uuid);
         WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
         if (player.isCreative() || player.isSpectator()) return;
@@ -1155,7 +1153,6 @@ public class ServerDialogueHandler {
         playerCustomSounds.remove(uuid);
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
-        RECENT_BIOMES.remove(uuid);
         RECENT_BIOMES.remove(uuid);
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
