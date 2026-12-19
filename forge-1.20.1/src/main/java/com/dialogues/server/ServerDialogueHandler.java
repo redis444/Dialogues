@@ -66,9 +66,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -131,35 +128,11 @@ public class ServerDialogueHandler {
     private static final Set<UUID> WAS_IN_DARKNESS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> WAS_STUCK = ConcurrentHashMap.newKeySet();
 
-    private static volatile ScheduledExecutorService REPLY_SCHEDULER = null;
-    private static final Set<ScheduledFuture<?>> PENDING_TASKS = ConcurrentHashMap.newKeySet();
-
-    private static synchronized ScheduledExecutorService getScheduler() {
-        if (REPLY_SCHEDULER == null || REPLY_SCHEDULER.isShutdown()) {
-            REPLY_SCHEDULER = Executors.newSingleThreadScheduledExecutor(r -> {
-                Thread t = new Thread(r, "Dialogues!-ReplyScheduler");
-                t.setDaemon(true);
-                return t;
-            });
-        }
-        return REPLY_SCHEDULER;
-    }
-
     private static void scheduleOnServerThread(MinecraftServer server, long delayMs, Runnable task) {
         if (server == null || !server.isRunning()) return;
-        final ScheduledFuture<?>[] holder = new ScheduledFuture<?>[1];
-        ScheduledFuture<?> future = getScheduler().schedule(() -> {
-            try {
-                if (server.isRunning()) {
-                    server.execute(task);
-                }
-            } finally {
-                if (holder[0] != null) PENDING_TASKS.remove(holder[0]);
-            }
-        }, delayMs, TimeUnit.MILLISECONDS);
-        holder[0] = future;
-        if (future.isDone()) PENDING_TASKS.remove(future);
-        else PENDING_TASKS.add(future);
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            if (server.isRunning()) task.run();
+        }, java.util.concurrent.CompletableFuture.delayedExecutor(delayMs, TimeUnit.MILLISECONDS, server));
     }
 
 
@@ -327,10 +300,7 @@ public class ServerDialogueHandler {
                 WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + 4500L);
                 final UUID targetAllyId = allyUuid;
                 final int pairedThoughtIdx = phraseIndex;
-                getScheduler().schedule(() -> {
-                    var srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-                    if (srv == null || isServerPaused(srv)) return;
-                    srv.execute(() -> {
+                scheduleOnServerThread(sender.getServer(), 2800L, () -> { var srv = sender.getServer(); if (srv == null || isServerPaused(srv)) return;
                         ServerPlayer targetAlly = srv.getPlayerList().getPlayer(targetAllyId);
                         if (targetAlly == null || !targetAlly.isAlive() || targetAlly.isSpectator() || !canSpeakUnderwater(targetAlly)) return;
                         if (!isOffCooldown(targetAlly, "reply_thought_ally", 5000L)) return;
@@ -345,9 +315,7 @@ public class ServerDialogueHandler {
                                 ModNetwork.sendToPlayer(p, replyPkt);
                             }
                         }
-                    });
-                }, 2800L, TimeUnit.MILLISECONDS);
-            }
+                });
         }
     }
     public static boolean forceTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
@@ -830,7 +798,7 @@ public class ServerDialogueHandler {
 
     private static void scheduleStatusLoop(MinecraftServer server, int session) {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
+        scheduleOnServerThread(server, 1000L, () -> {
             if (!server.isRunning() || serverSessionId != session) return;
             if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleStatusLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
@@ -900,11 +868,11 @@ public class ServerDialogueHandler {
                 }
             }
             scheduleStatusLoop(server, session);
-        }, java.util.concurrent.CompletableFuture.delayedExecutor(1000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+        });
     }
     private static void scheduleWorldLoop(MinecraftServer server, int session) {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
+        scheduleOnServerThread(server, 1000L, () -> {
             if (!server.isRunning() || serverSessionId != session) return;
             if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
@@ -947,12 +915,12 @@ public class ServerDialogueHandler {
                 raidStateById.keySet().removeIf(k -> k.startsWith(dimPrefix) && !activeRaidKeys.contains(k));
             }
             scheduleWorldLoop(server, session);
-        }, java.util.concurrent.CompletableFuture.delayedExecutor(5000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+        });
     }
 
     private static void scheduleBanterLoop(MinecraftServer server, int session) {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
-        java.util.concurrent.CompletableFuture.runAsync(() -> {
+        scheduleOnServerThread(server, 1000L, () -> {
             if (!server.isRunning() || serverSessionId != session) return;
             if (isServerPaused(server)) { scheduleBanterLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
@@ -972,7 +940,7 @@ public class ServerDialogueHandler {
                 }
             }
             scheduleBanterLoop(server, session);
-        }, java.util.concurrent.CompletableFuture.delayedExecutor(15000L, java.util.concurrent.TimeUnit.MILLISECONDS, server));
+        });
     }
     @SubscribeEvent
     public static void onTotemUsed(LivingUseTotemEvent event) {
@@ -1174,10 +1142,6 @@ public class ServerDialogueHandler {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) { serverSessionId++;
-        for (ScheduledFuture<?> task : PENDING_TASKS) {
-            task.cancel(false);
-        }
-        PENDING_TASKS.clear(); if (REPLY_SCHEDULER != null) { REPLY_SCHEDULER.shutdownNow(); REPLY_SCHEDULER = null; }
         playerCooldowns.clear();
         playerProfiles.clear();
         playerCustomSounds.clear();

@@ -16,21 +16,14 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
 @EventBusSubscriber(modid = DialoguesMod.MOD_ID, value = Dist.CLIENT)
 public class MultiplayerBadgeRenderer {
 
-    private static boolean reflectChecked = false;
-    private static Method modDataMethod = null;
-    private static Field modDataField = null;
-    private static Method modsMapMethod = null;
-
-        private static boolean serverHasDialogues(ServerData data) {
-        return data != null;
+    private static boolean serverHasDialogues(ServerData data) {
+        return false;
     }
 
     @SubscribeEvent
@@ -66,7 +59,7 @@ public class MultiplayerBadgeRenderer {
             ServerSelectionList.Entry entry = entries.get(i);
             boolean showBadge = false;
             if (entry instanceof ServerSelectionList.OnlineServerEntry onlineEntry) {
-                showBadge = true;
+                showBadge = serverHasDialogues(onlineEntry.getServerData());
             } else if (entry instanceof ServerSelectionList.NetworkServerEntry) {
                 showBadge = true;
             }
