@@ -44,14 +44,15 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
 
     private List<String> getFilteredEvents() {
+        if (participantCount >= 3) return List.of("idle_chat");
         List<String> list = new ArrayList<>();
         for (String key : DialoguesConfig.ACTIVE_TRIGGERS) {
             if (key.startsWith("reply_") || key.startsWith("banter_step_")) continue;
-            if (participantCount == 1 && MP_ONLY.contains(key)) continue;
-            if (participantCount > 1 && key.endsWith("_solo")) continue;
+            if (participantCount == 1 && (MP_ONLY.contains(key) || REPLIES.containsKey(key))) continue;
+            if (participantCount == 2 && !"idle_chat".equals(key) && !REPLIES.containsKey(key)) continue;
             list.add(key);
         }
-        return list.isEmpty() ? List.of("solo_idle") : list;
+        return list.isEmpty() ? List.of(participantCount == 1 ? "solo_idle" : "idle_chat") : list;
     }
 
     private List<String> getVoiceOptions() {
