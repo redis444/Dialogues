@@ -172,7 +172,8 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         int subRgb = 0xFF000000 | (DialoguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF);
         List<DialogueLine> list = new ArrayList<>();
 
-        for (int i = 0; i < participantCount; i++) {
+        int turns = "idle_chat".equals(trig) ? participantCount : Math.min(2, participantCount);
+        for (int i = 0; i < turns; i++) {
             String pers = PERS[pIdx[i]].name().toLowerCase(Locale.ROOT);
             String key;
             if (i == 0) key = trig;
