@@ -4,12 +4,7 @@ buildscript {
         maven { url = forgeMaven }
         mavenCentral()
     }
-    repositories {
-    flatDir { dirs 'libs' }
-}
-
-dependencies {
-    compileOnly project.fg.deobf('com.rosegold:rosegold:1.0.0')
+    dependencies {
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '6.0.+', changing: true
     }
 }
@@ -59,13 +54,9 @@ minecraft {
     }
 }
 
-repositories {
-    flatDir { dirs 'libs' }
-}
-
 dependencies {
-    compileOnly project.fg.deobf('com.rosegold:rosegold:1.0.0')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly files('libs/rosegold-1.0.0.jar')
 }
 
 tasks.named('processResources', ProcessResources).configure {
