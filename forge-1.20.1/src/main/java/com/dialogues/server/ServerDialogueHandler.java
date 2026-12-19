@@ -316,6 +316,7 @@ public class ServerDialogueHandler {
                             }
                         }
                 });
+            }
         }
     }
     public static boolean forceTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
