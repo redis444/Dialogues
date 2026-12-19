@@ -70,16 +70,16 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     @Override
     protected ResourceLocation getBackdropTexture() {
         ResourceLocation bg = new ResourceLocation(DialoguesMod.MOD_ID, "textures/gui/stage_backdrop.png");
-        return Minecraft.getInstance().getResourceManager().getResource(bg).isPresent() ? bg : null;
+        return com.rosegold.ui.theme.RoseGoldTheme.hasResourceCached(bg) ? bg : null;
     }
 
     @Override
     protected ResourceLocation getCharacterTexture(int slot) {
         String p = PERS[pIdx[slot]].name().toLowerCase(Locale.ROOT);
         ResourceLocation specific = new ResourceLocation(DialoguesMod.MOD_ID, "textures/gui/poses/p" + (slot + 1) + "_" + p + ".png");
-        if (Minecraft.getInstance().getResourceManager().getResource(specific).isPresent()) return specific;
+        if (com.rosegold.ui.theme.RoseGoldTheme.hasResourceCached(specific)) return specific;
         ResourceLocation shared = new ResourceLocation(DialoguesMod.MOD_ID, "textures/gui/poses/" + p + ".png");
-        return Minecraft.getInstance().getResourceManager().getResource(shared).isPresent() ? shared : null;
+        return com.rosegold.ui.theme.RoseGoldTheme.hasResourceCached(shared) ? shared : null;
     }
 
     @Override
@@ -182,7 +182,8 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             else if (REPLIES.containsKey(trig)) key = REPLIES.get(trig);
             else key = trig;
 
-            String text = PhraseManager.pickPhrase(lang, key, pers, null, phraseSeed + (i == 0 || "idle_chat".equals(trig) ? 0 : i));
+            int seed = "idle_chat".equals(trig) ? Math.floorMod(phraseSeed, 6) : (phraseSeed + (i == 0 ? 0 : i));
+            String text = PhraseManager.pickPhrase(lang, key, pers, null, seed);
             if (text == null || text.isBlank()) text = "[" + key + "]";
             list.add(new DialogueLine(i, text, subRgb));
         }
