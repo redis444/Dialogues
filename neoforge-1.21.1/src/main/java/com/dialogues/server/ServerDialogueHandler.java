@@ -588,7 +588,16 @@ public class ServerDialogueHandler {
         if (!THIRST_MOD_LOADED || player == null || thirstReflectState == ReflectState.FAILED) return null;
         try {
             if (thirstReflectState == ReflectState.UNINITIALIZED) {
-                Class<?> helperCls = Class.forName("cn.mlus.thirst.api.ThirstHelper"); serverGetThirstMethod = helperCls.getMethod("getThirst", Player.class); thirstReflectState = ReflectState.READY; Object val = serverGetThirstMethod.invoke(null, player); return (val instanceof Number n) ? n.intValue() : null; } catch (Throwable t) { thirstReflectState = ReflectState.FAILED; return null; } } 
+                Class<?> helperCls = Class.forName("cn.mlus.thirst.api.ThirstHelper");
+                serverGetThirstMethod = helperCls.getMethod("getThirst", Player.class);
+                thirstReflectState = ReflectState.READY;
+            }
+            Object val = serverGetThirstMethod.invoke(null, player);
+            return (val instanceof Number n) ? n.intValue() : null;
+        } catch (Throwable t) {
+            thirstReflectState = ReflectState.FAILED;
+            return null;
+        } 
     }
     private static int countServerTotems(Player player) {
         int total = 0;
