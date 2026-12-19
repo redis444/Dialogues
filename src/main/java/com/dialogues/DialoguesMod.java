@@ -30,6 +30,7 @@ public class DialoguesMod {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onConfigLoad);
         modEventBus.addListener(this::onConfigReload);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.rosegold.api.RoseGoldAPI.registerStageSimulator(MOD_ID, com.dialogues.client.DialoguesSimulatorScreen::new));
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

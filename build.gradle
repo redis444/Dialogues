@@ -4,7 +4,12 @@ buildscript {
         maven { url = forgeMaven }
         mavenCentral()
     }
-    dependencies {
+    repositories {
+    flatDir { dirs 'libs' }
+}
+
+dependencies {
+    compileOnly fg.deobf('com.rosegold:rosegold:1.0.0')
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '6.0.+', changing: true
     }
 }
@@ -54,7 +59,12 @@ minecraft {
     }
 }
 
+repositories {
+    flatDir { dirs 'libs' }
+}
+
 dependencies {
+    compileOnly fg.deobf('com.rosegold:rosegold:1.0.0')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 }
 
