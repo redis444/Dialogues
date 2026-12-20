@@ -1,6 +1,6 @@
 package com.dialogues.network;
 
-import com.dialogues.client.CustomVoiceSoundManager;
+import com.dialogues.util.OggValidation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -15,7 +15,7 @@ public class ServerCustomSoundPacket {
 
     public ServerCustomSoundPacket(UUID playerUuid, byte[] oggData) {
         this.playerUuid = playerUuid;
-        this.oggData = (oggData != null && oggData.length <= CustomVoiceSoundManager.MAX_FILE_BYTES) ? oggData : new byte[0];
+        this.oggData = (oggData != null && oggData.length <= OggValidation.MAX_FILE_BYTES) ? oggData : new byte[0];
     }
 
     public static void encode(ServerCustomSoundPacket msg, FriendlyByteBuf buf) {
@@ -25,7 +25,7 @@ public class ServerCustomSoundPacket {
 
     public static ServerCustomSoundPacket decode(FriendlyByteBuf buf) {
         UUID id = buf.readUUID();
-        byte[] data = buf.readByteArray(CustomVoiceSoundManager.MAX_FILE_BYTES);
+        byte[] data = buf.readByteArray(OggValidation.MAX_FILE_BYTES);
         return new ServerCustomSoundPacket(id, data);
     }
 

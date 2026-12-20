@@ -1,6 +1,6 @@
 package com.dialogues.network;
 
-import com.dialogues.client.CustomVoiceSoundManager;
+import com.dialogues.util.OggValidation;
 import com.dialogues.server.ServerDialogueHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +12,7 @@ public class ClientCustomSoundPacket {
     private final byte[] oggData;
 
     public ClientCustomSoundPacket(byte[] oggData) {
-        this.oggData = (oggData != null && oggData.length <= CustomVoiceSoundManager.MAX_FILE_BYTES) ? oggData : new byte[0];
+        this.oggData = (oggData != null && oggData.length <= OggValidation.MAX_FILE_BYTES) ? oggData : new byte[0];
     }
 
     public static void encode(ClientCustomSoundPacket msg, FriendlyByteBuf buf) {
@@ -20,7 +20,7 @@ public class ClientCustomSoundPacket {
     }
 
     public static ClientCustomSoundPacket decode(FriendlyByteBuf buf) {
-        return new ClientCustomSoundPacket(buf.readByteArray(CustomVoiceSoundManager.MAX_FILE_BYTES));
+        return new ClientCustomSoundPacket(buf.readByteArray(OggValidation.MAX_FILE_BYTES));
     }
 
     public static void handle(ClientCustomSoundPacket msg, Supplier<NetworkEvent.Context> ctx) {

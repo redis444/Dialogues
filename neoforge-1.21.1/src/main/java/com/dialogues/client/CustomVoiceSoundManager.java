@@ -109,12 +109,7 @@ public class CustomVoiceSoundManager {
         return cachedOggList;
     }
     public static boolean isValidOggHeader(byte[] data) {
-        if (data == null || data.length < 32 || data.length > MAX_FILE_BYTES) return false;
-        int scan = Math.min(64, data.length - 4);
-        for (int i = 0; i <= scan; i++) {
-            if (data[i] == 'O' && data[i + 1] == 'g' && data[i + 2] == 'g' && data[i + 3] == 'S') return true;
-        }
-        return false;
+        return com.dialogues.util.OggValidation.isValidOggHeader(data);
     }
     public static byte[] loadLocalOggBytes(String fileName) {
         String clean = sanitizeFileName(fileName);
@@ -141,7 +136,7 @@ public class CustomVoiceSoundManager {
 
     public static void setRemoteOgg(UUID playerId, byte[] oggBytes) {
         if (playerId == null) return;
-        if (oggBytes == null || !isValidOggHeader(oggBytes)) {
+        if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get() || oggBytes == null || !isValidOggHeader(oggBytes)) {
             REMOTE_PLAYER_OGG.remove(playerId);
             invalidateKey("remote:" + playerId);
         } else {
@@ -152,6 +147,11 @@ public class CustomVoiceSoundManager {
 
     public static synchronized void invalidateKey(String key) {
         BUFFER_CACHE.remove(key);
+    }
+
+    public static synchronized void clearRemoteVoices() {
+        REMOTE_PLAYER_OGG.clear();
+        BUFFER_CACHE.keySet().removeIf(k -> k != null && k.startsWith("remote:"));
     }
 
     public static synchronized void clearAll() {
@@ -288,7 +288,17 @@ public class CustomVoiceSoundManager {
             if (rem <= 0) {
                 return BufferUtils.createByteBuffer(0);
             }
-            ByteBuffer buf = delegate.read(Math.min(size, rem));
+            ByteBuffer buf;
+            try {
+                buf = delegate.read(Math.min(size, rem));
+            } catch (Throwable t) {
+                bytesRead = maxBytes;
+                return ByteBuffer.allocateDirect(0);
+            }
+            if (buf == null) {
+                bytesRead = maxBytes;
+                return ByteBuffer.allocateDirect(0);
+            }
             if (buf.remaining() > rem) {
                 buf.limit(buf.position() + rem);
             }
