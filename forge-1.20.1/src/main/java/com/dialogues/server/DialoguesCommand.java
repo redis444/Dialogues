@@ -33,7 +33,7 @@ public class DialoguesCommand {
         all.add("thought_food");
         all.add("thought_tool");
         all.add("thought_item");
-        all.add("reply_thought_ally");
+        
         return SharedSuggestionProvider.suggest(all, builder);
     };
 

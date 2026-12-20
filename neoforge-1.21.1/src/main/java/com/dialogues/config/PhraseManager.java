@@ -104,15 +104,15 @@ public class PhraseManager {
     public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) {
         if (targetId != null) {
             List<String> custom = switch (category) {
-                case "rare_ore" -> DialoguesConfig.CLIENT.getCustomOrePhrases(targetId);
-                case "biome_enter" -> DialoguesConfig.CLIENT.getCustomBiomePhrases(targetId);
-                case "equip_item" -> DialoguesConfig.CLIENT.getCustomEquipPhrases(targetId);
-                case "craft_item", "anvil_use" -> DialoguesConfig.CLIENT.getCustomCraftPhrases(targetId);
-                case "attack", "victory", "boss_kill" -> DialoguesConfig.CLIENT.getCustomKillPhrases(targetId);
-                case "hurt" -> DialoguesConfig.CLIENT.getCustomHurtByPhrases(targetId);
-                case "attack_passive" -> DialoguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId);
-                case "thought_hostile", "thought_passive", "thought_boss" -> DialoguesConfig.CLIENT.getCustomThoughtEntityPhrases(targetId);
-                case "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item" -> DialoguesConfig.CLIENT.getCustomThoughtItemPhrases(targetId);
+                case "rare_ore" -> DialoguesConfig.CLIENT.getCustomOrePhrases(targetId, personality);
+                case "biome_enter" -> DialoguesConfig.CLIENT.getCustomBiomePhrases(targetId, personality);
+                case "equip_item" -> DialoguesConfig.CLIENT.getCustomEquipPhrases(targetId, personality);
+                case "craft_item", "anvil_use" -> DialoguesConfig.CLIENT.getCustomCraftPhrases(targetId, personality);
+                case "attack", "victory", "boss_kill" -> DialoguesConfig.CLIENT.getCustomKillPhrases(targetId, personality);
+                case "hurt" -> DialoguesConfig.CLIENT.getCustomHurtByPhrases(targetId, personality);
+                case "attack_passive" -> DialoguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId, personality);
+                case "thought_hostile", "thought_passive", "thought_boss" -> DialoguesConfig.CLIENT.getCustomThoughtEntityPhrases(targetId, personality);
+                case "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item" -> DialoguesConfig.CLIENT.getCustomThoughtItemPhrases(targetId, personality);
                 default -> null;
             };
             if (custom != null && !custom.isEmpty()) {

@@ -212,6 +212,10 @@ public class CustomVoiceSoundManager {
     }
 
     public static boolean tryPlayCustomVoice(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume) {
+        return tryPlayCustomVoiceDelayed(mc, speakerId, customFileHint, pitch, volume, 0);
+    }
+
+    public static boolean tryPlayCustomVoiceDelayed(Minecraft mc, UUID speakerId, String customFileHint, float pitch, float volume, int delayTicks) {
         if (mc == null || speakerId == null || volume <= 0.001f) return false;
         boolean isSelf = (mc.player == null) || speakerId.equals(mc.player.getUUID());
         byte[] ogg;
@@ -224,21 +228,21 @@ public class CustomVoiceSoundManager {
             ogg = REMOTE_PLAYER_OGG.get(speakerId);
         }
         if (!isValidOggHeader(ogg)) return false;
-        mc.getSoundManager().play(new RawOggSoundInstance(ogg, pitch, volume));
+        mc.getSoundManager().play(new RawOggSoundInstance(ogg, pitch, volume, delayTicks));
         return true;
     }
 
     private static final class RawOggSoundInstance extends net.minecraft.client.resources.sounds.AbstractSoundInstance {
         private final byte[] oggBytes;
 
-        RawOggSoundInstance(byte[] oggBytes, float pitch, float volume) {
+        RawOggSoundInstance(byte[] oggBytes, float pitch, float volume, int delayTicks) {
             super(CUSTOM_SOUND_LOC, SoundSource.MASTER, SoundInstance.createUnseededRandom());
             this.volume = volume;
             this.pitch = pitch;
             this.attenuation = Attenuation.NONE;
             this.relative = true;
             this.looping = false;
-            this.delay = 0;
+            this.delay = Math.max(0, delayTicks);
             this.oggBytes = oggBytes;
             this.sound = new Sound(CUSTOM_SOUND_LOC, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
         }

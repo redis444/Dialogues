@@ -360,18 +360,28 @@ cachedOreMap = parseCustomMap(customOrePhrases.get());
             if (rawList == null || rawList.isEmpty()) return Map.of();
             Map<String, List<String>> map = new HashMap<>();
             int totalAdded = 0;
+            Set<String> validPers = Set.of("default", "optimist", "cynic", "cautious", "reckless");
             for (String entry : rawList) {
                 if (entry == null || totalAdded >= 256) continue;
                 int sep = entry.indexOf('|');
                 if (sep <= 0 || sep >= entry.length() - 1) continue;
                 String id = entry.substring(0, sep).trim().toLowerCase(Locale.ROOT);
                 if (ResourceLocation.tryParse(id) == null || !id.contains(":")) continue;
-                String phrase = entry.substring(sep + 1).trim();
-                if (phrase.isEmpty()) continue;
-                if (phrase.length() > 256) phrase = phrase.substring(0, 256);
-                List<String> list = map.computeIfAbsent(id, k -> new ArrayList<>());
+                String rest = entry.substring(sep + 1).trim();
+                String key = id;
+                int sep2 = rest.indexOf('|');
+                if (sep2 > 0 && sep2 < rest.length() - 1) {
+                    String maybePers = rest.substring(0, sep2).trim().toLowerCase(Locale.ROOT);
+                    if (validPers.contains(maybePers)) {
+                        key = id + "|" + maybePers;
+                        rest = rest.substring(sep2 + 1).trim();
+                    }
+                }
+                if (rest.isEmpty()) continue;
+                if (rest.length() > 256) rest = rest.substring(0, 256);
+                List<String> list = map.computeIfAbsent(key, k -> new ArrayList<>());
                 if (list.size() < 32) {
-                    list.add(phrase);
+                    list.add(rest);
                     totalAdded++;
                 }
             }
@@ -380,14 +390,23 @@ cachedOreMap = parseCustomMap(customOrePhrases.get());
 
         public int getSubtitleRgb() { return cachedRgb; }
         public TextAnimationType getTextAnimation() { return (!TEXT_ANIMATOR_LOADED || textAnimation == null) ? TextAnimationType.NONE : textAnimation.get(); }
-                public List<String> getCustomBiomePhrases(ResourceLocation id) { return id == null ? List.of() : cachedBiomeMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomEquipPhrases(ResourceLocation id) { return id == null ? List.of() : cachedEquipMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomCraftPhrases(ResourceLocation id) { return id == null ? List.of() : cachedCraftMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-public List<String> getCustomOrePhrases(ResourceLocation id) { return id == null ? List.of() : cachedOreMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomKillPhrases(ResourceLocation id) { return id == null ? List.of() : cachedKillMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomHurtByPhrases(ResourceLocation id) { return id == null ? List.of() : cachedHurtByMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomPassiveAttackPhrases(ResourceLocation id) { return id == null ? List.of() : cachedPassiveMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomThoughtEntityPhrases(ResourceLocation id) { return id == null ? List.of() : cachedThoughtEntityMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
-        public List<String> getCustomThoughtItemPhrases(ResourceLocation id) { return id == null ? List.of() : cachedThoughtItemMap.getOrDefault(id.toString().toLowerCase(Locale.ROOT), List.of()); }
+        private static List<String> lookupCustom(Map<String, List<String>> map, ResourceLocation id, String pers) {
+            if (id == null) return List.of();
+            String base = id.toString().toLowerCase(Locale.ROOT);
+            if (pers != null && !pers.isEmpty()) {
+                List<String> byPers = map.get(base + "|" + pers.toLowerCase(Locale.ROOT));
+                if (byPers != null && !byPers.isEmpty()) return byPers;
+            }
+            return map.getOrDefault(base, List.of());
+        }
+        public List<String> getCustomBiomePhrases(ResourceLocation id, String p) { return lookupCustom(cachedBiomeMap, id, p); }
+        public List<String> getCustomEquipPhrases(ResourceLocation id, String p) { return lookupCustom(cachedEquipMap, id, p); }
+        public List<String> getCustomCraftPhrases(ResourceLocation id, String p) { return lookupCustom(cachedCraftMap, id, p); }
+        public List<String> getCustomOrePhrases(ResourceLocation id, String p) { return lookupCustom(cachedOreMap, id, p); }
+        public List<String> getCustomKillPhrases(ResourceLocation id, String p) { return lookupCustom(cachedKillMap, id, p); }
+        public List<String> getCustomHurtByPhrases(ResourceLocation id, String p) { return lookupCustom(cachedHurtByMap, id, p); }
+        public List<String> getCustomPassiveAttackPhrases(ResourceLocation id, String p) { return lookupCustom(cachedPassiveMap, id, p); }
+        public List<String> getCustomThoughtEntityPhrases(ResourceLocation id, String p) { return lookupCustom(cachedThoughtEntityMap, id, p); }
+        public List<String> getCustomThoughtItemPhrases(ResourceLocation id, String p) { return lookupCustom(cachedThoughtItemMap, id, p); }
     }
 }

@@ -591,76 +591,6 @@
                                     "Could save me when hunger hits.",
                                     "Worth keeping in my pack."
                                 ],
-               "reply_thought_ally_reckless":  [
-                                                   "You\u0027re on! Watch me jump right over it!",
-                                                   "Haha, true! Let\u0027s keep moving!",
-                                                   "No way, I\u0027m grabbing the loot first!",
-                                                   "Now you\u0027re talking! Lead the way!",
-                                                   "Slowpoke?! I\u0027m already ahead of you!"
-                                               ],
-               "reply_thought_ally_cynic":  [
-                                                "That happened once, let it go.",
-                                                "I have my own food, keep yours.",
-                                                "In your dreams - half the loot is mine.",
-                                                "Don\u0027t sound too disappointed.",
-                                                "I know the way better than you do."
-                                            ],
-               "reply_thought_ally_optimist":  [
-                                                   "Haha, I\u0027ll watch my step around lava, promise!",
-                                                   "Sure did! Plenty of food to share!",
-                                                   "Deal, as long as we share the treasure!",
-                                                   "Feeling unstoppable today!",
-                                                   "Right behind you, ready for anything!"
-                                               ],
-               "reply_thought_ally_cautious":  [
-                                                   "Agreed, keeping a safe distance from every lava pool.",
-                                                   "Already checked - rations are stocked.",
-                                                   "I\u0027ll keep the perimeter clear, just split the loot fairly.",
-                                                   "Staying alert and watching our backs.",
-                                                   "Copy that, keeping close."
-                                               ],
-               "thought_ally_cautious":  [
-                                             "Watch your footing near lava, one slip is fatal.",
-                                             "Check your food supply before we push further.",
-                                             "Keep your distance from creepers while I secure the loot.",
-                                             "Good, you\u0027re still in one piece. Stay sharp.",
-                                             "Stay within sight so we don\u0027t get separated."
-                                         ],
-               "thought_ally_reckless":  [
-                                             "Bet you five diamonds you fall in lava first!",
-                                             "Who needs food when we\u0027ve got speed?!",
-                                             "You tank the creepers, I\u0027m rushing the loot!",
-                                             "Still kicking? Let\u0027s find something bigger to fight!",
-                                             "Try to keep up, slowpoke!"
-                                         ],
-               "reply_thought_ally":  [
-                                          "Look who\u0027s talking about lava.",
-                                          "Relax, my inventory is packed with food.",
-                                          "Nice try - we\u0027re splitting the loot fifty-fifty.",
-                                          "Yeah, and I plan on staying that way.",
-                                          "Worry about yourself, I know where I\u0027m going."
-                                      ],
-               "thought_ally_optimist":  [
-                                             "Watch out for lava, buddy - we\u0027re on a great streak!",
-                                             "Brought plenty of snacks for our adventure?",
-                                             "You distract the creepers, I\u0027ll grab the treasure!",
-                                             "Awesome to see you still standing strong!",
-                                             "Stick close so we don\u0027t miss anything cool!"
-                                         ],
-               "thought_ally_cynic":  [
-                                          "Try not to walk straight into lava again.",
-                                          "Let me guess, you forgot food and will beg for mine.",
-                                          "You blow up with the creepers, I\u0027ll take whatever\u0027s left.",
-                                          "Huh. Honestly surprised you\u0027re still alive.",
-                                          "Try not to get lost, I\u0027m not coming back for you."
-                                      ],
-               "thought_ally":  [
-                                    "Try not to fall in lava again.",
-                                    "Got enough food, or are you gonna beg later?",
-                                    "You handle the creepers, I\u0027ll take the loot.",
-                                    "Still alive? Good.",
-                                    "Don\u0027t get lost out here."
-                                ],
                "reply_low_hp_cautious":  [
                                              "Get behind me and heal now!",
                                              "Fall back to cover, I\u0027ll watch the angle!",
@@ -960,7 +890,161 @@
                                                "You\u0027re a lifesaver, thanks!",
                                                "Awesome, just what I needed!",
                                                "Best teammate ever!"
-                                           ]
+                                           ],
+               "thought_ally_cynic":  [
+                                          "Surprised they haven\u0027t walked into lava yet.",
+                                          "Bet they forgot food and will ask for mine.",
+                                          "Hopefully I won\u0027t have to carry their loot back."
+                                      ],
+               "thought_ally_cautious":  [
+                                             "Hope they watch their step around lava.",
+                                             "I should keep an eye on them in case of trouble.",
+                                             "Better stay close so we don\u0027t get separated."
+                                         ],
+               "thought_ally_reckless":  [
+                                             "Bet I could beat them in a race to the loot!",
+                                             "They look ready to smash some monsters!",
+                                             "Too slow, I\u0027m taking the lead!"
+                                         ],
+               "thought_ally":  [
+                                    "Hope they don\u0027t fall in lava again.",
+                                    "Wonder if they packed enough food.",
+                                    "Good to have someone watching my back.",
+                                    "Glad they\u0027re still in one piece."
+                                ],
+               "thought_ally_optimist":  [
+                                             "So glad to have such a great partner!",
+                                             "We\u0027re an unstoppable team out here!",
+                                             "Look at them go, ready for anything!"
+                                         ],
+               "thought_armor_cautious":  [
+                                              "Every extra point of protection counts.",
+                                              "Never leave camp without proper armor."
+                                          ],
+               "thought_armor_reckless":  [
+                                              "Means I can jump straight into the fight!",
+                                              "Let them try to scratch this!"
+                                          ],
+               "thought_tool_optimist":  [
+                                             "Think of all the cool stuff I can build with this!",
+                                             "A trusty tool makes everything easier!"
+                                         ],
+               "thought_food_optimist":  [
+                                             "Mmm, that\u0027s gonna taste amazing!",
+                                             "Nothing beats a good meal on the road!"
+                                         ],
+               "thought_item_reckless":  [
+                                             "Wonder what happens if I mess around with this!",
+                                             "Grab first, figure it out later!"
+                                         ],
+               "thought_tool_reckless":  [
+                                             "Let\u0027s tear through some stone!",
+                                             "Faster digging means faster loot!"
+                                         ],
+               "thought_weapon_reckless":  [
+                                               "Oh yeah, time to slice some monsters!",
+                                               "Nothing\u0027s standing in my way with this!"
+                                           ],
+               "thought_tool_cynic":  [
+                                          "More endless digging and chopping ahead.",
+                                          "Watch it break right in the middle of a vein."
+                                      ],
+               "thought_weapon_optimist":  [
+                                               "This beauty will keep us totally safe!",
+                                               "Ready for any adventure that comes our way!"
+                                           ],
+               "thought_weapon_cautious":  [
+                                               "Reliable reach — good for keeping threats at bay.",
+                                               "Should keep this sharpened and ready."
+                                           ],
+               "thought_armor_optimist":  [
+                                              "Looking sharp and feeling invincible!",
+                                              "Solid protection for a great journey!"
+                                          ],
+               "thought_food_reckless":  [
+                                             "Quick bite and straight back into action!",
+                                             "Fuel for the next fight!"
+                                         ],
+               "thought_food_cynic":  [
+                                          "Hardly a feast, but it\u0027ll keep me alive.",
+                                          "Eating on the run again..."
+                                      ],
+               "thought_armor_cynic":  [
+                                           "Heavy, uncomfortable, and still won\u0027t stop a creeper.",
+                                           "Barely enough to keep me in one piece."
+                                       ],
+               "thought_item_optimist":  [
+                                             "Ooh, I bet this will come in super handy!",
+                                             "Everything has a fun use if you\u0027re creative!"
+                                         ],
+               "thought_item_cautious":  [
+                                             "Could be useful — better store it safely.",
+                                             "Worth holding onto just in case."
+                                         ],
+               "thought_tool_cautious":  [
+                                             "Essential equipment — best not to waste durability.",
+                                             "Good to have a reliable tool on hand."
+                                         ],
+               "thought_food_cautious":  [
+                                             "Good to keep rations stocked for emergencies.",
+                                             "I\u0027ll save this for when my health drops."
+                                         ],
+               "thought_item_cynic":  [
+                                          "Just more clutter taking up inventory space.",
+                                          "Why am I even carrying this around?"
+                                      ],
+               "thought_weapon_cynic":  [
+                                            "Great, more swinging until my arm falls off.",
+                                            "Just another piece of metal to wear down."
+                                        ],
+               "thought_hostile_cautious":  [
+                                                "Hostile target — keep distance and watch its movements.",
+                                                "Better check my gear before engaging."
+                                            ],
+               "thought_passive_optimist":  [
+                                                "Aww, what a cute little buddy!",
+                                                "Always nice to see peaceful life out here!"
+                                            ],
+               "thought_boss_optimist":  [
+                                             "What an epic challenge — I\u0027ve got this!",
+                                             "Defeating that will be legendary!"
+                                         ],
+               "thought_passive_cautious":  [
+                                                "Harmless, though I shouldn\u0027t startle it.",
+                                                "All quiet — no threat here."
+                                            ],
+               "thought_hostile_reckless":  [
+                                                "Ooh, target practice!",
+                                                "Finally, something fun to fight!"
+                                            ],
+               "thought_boss_cautious":  [
+                                             "Extreme danger — do not engage without full preparation.",
+                                             "Need top-tier gear, potions, and an escape plan."
+                                         ],
+               "thought_passive_cynic":  [
+                                             "Must be nice having zero responsibilities.",
+                                             "At least it\u0027s not trying to blow me up."
+                                         ],
+               "thought_hostile_optimist":  [
+                                                "Nothing I can\u0027t handle with a little confidence!",
+                                                "Looks grumpy, better give it some space!"
+                                            ],
+               "thought_boss_reckless":  [
+                                             "Now THAT\u0027S a real fight! Let\u0027s do this!",
+                                             "Biggest target around — can\u0027t wait to take it down!"
+                                         ],
+               "thought_passive_reckless":  [
+                                                "Boring, not even worth drawing a sword.",
+                                                "Stay out of the way, little guy!"
+                                            ],
+               "thought_hostile_cynic":  [
+                                             "Of course there\u0027s a monster right there.",
+                                             "Just another walking headache."
+                                         ],
+               "thought_boss_cynic":  [
+                                          "Yeah, that looks like a quick trip to the respawn screen.",
+                                          "Why do I always run into things like this?"
+                                      ]
            },
     "ru":  {
                "hand":  [
@@ -1554,76 +1638,6 @@
                                     "Пригодится, когда проголодаюсь.",
                                     "Стоит держать под рукой."
                                 ],
-               "reply_thought_ally_reckless":  [
-                                                   "Идёт! Смотри, как я её перепрыгну!",
-                                                   "Ха-ха, в точку! Жмём дальше!",
-                                                   "Ни за что, я первый доберусь до лута!",
-                                                   "Вот это разговор! Показывай дорогу!",
-                                                   "Черепаха?! Да я уже впереди тебя!"
-                                               ],
-               "reply_thought_ally_cynic":  [
-                                                "Это было один раз, забудь уже.",
-                                                "У меня своей еды полно, оставь свою себе.",
-                                                "Размечтался — половина добычи моя.",
-                                                "Не звучи так разочарованно.",
-                                                "Я ориентируюсь тут получше тебя."
-                                            ],
-               "reply_thought_ally_optimist":  [
-                                                   "Ха-ха, буду смотреть под ноги у лавы, обещаю!",
-                                                   "Конечно! Еды хватит на всех!",
-                                                   "Договорились, только сокровища делим по-братски!",
-                                                   "Чувствую себя сегодня непобедимым!",
-                                                   "Я прямо за тобой, готов ко всему!"
-                                               ],
-               "reply_thought_ally_cautious":  [
-                                                   "Согласен, держусь подальше от каждой лужи лавы.",
-                                                   "Уже проверил — припасов достаточно.",
-                                                   "Я прикрою периметр, только добычу поделим честно.",
-                                                   "Держу ухо востро и слежу за тылом.",
-                                                   "Принято, держусь рядом."
-                                               ],
-               "thought_ally_cautious":  [
-                                             "Смотри под ноги у лавы, один неверный шаг — и конец.",
-                                             "Проверь запас еды, прежде чем мы пойдём дальше.",
-                                             "Держи дистанцию от криперов, пока я забираю лут.",
-                                             "Хорошо, ты цел. Не теряй бдительности.",
-                                             "Держись в поле зрения, чтобы нам не разделиться."
-                                         ],
-               "thought_ally_reckless":  [
-                                             "Спорим на пять алмазов, что ты первый свалишься в лаву!",
-                                             "Кому нужна еда, когда у нас такая скорость?!",
-                                             "Танкуй криперов, я лечу за лутом!",
-                                             "Ещё на ногах? Погнали найдём кого-нибудь покрупнее!",
-                                             "Попробуй не отставать, черепаха!"
-                                         ],
-               "reply_thought_ally":  [
-                                          "Кто бы говорил про лаву.",
-                                          "Не парься, у меня полный рюкзак еды.",
-                                          "Ага, размечтался — делим лут пополам.",
-                                          "Ага, и помирать не собираюсь.",
-                                          "За собой лучше следи, я дорогу знаю."
-                                      ],
-               "thought_ally_optimist":  [
-                                             "Осторожнее с лавой, дружище — у нас отличный забег!",
-                                             "Захватил вкусняшек на наше приключение?",
-                                             "Отвлекай криперов, а я заберу сокровища!",
-                                             "Круто видеть, что ты в полном порядке!",
-                                             "Держись рядом, чтобы не пропустить ничего крутого!"
-                                         ],
-               "thought_ally_cynic":  [
-                                          "Постарайся снова не шагнуть прямо в лаву.",
-                                          "Дай угадаю, еду ты забыл и будешь просить у меня.",
-                                          "Ты взрывайся с криперами, а я заберу всё, что останется.",
-                                          "Хм. Честно говоря, удивлён, что ты ещё жив.",
-                                          "Постарайся не потеряться, я за тобой возвращаться не буду."
-                                      ],
-               "thought_ally":  [
-                                    "Постарайся снова в лаву не упасть.",
-                                    "Еды взял, или потом клянчить будешь?",
-                                    "Криперы на тебе, лут на мне.",
-                                    "Ещё живой? Уже неплохо.",
-                                    "Только не потеряйся тут."
-                                ],
                "reply_low_hp_cautious":  [
                                              "Отходи мне за спину и срочно лечись!",
                                              "В укрытие, я прикрою твой фланг!",
@@ -1923,6 +1937,160 @@
                                                "Ты просто спаситель, спасибо!",
                                                "Супер, как раз то, что нужно!",
                                                "Лучший напарник!"
-                                           ]
+                                           ],
+               "thought_ally_cynic":  [
+                                          "Удивительно, что он до сих пор не шагнул в лаву.",
+                                          "Спорим, еду он забыл и будет просить у меня.",
+                                          "Лишь бы мне не пришлось тащить его вещи обратно."
+                                      ],
+               "thought_ally_cautious":  [
+                                             "Надо приглядывать за ним возле лавы.",
+                                             "Лучше держаться рядом, чтобы не разделиться.",
+                                             "Надеюсь, он не влипнет в неприятности."
+                                         ],
+               "thought_ally_reckless":  [
+                                             "Спорим, я доберусь до лута быстрее него!",
+                                             "Выглядит готовым к хорошей драке!",
+                                             "Слишком медленно, я беру инициативу на себя!"
+                                         ],
+               "thought_ally":  [
+                                    "Хоть бы снова в лаву не свалился.",
+                                    "Интересно, еды-то у него хватает?",
+                                    "Хорошо, когда рядом есть напарник.",
+                                    "Рад, что он ещё в целости."
+                                ],
+               "thought_ally_optimist":  [
+                                             "Как же здорово путешествовать с таким напарником!",
+                                             "Мы с ним просто непобедимая команда!",
+                                             "Выглядит бодро, готов к любым приключениям!"
+                                         ],
+               "thought_armor_cautious":  [
+                                              "Каждая единица брони может спасти жизнь.",
+                                              "Без хорошей защиты лучше никуда не соваться."
+                                          ],
+               "thought_armor_reckless":  [
+                                              "Значит, можно врываться прямо в гущу боя!",
+                                              "Пусть только попробуют пробить!"
+                                          ],
+               "thought_tool_optimist":  [
+                                             "Сколько всего крутого можно построить с этим!",
+                                             "С хорошим инструментом любая работа в радость!"
+                                         ],
+               "thought_food_optimist":  [
+                                             "Ммм, это будет объедение!",
+                                             "Ничто не сравнится с сытным перекусом в дороге!"
+                                         ],
+               "thought_item_reckless":  [
+                                             "Интересно, что будет, если пустить это в дело!",
+                                             "Сначала берём, потом разбираемся!"
+                                         ],
+               "thought_tool_reckless":  [
+                                             "Пора разнести тут пару туннелей!",
+                                             "Быстрее копаешь — быстрее находишь сокровища!"
+                                         ],
+               "thought_weapon_reckless":  [
+                                               "О да, пора порубить пару монстров!",
+                                               "С этим клинком мне никто не помеха!"
+                                           ],
+               "thought_tool_cynic":  [
+                                          "Впереди снова бесконечная копка и рубка.",
+                                          "Вот увидите, сломается прямо посреди жилы."
+                                      ],
+               "thought_weapon_optimist":  [
+                                               "Эта прелесть точно нас защитит!",
+                                               "С таким оружием любое приключение по плечу!"
+                                           ],
+               "thought_weapon_cautious":  [
+                                               "Надёжная вещь — поможет держать врагов на дистанции.",
+                                               "Надо следить за прочностью и держать наготове."
+                                           ],
+               "thought_armor_optimist":  [
+                                              "Выглядит круто, чувствую себя неуязвимым!",
+                                              "Отличная защита для большого похода!"
+                                          ],
+               "thought_food_reckless":  [
+                                             "Быстрый перекус — и снова в бой!",
+                                             "Отличное топливо перед следующей дракой!"
+                                         ],
+               "thought_food_cynic":  [
+                                          "Не пир, конечно, но с голоду не помру.",
+                                          "Снова приходится жевать на бегу..."
+                                      ],
+               "thought_armor_cynic":  [
+                                           "Тяжёлая, неудобная, и от крипера всё равно не спасёт.",
+                                           "Едва хватит, чтобы не развалиться с пары ударов."
+                                       ],
+               "thought_item_optimist":  [
+                                             "Ого, уверен, эта штука точно пригодится!",
+                                             "Любой вещи можно найти крутое применение!"
+                                         ],
+               "thought_item_cautious":  [
+                                             "Может пригодиться — лучше убрать в надёжное место.",
+                                             "Стоит сохранить на всякий случай."
+                                         ],
+               "thought_tool_cautious":  [
+                                             "Незаменимая вещь — лучше не тратить прочность зря.",
+                                             "Полезно всегда иметь под рукой надёжный инструмент."
+                                         ],
+               "thought_food_cautious":  [
+                                             "Полезно держать припасы на экстренный случай.",
+                                             "Приберегу на момент, когда понадобится лечение."
+                                         ],
+               "thought_item_cynic":  [
+                                          "Очередной хлам, забивающий рюкзак.",
+                                          "И зачем я только это с собой таскаю?"
+                                      ],
+               "thought_weapon_cynic":  [
+                                            "Отлично, снова махать, пока руки не отвалятся.",
+                                            "Очередная железка, которая скоро сломается."
+                                        ],
+               "thought_hostile_cautious":  [
+                                                "Враждебная цель — держать дистанцию и следить за атаками.",
+                                                "Перед боем стоит проверить снаряжение."
+                                            ],
+               "thought_passive_optimist":  [
+                                                "Ой, какой милый зверёк!",
+                                                "Всегда приятно видеть мирную живность вокруг!"
+                                            ],
+               "thought_boss_optimist":  [
+                                             "Вот это испытание — я точно справлюсь!",
+                                             "Победа над ним станет легендой!"
+                                         ],
+               "thought_passive_cautious":  [
+                                                "Безобидное существо, но лучше не пугать.",
+                                                "Всё спокойно — угрозы нет."
+                                            ],
+               "thought_hostile_reckless":  [
+                                                "О, живая мишень!",
+                                                "Наконец-то хоть кто-то, с кем можно подраться!"
+                                            ],
+               "thought_boss_cautious":  [
+                                             "Крайняя опасность — не нападать без полной подготовки.",
+                                             "Нужны лучшая броня, зелья и план отступления."
+                                         ],
+               "thought_passive_cynic":  [
+                                             "Хорошо ему — ни забот, ни хлопот.",
+                                             "Ну хотя бы взорваться не пытается."
+                                         ],
+               "thought_hostile_optimist":  [
+                                                "Ничего страшного, с таким я точно справлюсь!",
+                                                "Выглядит ворчливым, лучше обойти стороной!"
+                                            ],
+               "thought_boss_reckless":  [
+                                             "Вот ЭТО настоящий бой! Погнали!",
+                                             "Самая крупная цель в округе — не терпится завалить!"
+                                         ],
+               "thought_passive_reckless":  [
+                                                "Скукота, даже меч доставать не стоит.",
+                                                "Не путайся под ногами, малыш!"
+                                            ],
+               "thought_hostile_cynic":  [
+                                             "Ну конечно, прямо по курсу очередной монстр.",
+                                             "Очередная ходячая головная боль."
+                                         ],
+               "thought_boss_cynic":  [
+                                          "Ага, прямой билет на экран возрождения.",
+                                          "И почему я вечно натыкаюсь на такое?"
+                                      ]
            }
 }
