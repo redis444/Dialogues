@@ -291,8 +291,9 @@ public class CustomVoiceSoundManager {
             ByteBuffer buf;
             try {
                 buf = delegate.read(Math.min(size, rem));
-            } catch (Throwable t) {
+            } catch (IOException | RuntimeException e) {
                 bytesRead = maxBytes;
+                try { delegate.close(); } catch (IOException ignored) {}
                 return ByteBuffer.allocateDirect(0);
             }
             if (buf == null) {
