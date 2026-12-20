@@ -1,5 +1,6 @@
 package com.dialogues.network;
 
+import com.dialogues.client.CustomVoiceSoundManager;
 import com.dialogues.util.OggValidation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
