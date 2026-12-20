@@ -1020,30 +1020,30 @@
                                           "Why do I always run into things like this?"
                                       ],
                "thought_ally_cynic":  [
-                                          "Surprised my partner hasn\u0027t walked into lava yet.",
-                                          "Bet my buddy forgot food and will ask for mine.",
-                                          "Hopefully I won\u0027t have to carry that loot back."
+                                          "At least mobs have someone else to chase.",
+                                          "Hopefully I won\u0027t have to pick up the pieces.",
+                                          "Surprised no creepers showed up yet."
                                       ],
                "thought_ally_cautious":  [
-                                             "Hope my partner watches every step near lava.",
-                                             "I should keep an eye out in case trouble hits.",
-                                             "Better stay close so we don\u0027t get separated."
+                                             "Good to have extra eyes on the surroundings.",
+                                             "Staying close is the safest play.",
+                                             "Better watch each other\u0027s backs."
                                          ],
                "thought_ally_reckless":  [
-                                             "Bet I\u0027ll reach the loot first!",
-                                             "Looks ready to smash some monsters!",
-                                             "Too slow, I\u0027m taking the lead!"
+                                             "Looks ready for a real brawl.",
+                                             "Let\u0027s see who drops more mobs today.",
+                                             "Always fun having someone to rush caves with."
                                          ],
                "thought_ally":  [
-                                    "Hope this one doesn\u0027t walk into lava again.",
-                                    "Wonder if this partner packed enough food.",
-                                    "Good to have someone watching my back.",
-                                    "Glad my partner is still in one piece."
+                                    "Good to have backup.",
+                                    "Always better having someone watch my back.",
+                                    "Nice to see a friendly face.",
+                                    "Good to have an ally nearby."
                                 ],
                "thought_ally_optimist":  [
-                                             "So glad to have such a great partner!",
-                                             "We make an unstoppable team out here!",
-                                             "Looking sharp and ready for anything!"
+                                             "Looking geared up and ready for anything.",
+                                             "Always great having reliable backup.",
+                                             "With backup like this, nothing stops us."
                                          ]
            },
     "ru":  {
@@ -2067,30 +2067,30 @@
                                           "И почему я вечно натыкаюсь на такое?"
                                       ],
                "thought_ally_cynic":  [
-                                          "Удивительно, что до сих пор не шагнул в лаву.",
-                                          "Спорим, еду забыл и будет просить у меня.",
-                                          "Лишь бы не пришлось тащить чужие вещи обратно."
+                                          "Ну хоть мобам теперь есть на кого отвлечься.",
+                                          "Лишь бы не пришлось потом разгребать чужие проблемы.",
+                                          "Удивительно, что вокруг до сих пор тихо."
                                       ],
                "thought_ally_cautious":  [
-                                             "Надо приглядывать за напарником возле лавы.",
-                                             "Лучше держаться рядом, чтобы не разделиться.",
-                                             "Надеюсь, не влипнет в неприятности."
+                                             "Лишняя пара глаз по сторонам точно не помешает.",
+                                             "Держаться рядом — самый безопасный вариант.",
+                                             "Лучше прикрывать друг другу спину."
                                          ],
                "thought_ally_reckless":  [
-                                             "Спорим, я доберусь до лута быстрее!",
-                                             "Выглядит готовым к хорошей драке!",
-                                             "Слишком медленно, я беру инициативу на себя!"
+                                             "Выглядит готовым к хорошей драке.",
+                                             "Посмотрим, кто сегодня больше мобов накрошит.",
+                                             "Отличная компания, чтобы ворваться в пещеру."
                                          ],
                "thought_ally":  [
-                                    "Хоть бы снова в лаву не свалился.",
-                                    "Интересно, еды-то с собой хватает?",
-                                    "Хорошо, когда рядом есть напарник.",
-                                    "Рад, что напарник ещё в целости."
+                                    "Хорошо, когда есть прикрытие.",
+                                    "Приятно видеть своих рядом.",
+                                    "Надёжнее, когда кто-то прикрывает спину.",
+                                    "Неплохо иметь союзника поблизости."
                                 ],
                "thought_ally_optimist":  [
-                                             "Как же здорово путешествовать с таким напарником!",
-                                             "Мы просто непобедимая команда!",
-                                             "Выглядит бодро, к любым приключениям готов!"
+                                             "Отличная экипировка, к любым приключениям готов.",
+                                             "Всегда круто иметь надёжное прикрытие.",
+                                             "С таким подкреплением нам ничего не страшно."
                                          ]
            }
 }
