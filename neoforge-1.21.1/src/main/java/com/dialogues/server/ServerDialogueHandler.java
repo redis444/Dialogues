@@ -186,6 +186,18 @@ public class ServerDialogueHandler {
         return DialoguesConfig.COMMON.treatAllPlayersAsAllies.get() && a.getTeam() == null && b.getTeam() == null;
     }
 
+    private static boolean hasAnyNearbyPlayer(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        double radius = DialoguesConfig.COMMON.hearRadius.get() * 1.5;
+        double radiusSq = radius * radius;
+        for (ServerPlayer other : level.players()) {
+            if (other != player && other.isAlive() && !other.isSpectator() && player.distanceToSqr(other) <= radiusSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean hasNearbyAlly(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         double radius = DialoguesConfig.COMMON.hearRadius.get();
@@ -286,6 +298,7 @@ public class ServerDialogueHandler {
         ServerBroadcastPacket packet = new ServerBroadcastPacket(
                 category, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
         );
+        if ("thought_ally".equals(category)) WORLD_BANTER_LOCK_UNTIL.put(sender.serverLevel().dimension().location(), System.currentTimeMillis() + 5000L);
         ModNetwork.sendToPlayer(sender, packet);
     }
     public static boolean forceTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
@@ -336,6 +349,7 @@ public class ServerDialogueHandler {
 
         boolean isBanterStep = key.startsWith("banter_step_");
         if (!isBanterStep && !DialoguesConfig.COMMON.isTriggerEnabled(key)) return;
+        if ("solo_idle".equals(key) && hasAnyNearbyPlayer(sender)) return;
         if ("idle_chat".equals(key) && (System.currentTimeMillis() < GROUP_BANTER_CD.getOrDefault(sender.getUUID(), 0L) || System.currentTimeMillis() < WORLD_BANTER_LOCK_UNTIL.getOrDefault(sender.serverLevel().dimension().location(), 0L))) {
             return;
         }
@@ -891,7 +905,7 @@ public class ServerDialogueHandler {
 
                 if (players.size() >= 2 && DialoguesConfig.COMMON.isTriggerEnabled("idle_chat") && hasNearbyAlly(speaker)) {
                     tryTriggerDialogue(speaker, "idle_chat");
-                } else if (DialoguesConfig.COMMON.isTriggerEnabled("solo_idle") && !hasNearbyAlly(speaker)) {
+                } else if (DialoguesConfig.COMMON.isTriggerEnabled("solo_idle") && !hasAnyNearbyPlayer(speaker)) {
                     tryTriggerDialogue(speaker, "solo_idle");
                 }
             }

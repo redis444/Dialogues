@@ -486,11 +486,8 @@
     "dialogues.config.customBiomePhrases":  "Фразы для биомов",
     "dialogues.config.customCraftPhrases":  "Фразы крафта и наковальни",
     "key.categories.dialogues":  "Dialogues!",
-    "dialogues.config.customThoughtEntityPhrases":  "\\u0421\\u0432\\u043e\\u0438 \\u043c\\u044b\\u0441\\u043b\\u0438 \\u043e \\u0441\\u0443\\u0449\\u043d\\u043e\\u0441\\u0442\\u044f\\u0445",
-    "dialogues.config.customThoughtItemPhrases":  "\\u0421\\u0432\\u043e\\u0438 \\u043c\\u044b\\u0441\\u043b\\u0438 \\u043e \\u043f\\u0440\\u0435\\u0434\\u043c\\u0435\\u0442\\u0430\\u0445",
     "key.dialogues.thought":  "Мысли",
     "dialogues.thoughts.label":  "Мысли?",
-    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "\\u0420\\u0435\\u0447\\u044c \\u043f\\u043e\\u0434 \\u0432\\u043e\\u0434\\u043e\\u0439",
     "dialogues.config.trigger.thought_food":  "Мысли: Еда и напитки",
     "dialogues.config.trigger.thought_food_cynic":  "Мысли: Еда и напитки (Циник)",
     "dialogues.config.trigger.thought_food_reckless":  "Мысли: Еда и напитки (Безрассудный)",
@@ -544,5 +541,8 @@
     "dialogues.config.trigger.thought_ally_reckless":  "Мысли: Союзник (Безрассудный)",
     "dialogues.config.trigger.thought_ally_default":  "Мысли: Союзник (По умолчанию)",
     "dialogues.config.trigger.thought_ally_optimist":  "Мысли: Союзник (Оптимист)",
-    "dialogues.config.trigger.thought_ally_cautious":  "Мысли: Союзник (Осторожный)"
+    "dialogues.config.trigger.thought_ally_cautious":  "Мысли: Союзник (Осторожный)",
+    "dialogues.config.customThoughtEntityPhrases":  "Свои мысли о сущностях",
+    "dialogues.config.customThoughtItemPhrases":  "Свои мысли о предметах",
+    "dialogues.config.general.allowUnderwaterSpeechWithoutScuba":  "Речь под водой"
 }

@@ -891,32 +891,6 @@
                                                "Awesome, just what I needed!",
                                                "Best teammate ever!"
                                            ],
-               "thought_ally_cynic":  [
-                                          "Surprised they haven\u0027t walked into lava yet.",
-                                          "Bet they forgot food and will ask for mine.",
-                                          "Hopefully I won\u0027t have to carry their loot back."
-                                      ],
-               "thought_ally_cautious":  [
-                                             "Hope they watch their step around lava.",
-                                             "I should keep an eye on them in case of trouble.",
-                                             "Better stay close so we don\u0027t get separated."
-                                         ],
-               "thought_ally_reckless":  [
-                                             "Bet I could beat them in a race to the loot!",
-                                             "They look ready to smash some monsters!",
-                                             "Too slow, I\u0027m taking the lead!"
-                                         ],
-               "thought_ally":  [
-                                    "Hope they don\u0027t fall in lava again.",
-                                    "Wonder if they packed enough food.",
-                                    "Good to have someone watching my back.",
-                                    "Glad they\u0027re still in one piece."
-                                ],
-               "thought_ally_optimist":  [
-                                             "So glad to have such a great partner!",
-                                             "We\u0027re an unstoppable team out here!",
-                                             "Look at them go, ready for anything!"
-                                         ],
                "thought_armor_cautious":  [
                                               "Every extra point of protection counts.",
                                               "Never leave camp without proper armor."
@@ -1044,7 +1018,33 @@
                "thought_boss_cynic":  [
                                           "Yeah, that looks like a quick trip to the respawn screen.",
                                           "Why do I always run into things like this?"
-                                      ]
+                                      ],
+               "thought_ally_cynic":  [
+                                          "Surprised my partner hasn\u0027t walked into lava yet.",
+                                          "Bet my buddy forgot food and will ask for mine.",
+                                          "Hopefully I won\u0027t have to carry that loot back."
+                                      ],
+               "thought_ally_cautious":  [
+                                             "Hope my partner watches every step near lava.",
+                                             "I should keep an eye out in case trouble hits.",
+                                             "Better stay close so we don\u0027t get separated."
+                                         ],
+               "thought_ally_reckless":  [
+                                             "Bet I\u0027ll reach the loot first!",
+                                             "Looks ready to smash some monsters!",
+                                             "Too slow, I\u0027m taking the lead!"
+                                         ],
+               "thought_ally":  [
+                                    "Hope this one doesn\u0027t walk into lava again.",
+                                    "Wonder if this partner packed enough food.",
+                                    "Good to have someone watching my back.",
+                                    "Glad my partner is still in one piece."
+                                ],
+               "thought_ally_optimist":  [
+                                             "So glad to have such a great partner!",
+                                             "We make an unstoppable team out here!",
+                                             "Looking sharp and ready for anything!"
+                                         ]
            },
     "ru":  {
                "hand":  [
@@ -1938,32 +1938,6 @@
                                                "Супер, как раз то, что нужно!",
                                                "Лучший напарник!"
                                            ],
-               "thought_ally_cynic":  [
-                                          "Удивительно, что он до сих пор не шагнул в лаву.",
-                                          "Спорим, еду он забыл и будет просить у меня.",
-                                          "Лишь бы мне не пришлось тащить его вещи обратно."
-                                      ],
-               "thought_ally_cautious":  [
-                                             "Надо приглядывать за ним возле лавы.",
-                                             "Лучше держаться рядом, чтобы не разделиться.",
-                                             "Надеюсь, он не влипнет в неприятности."
-                                         ],
-               "thought_ally_reckless":  [
-                                             "Спорим, я доберусь до лута быстрее него!",
-                                             "Выглядит готовым к хорошей драке!",
-                                             "Слишком медленно, я беру инициативу на себя!"
-                                         ],
-               "thought_ally":  [
-                                    "Хоть бы снова в лаву не свалился.",
-                                    "Интересно, еды-то у него хватает?",
-                                    "Хорошо, когда рядом есть напарник.",
-                                    "Рад, что он ещё в целости."
-                                ],
-               "thought_ally_optimist":  [
-                                             "Как же здорово путешествовать с таким напарником!",
-                                             "Мы с ним просто непобедимая команда!",
-                                             "Выглядит бодро, готов к любым приключениям!"
-                                         ],
                "thought_armor_cautious":  [
                                               "Каждая единица брони может спасти жизнь.",
                                               "Без хорошей защиты лучше никуда не соваться."
@@ -2091,6 +2065,32 @@
                "thought_boss_cynic":  [
                                           "Ага, прямой билет на экран возрождения.",
                                           "И почему я вечно натыкаюсь на такое?"
-                                      ]
+                                      ],
+               "thought_ally_cynic":  [
+                                          "Удивительно, что до сих пор не шагнул в лаву.",
+                                          "Спорим, еду забыл и будет просить у меня.",
+                                          "Лишь бы не пришлось тащить чужие вещи обратно."
+                                      ],
+               "thought_ally_cautious":  [
+                                             "Надо приглядывать за напарником возле лавы.",
+                                             "Лучше держаться рядом, чтобы не разделиться.",
+                                             "Надеюсь, не влипнет в неприятности."
+                                         ],
+               "thought_ally_reckless":  [
+                                             "Спорим, я доберусь до лута быстрее!",
+                                             "Выглядит готовым к хорошей драке!",
+                                             "Слишком медленно, я беру инициативу на себя!"
+                                         ],
+               "thought_ally":  [
+                                    "Хоть бы снова в лаву не свалился.",
+                                    "Интересно, еды-то с собой хватает?",
+                                    "Хорошо, когда рядом есть напарник.",
+                                    "Рад, что напарник ещё в целости."
+                                ],
+               "thought_ally_optimist":  [
+                                             "Как же здорово путешествовать с таким напарником!",
+                                             "Мы просто непобедимая команда!",
+                                             "Выглядит бодро, к любым приключениям готов!"
+                                         ]
            }
 }

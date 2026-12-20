@@ -116,8 +116,8 @@ public class DialoguesConfig {
         public Common(ModConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
             hearRadius = builder.translation("dialogues.config.hearRadius").defineInRange("hearRadius", 24.0, 1.0, 64.0);
-            globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 7000, 0, 120000);
-            globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 14000, 0, 120000);
+            globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12000, 0, 120000);
+            globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28000, 0, 120000);
             globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
             treatAllPlayersAsAllies = builder.translation("dialogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.translation("dialogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
@@ -143,12 +143,12 @@ public class DialoguesConfig {
             builder.translation("dialogues.config.category.trigger_chances").push("trigger_chances");
             for (String key : ACTIVE_TRIGGERS) {
                 double defChance = switch (key) {
-                    case "solo_idle" -> 0.15;
-                    case "idle_chat" -> 0.25;
-                    case "drink", "eat", "fall" -> 0.50;
-                    case "hurt", "attack", "attack_passive", "victory" -> 0.30;
-                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.45;
-                    default -> 0.65;
+                    case "solo_idle" -> 0.06;
+                    case "idle_chat" -> 0.12;
+                    case "drink", "eat", "fall", "biome_enter", "craft_item", "equip_item", "anvil_use" -> 0.28;
+                    case "hurt", "attack", "attack_passive", "victory" -> 0.22;
+                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.35;
+                    default -> 0.55;
                 };
                 triggerChances.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, defChance, 0.0, 1.0));
             }
@@ -157,13 +157,13 @@ public class DialoguesConfig {
             builder.translation("dialogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
             for (String key : ACTIVE_TRIGGERS) {
                 int defCd = switch (key) {
-                    case "solo_idle" -> 120000;
-                    case "idle_chat" -> 90000;
+                    case "solo_idle" -> 180000;
+                    case "idle_chat" -> 150000;
                     case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
-                    case "low_hp", "call_help", "warden_darkness", "fall" -> 25000;
-                    default -> 40000;
+                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30000;
+                    default -> 60000;
                 };
-                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, defCd, 0, 120000));
+                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, defCd, 0, 300000));
             }
             builder.pop();
         }

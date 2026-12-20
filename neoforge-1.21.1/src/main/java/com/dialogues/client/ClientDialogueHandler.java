@@ -34,7 +34,7 @@ public class ClientDialogueHandler {
 
     private static final Random RNG = new Random();
     private static final RandomSource SOUND_RNG = RandomSource.create();
-    private record QueuedSpeech(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean isThought) {}
+    private record QueuedSpeech(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {}
     private static final Queue<QueuedSpeech> SPEECH_QUEUE = new ConcurrentLinkedQueue<>();
     public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>();
 
@@ -47,7 +47,6 @@ public class ClientDialogueHandler {
         public final String voiceType;
         public final float voicePitch;
         public final int priority;
-        public final boolean isThought;
         public long lastUpdateMs;
         public double progressCp = 1.0;
         private int lastSoundedCodePoint = 1;
@@ -58,8 +57,7 @@ public class ClientDialogueHandler {
         private List<FormattedCharSequence> cachedWorldLines = null;
         private List<FormattedCharSequence> cachedOwnLines = null;
 
-        public ActiveDialogue(UUID speakerId, String speakerName, String fullText, String voiceType, float voicePitch, int priority, boolean isThought) {
-            this.isThought = isThought;
+        public ActiveDialogue(UUID speakerId, String speakerName, String fullText, String voiceType, float voicePitch, int priority) {
             this.speakerId = speakerId;
             this.speakerName = speakerName != null ? speakerName : "";
             this.speakerNameComponent = this.speakerName.isBlank() ? null : Component.literal(this.speakerName);
@@ -133,7 +131,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                     if (isEllipsisAt(cpIdx) || (nextCount % everyN == 0)) {
                         int charIdx = fullText.offsetByCodePoints(0, cpIdx);
                         if (!Character.isWhitespace(fullText.codePointAt(charIdx))) {
-                            playSpeechSound(mc, speakerId, voiceType, voicePitch, isThought);
+                            playSpeechSound(mc, speakerId, voiceType, voicePitch);
                             break;
                         }
                     }
@@ -185,14 +183,14 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             while (!SPEECH_QUEUE.isEmpty()) {
                 QueuedSpeech next = SPEECH_QUEUE.poll();
                 if (next != null && mc.level.getPlayerByUUID(next.speakerId()) != null) {
-                    startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority(), next.isThought());
+                    startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
                     break;
                 }
             }
         }
     }
 
-    public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean isThought) {
+    public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
         Minecraft mc = Minecraft.getInstance();
         if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             clearAll(mc);
@@ -205,22 +203,22 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             activeDialogues.clear();
         } else if (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId)) {
             if (SPEECH_QUEUE.size() < 6) {
-                SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority, isThought));
+                SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
             }
             return;
         }
 
-        startDialogueNow(mc, speakerId, speakerName, rawText, voiceType, voicePitch, priority, isThought);
+        startDialogueNow(mc, speakerId, speakerName, rawText, voiceType, voicePitch, priority);
     }
 
-    private static void startDialogueNow(Minecraft mc, UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean isThought) {
+    private static void startDialogueNow(Minecraft mc, UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
         if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) return;
         String cleanText = rawText == null ? "" : rawText.trim();
         if (cleanText.isEmpty()) return;
 
-        ActiveDialogue dlg = new ActiveDialogue(speakerId, speakerName, cleanText, voiceType, voicePitch, priority, isThought);
+        ActiveDialogue dlg = new ActiveDialogue(speakerId, speakerName, cleanText, voiceType, voicePitch, priority);
         activeDialogues.put(speakerId, dlg);
-        playSpeechSound(mc, speakerId, voiceType, voicePitch, isThought);
+        playSpeechSound(mc, speakerId, voiceType, voicePitch);
     }
 
     private static boolean isDialogueAllowedInCurrentMode(Minecraft mc) {
@@ -236,7 +234,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         SPEECH_QUEUE.clear();
         activeDialogues.clear();
     }
-    private static void playSpeechSound(Minecraft mc, UUID speakerId, String voiceType, float voicePitch, boolean isThought) {
+    private static void playSpeechSound(Minecraft mc, UUID speakerId, String voiceType, float voicePitch) {
         if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) return;
         float volume = Math.max(0.0f, Math.min(2.0f, DialoguesConfig.CLIENT.voiceVolume.get().floatValue()));
         if (volume <= 0.001f) return;
@@ -254,16 +252,9 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : voicePitch;
         float basePitch = cleanPitch > 0.0f ? Math.max(0.5f, Math.min(1.5f, cleanPitch)) : getPreviewDefaultPitch(speakerId, voiceType);
         float pitch = basePitch + RNG.nextFloat() * 0.12f;
-        float baseVol = volume * distScale * (isThought ? 0.85f : 1.0f);
-        if (CustomVoiceSoundManager.tryPlayCustomVoice(mc, speakerId, null, pitch, baseVol)) {
-            if (isThought) CustomVoiceSoundManager.tryPlayCustomVoiceDelayed(mc, speakerId, null, pitch * 0.94f, baseVol * 0.32f, 3);
-            return;
-        }
+        if (CustomVoiceSoundManager.tryPlayCustomVoice(mc, speakerId, null, pitch, volume * distScale)) return;
         SoundEvent sound = getPreviewSound(speakerId, voiceType);
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, baseVol));
-        if (isThought) {
-            mc.getSoundManager().play(new SimpleSoundInstance(sound.getLocation(), SoundSource.MASTER, baseVol * 0.32f, pitch * 0.94f, SOUND_RNG, false, 3, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
-        }
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * distScale));
     }
     public static SoundEvent getPreviewSound(UUID uuid, String voiceType) {
         String type = voiceType == null ? "auto" : voiceType.toLowerCase(Locale.ROOT);
@@ -350,7 +341,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             Player speaker = mc.level.getPlayerByUUID(speakerId);
             if (speaker != null) speakerName = speaker.getName().getString();
         }
-        handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio, key != null && key.startsWith("thought_"));
+        handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio);
     }
 
     public static void syncVoiceToServer() {
