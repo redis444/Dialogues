@@ -1,12 +1,5 @@
 {
     "en":  {
-               "hand":  [
-                            "Yuck, salty.",
-                            "It burns my throat.",
-                            "Tastes fishy.",
-                            "I wonder when I\u0027ll be able to craft a §lwaterskin§r or a §lbottle§r so I can drink some normal water.",
-                            "Makes me even thirstier."
-                        ],
                "hunger":  [
                               "Time to hunt or gather.",
                               "I\u0027m getting hungry.",
@@ -1047,13 +1040,6 @@
                                          ]
            },
     "ru":  {
-               "hand":  [
-                            "Фу, соленая.",
-                            "Аж горло дерет.",
-                            "Отдает рыбой.",
-                            "Когда я уже сделаю §lбурдюк§r или §lбутылку§r, чтобы попить нормальной воды...",
-                            "После такого пить хочется еще сильнее."
-                        ],
                "hunger":  [
                               "Пора поохотиться или насобирать чего-нибудь.",
                               "Что-то я проголодался.",

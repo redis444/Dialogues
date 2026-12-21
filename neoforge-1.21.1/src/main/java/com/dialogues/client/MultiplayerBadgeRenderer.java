@@ -1,7 +1,6 @@
 package com.dialogues.client;
 
 import com.dialogues.DialoguesMod;
-import com.dialogues.config.DialoguesConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,7 +16,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.List;
-import java.util.Map;
 
 @EventBusSubscriber(modid = DialoguesMod.MOD_ID, value = Dist.CLIENT)
 public class MultiplayerBadgeRenderer {
@@ -29,7 +27,6 @@ public class MultiplayerBadgeRenderer {
     @SubscribeEvent
     public static void onRenderMultiplayerScreen(ScreenEvent.Render.Post event) {
         if (!(event.getScreen() instanceof JoinMultiplayerScreen screen)) return;
-        if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get()) return;
 
         ServerSelectionList serverList = null;
         for (GuiEventListener child : screen.children()) {

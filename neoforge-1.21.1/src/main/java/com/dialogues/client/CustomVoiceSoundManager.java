@@ -6,7 +6,6 @@ import com.dialogues.DialoguesMod;
 import com.dialogues.config.DialoguesConfig;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.AudioStream;
@@ -25,8 +24,6 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -38,8 +35,6 @@ import java.util.stream.Stream;
 
 public class CustomVoiceSoundManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final int MAX_FILE_BYTES = 131072;
-    private static final int MAX_PCM_BYTES = 192000;
     private static final int MAX_CACHE_ENTRIES = 32;
     public static final ResourceLocation CUSTOM_SOUND_LOC = ResourceLocation.fromNamespaceAndPath(DialoguesMod.MOD_ID, "custom_voice");
 
@@ -118,13 +113,14 @@ public class CustomVoiceSoundManager {
         try {
             if (!Files.isRegularFile(file)) return null;
             long size = Files.size(file);
-            if (size < 32 || size > MAX_FILE_BYTES) return null;
+            if (size < 32 || size > com.dialogues.util.OggValidation.MAX_FILE_BYTES) return null;
             long mtime = Files.getLastModifiedTime(file).toMillis();
             if (clean.equals(localCachedName) && mtime == localCachedMtime && localCachedBytes != null) {
                 return localCachedBytes;
             }
             byte[] bytes = Files.readAllBytes(file);
             if (!isValidOggHeader(bytes)) return null;
+            invalidateKey("self:" + clean);
             localCachedName = clean;
             localCachedMtime = mtime;
             localCachedBytes = bytes;
@@ -170,16 +166,16 @@ public class CustomVoiceSoundManager {
         if (existing != null) return existing;
         try (JOrbisAudioStream stream = new JOrbisAudioStream(new ByteArrayInputStream(oggBytes))) {
             AudioFormat fmt = stream.getFormat();
-            ByteBuffer pcm = stream.read(MAX_PCM_BYTES);
+            int maxBytes = Math.max(2, (int) (fmt.getSampleRate() * Math.max(2, fmt.getFrameSize()) * 0.22f)); ByteBuffer pcm = stream.read(maxBytes);
             if (pcm == null || pcm.remaining() <= 0) return null;
-            int len = Math.min(pcm.remaining(), MAX_PCM_BYTES);
-            ByteBuffer copy = BufferUtils.createByteBuffer(len);
+            int len = Math.min(pcm.remaining(), maxBytes);
+            ByteBuffer copy = BufferUtils.createByteBuffer(len).order(java.nio.ByteOrder.LITTLE_ENDIAN);
             int oldLimit = pcm.limit();
             pcm.limit(pcm.position() + len);
             copy.put(pcm);
             pcm.limit(oldLimit);
-            copy.flip();
-            DecodedAudio sb = new DecodedAudio(copy, fmt);
+            copy.flip(); int fw = Math.max(2, maxBytes / 6), fs = maxBytes - fw; for (int i = 0; i + 1 < len; i += 2) { float g = (i > fs) ? Math.max(0f, 1f - (float)(i - fs) / fw) : 1f; int s = (int)(copy.getShort(i) * g); copy.putShort(i, (short)Math.max(-16384, Math.min(16384, s))); }
+            DecodedAudio sb = new DecodedAudio(copy.asReadOnlyBuffer(), fmt);
             BUFFER_CACHE.put(cacheKey, sb);
             return sb;
         } catch (Throwable t) {
@@ -215,22 +211,26 @@ public class CustomVoiceSoundManager {
         if (mc == null || speakerId == null || volume <= 0.001f) return false;
         boolean isSelf = (mc.player == null) || speakerId.equals(mc.player.getUUID());
         byte[] ogg;
+        String cacheKey;
         if (isSelf) {
             String cfgFile = sanitizeFileName(customFileHint != null ? customFileHint : getSelectedCustomFile());
             if (cfgFile.isEmpty()) return false;
             ogg = loadLocalOggBytes(cfgFile);
+            cacheKey = "self:" + cfgFile;
         } else {
             if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get()) return false;
             ogg = REMOTE_PLAYER_OGG.get(speakerId);
+            cacheKey = "remote:" + speakerId;
         }
         if (!isValidOggHeader(ogg)) return false;
-        mc.getSoundManager().play(new RawOggSoundInstance(ogg, pitch, volume));
+        mc.getSoundManager().play(new RawOggSoundInstance(cacheKey, ogg, pitch, volume));
         return true;
     }
+    private static final class CachedPcmStream implements AudioStream { private final ByteBuffer d; private final AudioFormat f; CachedPcmStream(ByteBuffer d, AudioFormat f) { this.d = d; this.f = f; } @Override public AudioFormat getFormat() { return f; } @Override public ByteBuffer read(int sz) { int r = d.remaining(); if (r <= 0) return BufferUtils.createByteBuffer(0); int k = Math.min(sz, r); ByteBuffer s = d.slice(); s.limit(k); d.position(d.position() + k); return s; } @Override public void close() {} }
     private static final class RawOggSoundInstance extends net.minecraft.client.resources.sounds.AbstractSoundInstance {
-        private final byte[] oggBytes;
+        private final String key; private final byte[] oggBytes;
 
-        RawOggSoundInstance(byte[] oggBytes, float pitch, float volume) {
+        RawOggSoundInstance(String key, byte[] oggBytes, float pitch, float volume) {
             super(CUSTOM_SOUND_LOC, SoundSource.MASTER, SoundInstance.createUnseededRandom());
             this.volume = volume;
             this.pitch = pitch;
@@ -238,7 +238,7 @@ public class CustomVoiceSoundManager {
             this.relative = true;
             this.looping = false;
             this.delay = 0;
-            this.oggBytes = oggBytes;
+            this.key = key; this.oggBytes = oggBytes;
             this.sound = new Sound(CUSTOM_SOUND_LOC, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, true, false, 16);
         }
 
@@ -253,76 +253,12 @@ public class CustomVoiceSoundManager {
         public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound sound, boolean looping) {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    return new NoteBlockLengthAudioStream(new JOrbisAudioStream(new ByteArrayInputStream(oggBytes)));
+                    DecodedAudio c = getOrDecodeBuffer(key, oggBytes); return c != null ? new CachedPcmStream(c.data.duplicate(), c.format) : new EmptyAudioStream();
                 } catch (Exception e) {
                     LOGGER.warn("Dialogues!: failed to stream custom ogg", e);
                     return new EmptyAudioStream();
                 }
             }, Util.backgroundExecutor());
-        }
-    }
-
-    private static final class NoteBlockLengthAudioStream implements AudioStream {
-        private final AudioStream delegate;
-        private final AudioFormat format;
-        private final int maxBytes;
-        private int bytesRead = 0;
-
-        NoteBlockLengthAudioStream(AudioStream delegate) {
-            this.delegate = delegate;
-            this.format = delegate.getFormat();
-            int frameSize = Math.max(2, format.getFrameSize());
-            float sampleRate = format.getSampleRate() > 0 ? format.getSampleRate() : 44100f;
-            int rawLimit = (int) (sampleRate * frameSize * 0.22f);
-            this.maxBytes = Math.max(frameSize, (rawLimit / frameSize) * frameSize);
-        }
-
-        @Override
-        public AudioFormat getFormat() {
-            return format;
-        }
-
-        @Override
-        public ByteBuffer read(int size) throws IOException {
-            int rem = maxBytes - bytesRead;
-            if (rem <= 0) {
-                return BufferUtils.createByteBuffer(0);
-            }
-            ByteBuffer buf;
-            try {
-                buf = delegate.read(Math.min(size, rem));
-            } catch (IOException | RuntimeException e) {
-                bytesRead = maxBytes;
-                try { delegate.close(); } catch (IOException ignored) {}
-                return ByteBuffer.allocateDirect(0);
-            }
-            if (buf == null) {
-                bytesRead = maxBytes;
-                return ByteBuffer.allocateDirect(0);
-            }
-            if (buf.remaining() > rem) {
-                buf.limit(buf.position() + rem);
-            }
-            int take = buf.remaining();
-            int fadeWindow = Math.max(2, maxBytes / 6);
-            int fadeStart = maxBytes - fadeWindow;
-            if (bytesRead + take > fadeStart && take >= 2) {
-                for (int i = 0; i + 1 < take; i += 2) {
-                    int pos = bytesRead + i;
-                    if (pos > fadeStart) {
-                        float gain = Math.max(0.0f, 1.0f - (float) (pos - fadeStart) / fadeWindow);
-                        short sample = buf.getShort(buf.position() + i);
-                        buf.putShort(buf.position() + i, (short) (sample * gain));
-                    }
-                }
-            }
-            bytesRead += take;
-            return buf;
-        }
-
-        @Override
-        public void close() throws IOException {
-            delegate.close();
         }
     }
 

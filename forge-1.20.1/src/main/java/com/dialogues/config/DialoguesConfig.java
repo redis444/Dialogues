@@ -56,7 +56,7 @@ public class DialoguesConfig {
             "explosion", "magic", "attack", "attack_passive", "sniper_hit",
             "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
             "item_broken", "ally_death", "ally_kill", "vial_revive", "vial_miss",
-            "rare_ore", "loot_chest", "eat", "eat_bad", "drink", "hand",
+            "rare_ore", "loot_chest", "eat", "eat_bad", "drink",
             "thirst", "hunger", "darkness", "warden_darkness", "poison",
             "freeze", "warm_up", "heat", "cool_down", "stuck", "scuba_dive",
             "fishing", "tame", "weather_rain", "weather_thunder",
@@ -125,7 +125,7 @@ public class DialoguesConfig {
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
-            allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", true);
+            allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false);
             valuableOres = builder.translation("dialogues.config.valuableOres").defineListAllowEmpty("valuableOres",
                     List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
                     o -> o instanceof String);
@@ -263,7 +263,7 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
 
             builder.translation("dialogues.config.category.voice").push("voice");
             voiceType = builder.translation("dialogues.config.voiceType").defineEnum("voiceType", VoiceType.AUTO);
-            allowNetworkCustomVoices = builder.translation("dialogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", true);
+            allowNetworkCustomVoices = builder.translation("dialogues.config.allowNetworkCustomVoices").define("allowNetworkCustomVoices", false);
             voicePitch = builder.translation("dialogues.config.voicePitch").defineInRange("voicePitch", 1.0, 0.0, 1.5);
             voiceVolume = builder.translation("dialogues.config.voiceVolume").defineInRange("voiceVolume", 0.8, 0.0, 2.0);
             typingSpeedTicks = builder.translation("dialogues.config.typingSpeedTicks").defineInRange("typingSpeedTicks", 1, 1, 10);

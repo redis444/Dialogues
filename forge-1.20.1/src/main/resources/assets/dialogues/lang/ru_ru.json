@@ -1,5 +1,4 @@
 {
-    "dialogues.config.trigger.hand":  "Питьё из руки",
     "dialogues.config.trigger.hunger":  "Предупреждение о голоде",
     "dialogues.config.trigger.eat":  "Поедание обычной еды",
     "dialogues.config.trigger.eat_bad":  "Поедание сырой или гнилой еды",
@@ -92,11 +91,6 @@
     "dialogues.config.worldSubtitleScale":  "Масштаб субтитров в мире",
     "dialogues.config.worldSubtitleDistance":  "Дальность видимости субтитров",
     "dialogues.config.ownSubtitleOffsetY":  "Смещение своих субтитров по Y",
-    "dialogues.config.trigger.hand_default":  "Питьё из руки (По умолчанию)",
-    "dialogues.config.trigger.hand_reckless":  "Питьё из руки (Безрассудный)",
-    "dialogues.config.trigger.hand_optimist":  "Питьё из руки (Оптимист)",
-    "dialogues.config.trigger.hand_cynic":  "Питьё из руки (Циник)",
-    "dialogues.config.trigger.hand_cautious":  "Питьё из руки (Осторожный)",
     "dialogues.config.trigger.hunger_default":  "Предупреждение о голоде (По умолчанию)",
     "dialogues.config.trigger.hunger_reckless":  "Предупреждение о голоде (Безрассудный)",
     "dialogues.config.trigger.hunger_optimist":  "Предупреждение о голоде (Оптимист)",

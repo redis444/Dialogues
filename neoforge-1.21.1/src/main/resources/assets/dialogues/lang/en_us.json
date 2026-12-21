@@ -1,5 +1,4 @@
 {
-    "dialogues.config.trigger.hand":  "Hand Drinking",
     "dialogues.config.trigger.hunger":  "Low Hunger Warning",
     "dialogues.config.trigger.eat":  "Eating Normal Food",
     "dialogues.config.trigger.eat_bad":  "Eating Raw or Rotten Food",
@@ -92,11 +91,6 @@
     "dialogues.config.worldSubtitleScale":  "World Subtitle Scale",
     "dialogues.config.worldSubtitleDistance":  "World Subtitle View Distance",
     "dialogues.config.ownSubtitleOffsetY":  "Own Subtitle Vertical Offset",
-    "dialogues.config.trigger.hand_default":  "Hand Drinking (Default)",
-    "dialogues.config.trigger.hand_reckless":  "Hand Drinking (Reckless)",
-    "dialogues.config.trigger.hand_optimist":  "Hand Drinking (Optimist)",
-    "dialogues.config.trigger.hand_cynic":  "Hand Drinking (Cynic)",
-    "dialogues.config.trigger.hand_cautious":  "Hand Drinking (Cautious)",
     "dialogues.config.trigger.hunger_default":  "Low Hunger Warning (Default)",
     "dialogues.config.trigger.hunger_reckless":  "Low Hunger Warning (Reckless)",
     "dialogues.config.trigger.hunger_optimist":  "Low Hunger Warning (Optimist)",

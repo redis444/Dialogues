@@ -73,7 +73,6 @@ import java.util.concurrent.TimeUnit;
 public class ServerDialogueHandler {
     private static volatile int lastObservedTick = -1;
     private static volatile long lastTickAdvanceMs = 0L;
-    private static final Map<UUID, Long> LAST_HAND_DRINK_MS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_CHECKED_POS = new ConcurrentHashMap<>();
     private static final Map<UUID, java.util.Deque<ResourceLocation>> RECENT_BIOMES = new ConcurrentHashMap<>();
 
@@ -221,6 +220,7 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(player, fallbackKey);
     }
 
+    public static void clearAllCustomSounds() { playerCustomSounds.clear(); }
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
         if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
@@ -753,7 +753,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
         RECENT_BIOMES.remove(uuid);
-        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
+        WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
         if (player.isCreative() || player.isSpectator()) return;
         ResourceLocation fromDim = event.getFrom().location();
@@ -846,7 +846,7 @@ public class ServerDialogueHandler {
                         Integer curThirst = getServerThirstLevel(p);
                         if (curThirst != null) {
                             Integer prevThirst = LAST_PLAYER_THIRST.put(pid, curThirst);
-                            if (p.tickCount >= 40 && prevThirst != null && curThirst > prevThirst && !p.isUsingItem() && p.getMainHandItem().isEmpty()) { LAST_HAND_DRINK_MS.put(pid, System.currentTimeMillis()); tryTriggerDialogue(p, "hand"); } else if (prevThirst != null && prevThirst > 6 && curThirst <= 6) { tryTriggerDialogue(p, "thirst"); }
+                            if (prevThirst != null && prevThirst > 6 && curThirst <= 6) { tryTriggerDialogue(p, "thirst"); }
                         }
                     }
                 }
@@ -1090,7 +1090,7 @@ public class ServerDialogueHandler {
     public static void onEffectAdded(MobEffectEvent.Added event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
         var effect = event.getEffectInstance().getEffect();
-        if (effect == MobEffects.POISON && (System.currentTimeMillis() - LAST_HAND_DRINK_MS.getOrDefault(player.getUUID(), 0L)) < 6500L) return; if (effect == MobEffects.POISON || effect == MobEffects.WITHER) {
+        if (effect == MobEffects.POISON || effect == MobEffects.WITHER) {
             tryTriggerDialogue(player, "poison");
         } else if (effect == MobEffects.DARKNESS) {
             tryTriggerDialogue(player, "warden_darkness");
@@ -1109,7 +1109,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid);
-        WAS_IN_DARKNESS.remove(uuid); LAST_HAND_DRINK_MS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
+        WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
     }
 
@@ -1137,7 +1137,7 @@ public class ServerDialogueHandler {
         raidStateById.clear();
         GROUP_BANTER_CD.clear(); WORLD_BANTER_LOCK_UNTIL.clear();
         ACTIVE_BANTER_TOPIC.clear();
-        WAS_IN_DARKNESS.clear(); LAST_HAND_DRINK_MS.clear(); LAST_CHECKED_POS.clear();
+        WAS_IN_DARKNESS.clear(); LAST_CHECKED_POS.clear();
         WAS_STUCK.clear();
         LAST_BANTER_TOPIC = -1;
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }

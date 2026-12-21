@@ -104,6 +104,7 @@ public class DialoguesMod {
                 }
             } catch (Throwable ignored) {}
             DialoguesConfig.COMMON.refreshCaches();
+            if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds();
         } else if (spec == DialoguesConfig.CLIENT_SPEC) {
             DialoguesConfig.CLIENT.refreshCaches();
             PhraseManager.syncFromConfig();

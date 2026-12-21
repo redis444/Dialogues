@@ -30,7 +30,16 @@ public class DialoguesMod {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onConfigLoad);
         modEventBus.addListener(this::onConfigReload);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.rosegold.api.RoseGoldAPI.registerStageSimulator(MOD_ID, com.dialogues.client.DialoguesSimulatorScreen::new));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+            com.rosegold.api.RoseGoldAPI.registerStageSimulator(MOD_ID, com.dialogues.client.DialoguesSimulatorScreen::new);
+            com.rosegold.api.RoseGoldAPI.registerVoiceBridge(new com.rosegold.api.RoseGoldAPI.VoiceBridge() {
+                @Override public void onSelectOgg(String f) { com.dialogues.client.CustomVoiceSoundManager.setSelectedCustomFile(f); }
+                @Override public boolean playOgg(net.minecraft.client.Minecraft m, java.util.UUID id, String f, float p, float v) {
+                    return com.dialogues.client.CustomVoiceSoundManager.tryPlayCustomVoice(m, id, f, p, v);
+                }
+                @Override public void syncToServer() { ClientDialogueHandler.syncVoiceToServer(); }
+            });
+        });
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -64,6 +73,7 @@ public class DialoguesMod {
                 }
             } catch (Throwable ignored) {}
             DialoguesConfig.COMMON.refreshCaches();
+            if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds();
         } else if (spec == DialoguesConfig.CLIENT_SPEC) {
             DialoguesConfig.CLIENT.refreshCaches();
             PhraseManager.syncFromConfig();

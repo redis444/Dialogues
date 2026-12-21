@@ -1,7 +1,6 @@
 package com.dialogues.client;
 
 import com.dialogues.DialoguesMod;
-import com.dialogues.config.DialoguesConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -57,7 +56,6 @@ public class MultiplayerBadgeRenderer {
     @SubscribeEvent
     public static void onRenderMultiplayerScreen(ScreenEvent.Render.Post event) {
         if (!(event.getScreen() instanceof JoinMultiplayerScreen screen)) return;
-        if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get()) return;
 
         ServerSelectionList serverList = null;
         for (GuiEventListener child : screen.children()) {
