@@ -260,6 +260,13 @@ public class ServerDialogueHandler {
         String cleanPers = (personality != null) ? personality.toLowerCase(Locale.ROOT).trim() : "default";
         if (!VALID_PERSONALITIES.contains(cleanPers)) cleanPers = "default";
         playerProfiles.put(sender.getUUID(), new PlayerProfile(cleanType, cleanPitch, cleanPers));
+        if (DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() && canTrigger(sender, "pull_remote_sounds", 3000L)) {
+            for (var entry : playerCustomSounds.entrySet()) {
+                if (!entry.getKey().equals(sender.getUUID())) {
+                    ModNetwork.sendToPlayer(sender, new com.dialogues.network.ServerCustomSoundPacket(entry.getKey(), entry.getValue()));
+                }
+            }
+        }
     }
 
     private static boolean hasUnopenedLootTable(RandomizableContainerBlockEntity container) {
