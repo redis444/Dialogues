@@ -174,7 +174,7 @@ public class CustomVoiceSoundManager {
             pcm.limit(pcm.position() + len);
             copy.put(pcm);
             pcm.limit(oldLimit);
-            copy.flip(); int fw = Math.max(2, maxBytes / 6), fs = maxBytes - fw; for (int i = 0; i + 1 < len; i += 2) { float g = (i > fs) ? Math.max(0f, 1f - (float)(i - fs) / fw) : 1f; int s = (int)(copy.getShort(i) * g); copy.putShort(i, (short)Math.max(-16384, Math.min(16384, s))); }
+            copy.flip(); int fw = Math.max(2, len / 6), fs = len - fw; for (int i = 0; i + 1 < len; i += 2) { float g = (i > fs) ? Math.max(0f, 1f - (float)(i - fs) / fw) : 1f; int s = (int)(copy.getShort(i) * g); copy.putShort(i, (short)Math.max(-16384, Math.min(16384, s))); }
             DecodedAudio sb = new DecodedAudio(copy.asReadOnlyBuffer(), fmt);
             BUFFER_CACHE.put(cacheKey, sb);
             return sb;

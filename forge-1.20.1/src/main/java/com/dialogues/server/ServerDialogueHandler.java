@@ -443,7 +443,7 @@ public class ServerDialogueHandler {
                 for (ServerPlayer ally : nearbyAllies) {
                     participants.add(ally.getUUID());
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
-                    GROUP_BANTER_CD.put(ally.getUUID(), untilBanter);
+                    GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
                 }
                 long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); scheduleBanterTurn(sender.getServer(), level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq);
             }
@@ -457,7 +457,7 @@ public class ServerDialogueHandler {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
         int minDelay = Math.max(0, DialoguesConfig.COMMON.replyDelayMinMs.get());
         int maxDelay = Math.max(minDelay, DialoguesConfig.COMMON.replyDelayMaxMs.get());
-        long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
+        long delayMs = 2200L + ((minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L));
 
         scheduleOnServerThread(server, delayMs, () -> {
             ServerLevel level = server.getLevel(dimKey); if (level == null || !DialoguesConfig.COMMON.isTriggerEnabled("idle_chat")) return;

@@ -177,7 +177,8 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 dlg.updateAudioAndProgress(mc, nowMs);
             }
         }
-        if (activeDialogues.isEmpty() && !SPEECH_QUEUE.isEmpty()) {
+        boolean busy = false; for (ActiveDialogue d : activeDialogues.values()) { if (d.getRemainingStayMs(nowMs) > (DialoguesConfig.CLIENT.stayDurationTicks.get() * 50L - 400L)) { busy = true; break; } }
+        if (!busy && !SPEECH_QUEUE.isEmpty()) {
             while (!SPEECH_QUEUE.isEmpty()) {
                 QueuedSpeech next = SPEECH_QUEUE.poll();
                 if (next != null && mc.level.getPlayerByUUID(next.speakerId()) != null) {
@@ -199,7 +200,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         if (priority >= 3) {
             SPEECH_QUEUE.clear();
             activeDialogues.clear();
-        } else if (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId)) {
+        } else if (!SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
             if (SPEECH_QUEUE.size() < 6) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
             }
