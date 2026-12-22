@@ -716,7 +716,7 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
-        if (event.getItem().isEdible()) {
+        if (event.getItem().getItem().isEdible()) {
             tryTriggerDialogue(player, isBadFood(event.getItem(), player) ? "eat_bad" : "eat");
         } else if (event.getItem().getUseAnimation() == UseAnim.DRINK) {
             tryTriggerDialogue(player, "drink");

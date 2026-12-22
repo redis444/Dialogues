@@ -145,7 +145,8 @@ public class DialoguesConfig {
                 double defChance = switch (key) {
                     case "solo_idle" -> 0.06;
                     case "idle_chat" -> 0.12;
-                    case "drink", "eat", "fall", "biome_enter", "craft_item", "equip_item", "anvil_use" -> 0.28;
+                    case "eat" -> 0.45;
+                    case "drink", "fall", "biome_enter", "craft_item", "equip_item", "anvil_use" -> 0.28;
                     case "hurt", "attack", "attack_passive", "victory" -> 0.22;
                     case "loot_chest", "rare_ore", "fishing", "tame" -> 0.35;
                     default -> 0.55;
