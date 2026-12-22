@@ -965,8 +965,7 @@ public class ServerDialogueHandler {
         if (attackerPlayer != null && !attackerPlayer.isCreative() && attackerPlayer.isAlive() && event.getNewDamage() >= 1.0f) {
             if (attackerPlayer.getUUID().equals(target.getUUID())) return;
             if (isFriendlyFire) {
-                double radius = DialoguesConfig.COMMON.hearRadius.get();
-                scheduleDelayedDialogue(attackerPlayer.getServer(), attackerPlayer.serverLevel().dimension(), attackerPlayer.getUUID(), target.getUUID(), "friendly_fire_attack", null, radius * radius);
+                tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
                 return;
             }
             if (event.getNewDamage() < 2.0f) return;
