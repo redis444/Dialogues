@@ -54,7 +54,7 @@ public class WorldDialogueRenderer {
     private static volatile double cachedMaxDistSq = 256.0;
     private static volatile double cachedHeightMult = 0.55;
     private static volatile float cachedScale = 1.0f;
-    private static volatile int cachedOffsetY = 0;
+    private static volatile int cachedOffsetY = 0; private static long lastRenderCacheMs = 0L;
 
     public static void refreshRenderCache() {
         cachedEnableWorld = DialoguesConfig.CLIENT.enableWorldSubtitles.get();
@@ -119,7 +119,7 @@ public class WorldDialogueRenderer {
         if (mc.level == null || mc.player == null) return;
         net.minecraft.world.entity.Entity lookedEntity = ClientThoughtsHandler.getLookedAtEntity(mc);
 
-        refreshRenderCache(); if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
+        long nowCacheMs = System.currentTimeMillis(); if (nowCacheMs - lastRenderCacheMs >= 250L) { lastRenderCacheMs = nowCacheMs; refreshRenderCache(); } if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
             if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;
@@ -222,11 +222,16 @@ public class WorldDialogueRenderer {
                 boolean allowed = ClientThoughtsHandler.canUseThoughts(mc);
                 net.minecraft.network.chat.Component label = ClientThoughtsHandler.getCachedHintComponent(true);
                 int textW = font.width(label);
-                int tx = (int) thoughtScreenX - (textW / 2) + (allowed ? 0 : 7);
-                int ty = (int) thoughtScreenY - 4;
-if (looked instanceof net.minecraft.world.entity.player.Player && ClientDialogueHandler.hasActiveDialogue(looked.getUUID())) {
-    ty -= 18;
-}
+                float tScale = cachedScale;
+                float baseY = thoughtScreenY;
+                if (looked instanceof net.minecraft.world.entity.player.Player && ClientDialogueHandler.hasActiveDialogue(looked.getUUID())) {
+                    baseY -= 18.0f * tScale;
+                }
+                int tx = -(textW / 2) + (allowed ? 0 : 7);
+                int ty = -4;
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(thoughtScreenX, baseY, 0.0f);
+                if (tScale != 1.0f) guiGraphics.pose().scale(tScale, tScale, 1.0f);
                 if (!allowed) {
                     guiGraphics.pose().pushPose();
                     guiGraphics.pose().translate(tx - 13, ty - 2, 0.0f);
@@ -235,6 +240,7 @@ if (looked instanceof net.minecraft.world.entity.player.Player && ClientDialogue
                     guiGraphics.pose().popPose();
                 }
                 guiGraphics.drawString(font, label, tx, ty, allowed ? 0xFFE8E8E8 : 0xFF888888, true);
+                guiGraphics.pose().popPose();
             }
         }
         if (hasActiveProjections) {

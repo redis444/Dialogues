@@ -24,7 +24,7 @@ public class PhraseManager {
     private static final int MAX_PHRASES_PER_CATEGORY = 64;
 
     static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
-    private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
+    private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of(); private static long lastPhraseSyncMs = 0L;
 
     private static List<String> sanitizeList(List<? extends String> raw) {
         if (raw == null || raw.isEmpty()) return Collections.emptyList();
@@ -101,7 +101,7 @@ public class PhraseManager {
         return Collections.unmodifiableMap(result);
     }
 
-    public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) { if (targetId != null) DialoguesConfig.CLIENT.refreshCaches(); else syncFromConfig();
+    public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) { long nowP = System.currentTimeMillis(); if (nowP - lastPhraseSyncMs >= 1000L) { lastPhraseSyncMs = nowP; DialoguesConfig.CLIENT.refreshCaches(); }
         if (targetId != null) {
             List<String> custom = switch (category) {
                 case "rare_ore" -> DialoguesConfig.CLIENT.getCustomOrePhrases(targetId, personality);
