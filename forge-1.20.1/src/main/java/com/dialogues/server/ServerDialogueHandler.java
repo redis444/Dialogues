@@ -455,7 +455,7 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
                 }
-                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, System.currentTimeMillis() + 9000L));
+                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, System.currentTimeMillis() + 35000L));
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
@@ -490,7 +490,7 @@ public class ServerDialogueHandler {
             if (threat != null) return;
 
             tryTriggerDialogue(nextSpeaker, "banter_step_" + turnNumber, null);
-            if (turnNumber < maxTurns) ACTIVE_BANTERS.put(nextSpeaker.getUUID(), new BanterSession(++banterSeq, dimKey, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq, System.currentTimeMillis() + 9000L));
+            if (turnNumber < maxTurns) ACTIVE_BANTERS.put(nextSpeaker.getUUID(), new BanterSession(++banterSeq, dimKey, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq, System.currentTimeMillis() + 35000L));
         });
     }
 
