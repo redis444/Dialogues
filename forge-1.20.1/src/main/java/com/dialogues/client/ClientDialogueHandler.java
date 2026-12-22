@@ -87,7 +87,7 @@ public class ClientDialogueHandler {
             long dt = Math.max(0L, nowMs - lastUpdateMs);
             lastUpdateMs = nowMs;
             if (dt == 0L) return;
-            double stepMs = Math.max(1, DialoguesConfig.CLIENT.typingSpeedTicks.get()) * 50.0;
+            double stepMs = Math.max(1, DialoguesConfig.safeInt(DialoguesConfig.CLIENT.typingSpeedTicks, 1)) * 50.0;
             double rem = dt;
             while (rem > 0.0 && progressCp < totalCodePoints) {
                 int curIdx = Math.min(totalCodePoints - 1, (int) progressCp);
@@ -115,8 +115,8 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
 
         public long getRemainingStayMs(long nowMs) {
             advance(nowMs);
-            double stepMs = Math.max(1, DialoguesConfig.CLIENT.typingSpeedTicks.get()) * 50.0;
-            double stayCp = (DialoguesConfig.CLIENT.stayDurationTicks.get() * 50.0) / stepMs;
+            double stepMs = Math.max(1, DialoguesConfig.safeInt(DialoguesConfig.CLIENT.typingSpeedTicks, 1)) * 50.0;
+            double stayCp = (DialoguesConfig.safeInt(DialoguesConfig.CLIENT.stayDurationTicks, 50) * 50.0) / stepMs;
             double remCp = (totalCodePoints + stayCp) - progressCp;
             return (long) (remCp * stepMs);
         }
@@ -124,7 +124,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         public void updateAudioAndProgress(Minecraft mc, long nowMs) {
             int visible = getCurrentVisibleCodePoints(nowMs);
             if (visible > lastSoundedCodePoint) {
-                int everyN = Math.max(1, DialoguesConfig.CLIENT.soundEveryNChars.get());
+                int everyN = Math.max(1, DialoguesConfig.safeInt(DialoguesConfig.CLIENT.soundEveryNChars, 2));
                 for (int cpIdx = lastSoundedCodePoint; cpIdx < visible; cpIdx++) {
                     int nextCount = cpIdx + 1;
                     if (isEllipsisAt(cpIdx) || (nextCount % everyN == 0)) {
@@ -241,14 +241,14 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     }
     private static void playSpeechSound(Minecraft mc, UUID speakerId, String voiceType, float voicePitch) {
         if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) return;
-        float volume = Math.max(0.0f, Math.min(2.0f, DialoguesConfig.CLIENT.voiceVolume.get().floatValue()));
+        float volume = Math.max(0.0f, Math.min(2.0f, (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.voiceVolume, 0.8)));
         if (volume <= 0.001f) return;
 
         float distScale = 1.0f;
         if (!speakerId.equals(mc.player.getUUID())) {
             Player speaker = mc.level.getPlayerByUUID(speakerId);
             if (speaker == null) return;
-            double maxDist = Math.max(4.0, DialoguesConfig.COMMON.hearRadius.get());
+            double maxDist = Math.max(4.0, DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0));
             double dist = Math.sqrt(mc.player.distanceToSqr(speaker));
             if (dist > maxDist) return;
             distScale = (float) Math.max(0.15, 1.0 - (dist / maxDist));
@@ -354,7 +354,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.getConnection() == null) return;
         String vt = DialoguesConfig.CLIENT.voiceType.get().name().toLowerCase(Locale.ROOT);
-        float vp = DialoguesConfig.CLIENT.voicePitch.get().floatValue();
+        float vp = (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.voicePitch, 1.0);
         String pers = DialoguesConfig.CLIENT.personality.get().name().toLowerCase(Locale.ROOT);
         com.dialogues.network.ModNetwork.CHANNEL.sendToServer(new com.dialogues.network.ClientVoiceSyncPacket(vt, vp, pers));
         String customFile = CustomVoiceSoundManager.sanitizeFileName(CustomVoiceSoundManager.getSelectedCustomFile());

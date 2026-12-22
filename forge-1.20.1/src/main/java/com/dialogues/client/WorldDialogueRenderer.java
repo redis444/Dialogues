@@ -58,11 +58,11 @@ public class WorldDialogueRenderer {
 
     public static void refreshRenderCache() {
         cachedEnableWorld = DialoguesConfig.CLIENT.enableWorldSubtitles.get();
-        double dist = DialoguesConfig.CLIENT.worldSubtitleDistance.get();
+        double dist = DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.worldSubtitleDistance, 24.0);
         cachedMaxDistSq = dist * dist;
-        cachedHeightMult = DialoguesConfig.CLIENT.worldSubtitleHeight.get();
-        cachedScale = DialoguesConfig.CLIENT.worldSubtitleScale.get().floatValue();
-        cachedOffsetY = DialoguesConfig.CLIENT.ownSubtitleOffsetY.get();
+        cachedHeightMult = DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.worldSubtitleHeight, 0.55);
+        cachedScale = (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.worldSubtitleScale, 1.0);
+        cachedOffsetY = DialoguesConfig.safeInt(DialoguesConfig.CLIENT.ownSubtitleOffsetY, 0);
     }
 
     public static void clearCache() {
@@ -97,7 +97,7 @@ public class WorldDialogueRenderer {
             barHeight = 25;
         }
         int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
-        return barHeight + 36 + itemNameShift + DialoguesConfig.CLIENT.ownSubtitleOffsetY.get();
+        return barHeight + 36 + itemNameShift + cachedOffsetY;
     }
 
     @SubscribeEvent
@@ -119,7 +119,7 @@ public class WorldDialogueRenderer {
         if (mc.level == null || mc.player == null) return;
         net.minecraft.world.entity.Entity lookedEntity = ClientThoughtsHandler.getLookedAtEntity(mc);
 
-        if (ClientDialogueHandler.hasWorldDialogues()) refreshRenderCache(); if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
+        refreshRenderCache(); if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
             if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;

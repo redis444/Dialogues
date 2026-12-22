@@ -190,7 +190,7 @@ public class ServerDialogueHandler {
 
     private static boolean hasAnyNearbyPlayer(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        double radius = DialoguesConfig.COMMON.hearRadius.get() * 1.5;
+        double radius = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0) * 1.5;
         double radiusSq = radius * radius;
         for (ServerPlayer other : level.players()) {
             if (other != player && other.isAlive() && !other.isSpectator() && player.distanceToSqr(other) <= radiusSq) {
@@ -202,7 +202,7 @@ public class ServerDialogueHandler {
 
     private static boolean hasNearbyAlly(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        double radius = DialoguesConfig.COMMON.hearRadius.get();
+        double radius = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0);
         double radiusSq = radius * radius;
         for (ServerPlayer other : level.players()) {
             if (other != player && other.isAlive() && !other.isCreative() && !other.isSpectator()
@@ -323,7 +323,7 @@ public class ServerDialogueHandler {
         ServerLevel level = sender.serverLevel();
         List<ServerPlayer> players = level.players();
         if (players.isEmpty()) return false;
-        double radius = DialoguesConfig.COMMON.hearRadius.get();
+        double radius = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0);
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
@@ -343,7 +343,7 @@ public class ServerDialogueHandler {
         ServerLevel level = sender.serverLevel();
         List<ServerPlayer> players = level.players();
         if (players.isEmpty()) return false;
-        double radius = DialoguesConfig.COMMON.hearRadius.get();
+        double radius = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0);
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         ServerBroadcastPacket packet = new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, clean, null, 0);
@@ -377,7 +377,7 @@ public class ServerDialogueHandler {
             if (!isOffCooldown(sender, baseConfigKey, personalCd)) return;
 
             boolean isReply = baseConfigKey.startsWith("reply_");
-            long globalReplyCd = DialoguesConfig.COMMON.globalReplyCooldownMs.get();
+            long globalReplyCd = DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalReplyCooldownMs, 3000);
             if (isReply && !isOffCooldown(sender, "global_reply", globalReplyCd)) return;
 
             double chance = DialoguesConfig.COMMON.getChance(baseConfigKey);
@@ -385,7 +385,7 @@ public class ServerDialogueHandler {
 
             boolean isCombat = COMBAT_KEYS.contains(baseConfigKey);
             String globalChannel = isCombat ? "global_combat" : "global_peace";
-            long globalCd = isCombat ? DialoguesConfig.COMMON.globalCombatCooldownMs.get() : DialoguesConfig.COMMON.globalPeaceCooldownMs.get();
+            long globalCd = isCombat ? DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalCombatCooldownMs, 12000) : DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28000);
             boolean isCritical = CRITICAL_KEYS.contains(baseConfigKey);
 
             if (!isCritical && !isOffCooldown(sender, globalChannel, globalCd)) return;
@@ -396,7 +396,7 @@ public class ServerDialogueHandler {
             if (isCombat) {
                 commitCooldown(sender, "idle_chat", 45000L);
                 long untilB = System.currentTimeMillis() + 45000L;
-                double rSq = DialoguesConfig.COMMON.hearRadius.get() * DialoguesConfig.COMMON.hearRadius.get();
+                double rSq = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0) * DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0);
                 for (ServerPlayer sp : sender.serverLevel().players()) {
                     if (areAllies(sender, sp) && sp.distanceToSqr(sender) <= rSq) {
                         GROUP_BANTER_CD.put(sp.getUUID(), untilB);
@@ -409,7 +409,7 @@ public class ServerDialogueHandler {
         List<ServerPlayer> players = level.players();
         if (players.isEmpty()) return;
 
-        double radius = DialoguesConfig.COMMON.hearRadius.get();
+        double radius = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0);
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000);
@@ -445,7 +445,7 @@ public class ServerDialogueHandler {
         if (!DialoguesConfig.COMMON.enableMultiplayerReplies.get() || nearbyAllies == null || nearbyAllies.isEmpty()) return;
 
         if ("idle_chat".equals(key)) {
-            int maxTurns = Math.min(4, Math.max(2, DialoguesConfig.COMMON.maxBanterTurns.get()));
+            int maxTurns = Math.min(4, Math.max(2, DialoguesConfig.safeInt(DialoguesConfig.COMMON.maxBanterTurns, 3)));
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
@@ -455,7 +455,7 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
                 }
-                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); long nowB = System.currentTimeMillis(); ACTIVE_BANTERS.values().removeIf(s -> nowB > s.expiresAtMs()); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, nowB + 35000L));
+                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.safeInt(DialoguesConfig.COMMON.replyDelayMaxMs, 3500))) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); long nowB = System.currentTimeMillis(); ACTIVE_BANTERS.values().removeIf(s -> nowB > s.expiresAtMs()); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, nowB + 35000L));
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
@@ -497,8 +497,8 @@ public class ServerDialogueHandler {
     private static void scheduleDelayedDialogue(MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimKey, UUID responderUuid,
                                                 UUID targetUuid, String key, ResourceLocation targetId, double maxDistSq) {
         if (server == null) return;
-        int minDelay = Math.max(0, DialoguesConfig.COMMON.replyDelayMinMs.get());
-        int maxDelay = Math.max(minDelay, DialoguesConfig.COMMON.replyDelayMaxMs.get());
+        int minDelay = Math.max(0, DialoguesConfig.safeInt(DialoguesConfig.COMMON.replyDelayMinMs, 1500));
+        int maxDelay = Math.max(minDelay, DialoguesConfig.safeInt(DialoguesConfig.COMMON.replyDelayMaxMs, 3500));
         long delayMs = (minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L);
 
         scheduleOnServerThread(server, delayMs, () -> {
@@ -1019,7 +1019,7 @@ public class ServerDialogueHandler {
             ACTIVE_BANTER_TOPIC.remove(deadId); ACTIVE_BANTERS.remove(deadId);
             WAS_IN_DARKNESS.remove(deadId);
             WAS_STUCK.remove(deadId);
-            double radius = DialoguesConfig.COMMON.hearRadius.get();
+            double radius = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0);
             double radiusSq = radius * radius;
             ServerPlayer closestAlly = null;
             double bestDistSq = radiusSq;

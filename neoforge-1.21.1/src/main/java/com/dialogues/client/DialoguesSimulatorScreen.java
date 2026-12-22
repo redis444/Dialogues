@@ -129,8 +129,8 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private void playSlotSound(int slot) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getSoundManager() == null) return;
-        float vol = Math.max(0.1f, Math.min(2.0f, DialoguesConfig.CLIENT.voiceVolume.get().floatValue()));
-        float cfgPitch = DialoguesConfig.CLIENT.voicePitch.get().floatValue();
+        float vol = Math.max(0.1f, Math.min(2.0f, (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.voiceVolume, 0.8)));
+        float cfgPitch = (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.voicePitch, 1.0);
         float basePitch = (slot == 0 && cfgPitch > 0.0f) ? cfgPitch : (0.88f + ((slot * 2) % 5) * 0.06f);
         float pitch = basePitch + RNG.nextFloat() * 0.12f;
 
@@ -147,8 +147,8 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.typingMsPerChar = Math.max(1, DialoguesConfig.CLIENT.typingSpeedTicks.get()) * 50;
-        this.soundEveryNChars = Math.max(1, DialoguesConfig.CLIENT.soundEveryNChars.get());
+        this.typingMsPerChar = Math.max(1, DialoguesConfig.safeInt(DialoguesConfig.CLIENT.typingSpeedTicks, 1)) * 50;
+        this.soundEveryNChars = Math.max(1, DialoguesConfig.safeInt(DialoguesConfig.CLIENT.soundEveryNChars, 2));
         if (sampleNotesLeft > 0 && System.currentTimeMillis() >= nextSampleMs) {
             playSlotSound(sampleSlot);
             sampleNotesLeft--;

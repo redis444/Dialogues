@@ -81,7 +81,7 @@ public class DialoguesConfig {
         return Collections.unmodifiableList(list);
     }
 
-    static {
+    public static int safeInt(ForgeConfigSpec.ConfigValue<?> v, int def) { if (v == null) return def; try { Object r = v.get(); if (r instanceof Number n) return n.intValue(); } catch (ClassCastException e) { try { var f = ForgeConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); if (f.get(v) instanceof Number n) return n.intValue(); } catch (Throwable ignored) {} } catch (Throwable ignored) {} return def; } public static double safeDouble(ForgeConfigSpec.ConfigValue<?> v, double def) { if (v == null) return def; try { Object r = v.get(); if (r instanceof Number n) return n.doubleValue(); } catch (ClassCastException e) { try { var f = ForgeConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); if (f.get(v) instanceof Number n) return n.doubleValue(); } catch (Throwable ignored) {} } catch (Throwable ignored) {} return def; } static {
         PhraseManager.loadDefaults();
         ForgeConfigSpec.Builder commonBuilder = new ForgeConfigSpec.Builder();
         COMMON = new Common(commonBuilder);
@@ -186,12 +186,12 @@ public class DialoguesConfig {
 
         public double getChance(String key) {
             ForgeConfigSpec.DoubleValue v = triggerChances.get(key);
-            return v != null ? v.get() : 1.0;
+            return v != null ? safeDouble(v, 1.0) : 1.0;
         }
 
         public long getCooldownMs(String key) {
             ForgeConfigSpec.IntValue v = triggerCooldowns.get(key);
-            return v != null ? v.get() : 15000L;
+            return v != null ? safeInt(v, 15000) : 15000L;
         }
 
         public boolean isValuableOre(ResourceLocation id) {
