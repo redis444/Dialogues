@@ -30,9 +30,9 @@ public class DialoguesMod {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(this::onConfigLoad);
         modEventBus.addListener(this::onConfigReload);
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            com.dialogues.client.DialoguesClientInit.init();
-        });
+        if (net.minecraftforge.fml.ModList.get().isLoaded("rosegold")) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.dialogues.client.DialoguesClientInit.init());
+        }
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

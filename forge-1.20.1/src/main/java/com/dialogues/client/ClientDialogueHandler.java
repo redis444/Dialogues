@@ -269,14 +269,14 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             };
         }
         return switch (type) {
-            case "flute" -> SoundEvents.NOTE_BLOCK_FLUTE.value();
-            case "guitar" -> SoundEvents.NOTE_BLOCK_GUITAR.value();
-            case "xylophone" -> SoundEvents.NOTE_BLOCK_XYLOPHONE.value();
-            case "banjo" -> SoundEvents.NOTE_BLOCK_BANJO.value();
-            case "bass", "note_bass" -> SoundEvents.NOTE_BLOCK_BASS.value();
-            case "bell", "note_bell" -> SoundEvents.NOTE_BLOCK_BELL.value();
-            case "chime", "note_chime" -> SoundEvents.NOTE_BLOCK_CHIME.value();
-            default -> SoundEvents.NOTE_BLOCK_HARP.value();
+            case "flute" -> SoundEvents.NOTE_BLOCK_FLUTE;
+            case "guitar" -> SoundEvents.NOTE_BLOCK_GUITAR;
+            case "xylophone" -> SoundEvents.NOTE_BLOCK_XYLOPHONE;
+            case "banjo" -> SoundEvents.NOTE_BLOCK_BANJO;
+            case "bass", "note_bass" -> SoundEvents.NOTE_BLOCK_BASS;
+            case "bell", "note_bell" -> SoundEvents.NOTE_BLOCK_BELL;
+            case "chime", "note_chime" -> SoundEvents.NOTE_BLOCK_CHIME;
+            default -> SoundEvents.NOTE_BLOCK_HARP;
         };
     }
 

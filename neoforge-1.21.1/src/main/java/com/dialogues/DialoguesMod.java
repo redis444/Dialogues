@@ -62,7 +62,7 @@ public class DialoguesMod {
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(this::onConfigLoad);
         modEventBus.addListener(this::onConfigReload);
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.dist == Dist.CLIENT && net.neoforged.fml.ModList.get().isLoaded("rosegold")) {
             com.dialogues.client.DialoguesClientInit.init();
         }
     }
