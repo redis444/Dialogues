@@ -182,8 +182,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 }
             }
         }
-        boolean busy = false; for (ActiveDialogue d : activeDialogues.values()) { if (d.getRemainingStayMs(nowMs) > (DialoguesConfig.CLIENT.stayDurationTicks.get() * 50L - 400L)) { busy = true; break; } }
-        if (!busy && !SPEECH_QUEUE.isEmpty()) {
+        if (activeDialogues.isEmpty() && !SPEECH_QUEUE.isEmpty()) {
             while (!SPEECH_QUEUE.isEmpty()) {
                 QueuedSpeech next = SPEECH_QUEUE.poll();
                 if (next != null && mc.level.getPlayerByUUID(next.speakerId()) != null) {
