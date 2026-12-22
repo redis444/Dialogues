@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class ClientDialogueHandler {
 
     private static final Random RNG = new Random();
-    private record QueuedSpeech(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {}
+    private record QueuedSpeech(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {}
     private static final Queue<QueuedSpeech> SPEECH_QUEUE = new ConcurrentLinkedQueue<>();
     public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>();
 
@@ -187,14 +187,15 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             while (!SPEECH_QUEUE.isEmpty()) {
                 QueuedSpeech next = SPEECH_QUEUE.poll();
                 if (next != null && mc.level.getPlayerByUUID(next.speakerId()) != null) {
-                    startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority());
+                    startDialogueNow(mc, next.speakerId(), next.speakerName(), next.rawText(), next.voiceType(), next.voicePitch(), next.priority(), next.notifyBanter());
                     break;
                 }
             }
         }
     }
 
-    public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
+    public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) { handleDialoguePacket(speakerId, speakerName, rawText, voiceType, voicePitch, priority, false); }
+    public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {
         Minecraft mc = Minecraft.getInstance();
         if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             clearAll(mc);
@@ -207,20 +208,21 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             activeDialogues.clear();
         } else if (!SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
             if (SPEECH_QUEUE.size() < 6) {
-                SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority));
+                SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority, notifyBanter));
             }
             return;
         }
 
-        startDialogueNow(mc, speakerId, speakerName, rawText, voiceType, voicePitch, priority);
+        startDialogueNow(mc, speakerId, speakerName, rawText, voiceType, voicePitch, priority, notifyBanter);
     }
 
-    private static void startDialogueNow(Minecraft mc, UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) {
+    private static void startDialogueNow(Minecraft mc, UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {
         if (mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen) return;
         String cleanText = rawText == null ? "" : rawText.trim();
         if (cleanText.isEmpty()) return;
 
         ActiveDialogue dlg = new ActiveDialogue(speakerId, speakerName, cleanText, voiceType, voicePitch, priority);
+        dlg.notifyBanterDone = notifyBanter;
         activeDialogues.put(speakerId, dlg);
         playSpeechSound(mc, speakerId, voiceType, voicePitch);
     }
@@ -345,10 +347,8 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             Player speaker = mc.level.getPlayerByUUID(speakerId);
             if (speaker != null) speakerName = speaker.getName().getString();
         }
-        handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio);
-        if (key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key))) {
-            ActiveDialogue d = activeDialogues.get(speakerId); if (d != null) d.notifyBanterDone = true;
-        }
+        boolean isBanterTurn = key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key));
+        handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio, isBanterTurn);
     }
 
     public static void syncVoiceToServer() {
