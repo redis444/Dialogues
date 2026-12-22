@@ -196,13 +196,13 @@ public class DialoguesConfig {
 
         public boolean isValuableOre(ResourceLocation id) {
             if (id == null) return false;
-            if (cachedValuableOres.isEmpty() && !valuableOres.get().isEmpty()) refreshCaches();
+            if (cachedValuableOres.size() != valuableOres.get().size()) refreshCaches();
             return cachedValuableOres.contains(id.toString().toLowerCase(Locale.ROOT));
         }
 
         public boolean isBossEntity(ResourceLocation id) {
             if (id == null) return false;
-            if (cachedBossEntities.isEmpty() && !bossEntities.get().isEmpty()) refreshCaches();
+            if (cachedBossEntities.size() != bossEntities.get().size()) refreshCaches();
             return cachedBossEntities.contains(id.toString().toLowerCase(Locale.ROOT));
         }
     }

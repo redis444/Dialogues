@@ -73,7 +73,7 @@ public class WorldDialogueRenderer {
     }
 
     private static boolean checkLineOfSightCached(Player viewer, Player target, long nowMs) {
-        if (losCache.size() > 64) losCache.clear(); UUID targetUuid = target.getUUID();
+        if (losCache.size() > 64) losCache.values().removeIf(e -> nowMs >= e.expiresAtMs); UUID targetUuid = target.getUUID();
         LosCacheEntry cached = losCache.get(targetUuid);
         if (cached != null && nowMs < cached.expiresAtMs) {
             return cached.visible;
@@ -95,7 +95,7 @@ public class WorldDialogueRenderer {
             barHeight = 25;
         }
         int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
-        return barHeight + 36 + itemNameShift + cachedOffsetY;
+        return barHeight + 36 + itemNameShift + DialoguesConfig.CLIENT.ownSubtitleOffsetY.get();
     }
 
     @SubscribeEvent
@@ -117,7 +117,7 @@ public class WorldDialogueRenderer {
         if (mc.level == null || mc.player == null) return;
         net.minecraft.world.entity.Entity lookedEntity = ClientThoughtsHandler.getLookedAtEntity(mc);
 
-        if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
+        if (ClientDialogueHandler.hasWorldDialogues()) refreshRenderCache(); if ((!cachedEnableWorld || !ClientDialogueHandler.hasWorldDialogues()) && lookedEntity == null) {
             if (!projectedPositions.isEmpty()) projectedPositions.clear();
             if (!losCache.isEmpty()) losCache.clear();
             return;

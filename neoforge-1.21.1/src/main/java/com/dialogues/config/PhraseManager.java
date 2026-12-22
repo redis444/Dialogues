@@ -101,7 +101,7 @@ public class PhraseManager {
         return Collections.unmodifiableMap(result);
     }
 
-    public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) {
+    public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) { if (targetId != null) DialoguesConfig.CLIENT.refreshCaches(); else syncFromConfig();
         if (targetId != null) {
             List<String> custom = switch (category) {
                 case "rare_ore" -> DialoguesConfig.CLIENT.getCustomOrePhrases(targetId, personality);

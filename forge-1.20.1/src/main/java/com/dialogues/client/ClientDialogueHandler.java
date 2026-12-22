@@ -163,7 +163,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         public boolean isTyping(long nowMs) { return getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
-    private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) {
+    private static String lastSig = ""; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + DialoguesConfig.CLIENT.personality.get() + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(lastSig)) { lastSig = s; syncVoiceToServer(); } }
         if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
@@ -235,7 +235,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 : DialoguesConfig.CLIENT.enableInSingleplayer.get();
     }
 
-    public static void clearAll(Minecraft mc) {
+    public static void clearAll(Minecraft mc) { pausedAtMs = 0L;
         SPEECH_QUEUE.clear();
         activeDialogues.clear();
     }
@@ -368,7 +368,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     @SubscribeEvent
     public static void onClientLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll(Minecraft.getInstance());
-        CustomVoiceSoundManager.clearAll();
+        lastSig = ""; CustomVoiceSoundManager.clearAll();
         WorldDialogueRenderer.clearCache();
         
     }

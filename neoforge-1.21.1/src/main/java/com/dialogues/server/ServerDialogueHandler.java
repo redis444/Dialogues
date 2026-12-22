@@ -455,7 +455,7 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
                 }
-                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, System.currentTimeMillis() + 35000L));
+                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); long nowB = System.currentTimeMillis(); ACTIVE_BANTERS.values().removeIf(s -> nowB > s.expiresAtMs()); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, nowB + 35000L));
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
@@ -1112,7 +1112,7 @@ public class ServerDialogueHandler {
         RECENT_BIOMES.remove(uuid);
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
-        ACTIVE_BANTER_TOPIC.remove(uuid); ACTIVE_BANTERS.remove(uuid);
+        ACTIVE_BANTER_TOPIC.remove(uuid); ACTIVE_BANTERS.remove(uuid); ACTIVE_BANTERS.values().removeIf(s -> s.participants().contains(uuid));
         WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
     }

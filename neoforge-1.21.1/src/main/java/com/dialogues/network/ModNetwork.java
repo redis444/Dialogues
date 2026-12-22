@@ -6,7 +6,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class ModNetwork {
     public static void register(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar = event.registrar("6").optional();
+        final PayloadRegistrar registrar = event.registrar("6");
         registrar.playToClient(ServerBroadcastPacket.TYPE, ServerBroadcastPacket.STREAM_CODEC, ServerBroadcastPacket::handle);
         registrar.playToServer(ClientVoiceSyncPacket.TYPE, ClientVoiceSyncPacket.STREAM_CODEC, ClientVoiceSyncPacket::handle);
         registrar.playToServer(ClientCustomSoundPacket.TYPE, ClientCustomSoundPacket.STREAM_CODEC, ClientCustomSoundPacket::handle);

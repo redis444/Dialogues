@@ -86,7 +86,7 @@
     "dialogues.config.stayDurationTicks":  "Subtitle Stay Duration (Ticks)",
     "dialogues.config.subtitleColor":  "Subtitle Color (HEX)",
     "dialogues.config.subtitles.textAnimation":  "Text Animation",
-    "dialogues.config.enableWorldSubtitles":  "Enable 3D World Subtitles",
+    "dialogues.config.enableWorldSubtitles":  "Enable World Subtitles",
     "dialogues.config.worldSubtitleHeight":  "World Subtitle Height Offset",
     "dialogues.config.worldSubtitleScale":  "World Subtitle Scale",
     "dialogues.config.worldSubtitleDistance":  "World Subtitle View Distance",

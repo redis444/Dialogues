@@ -86,7 +86,7 @@
     "dialogues.config.stayDurationTicks":  "Длительность показа субтитров (тики)",
     "dialogues.config.subtitleColor":  "Цвет субтитров (HEX)",
     "dialogues.config.subtitles.textAnimation":  "Анимация текста",
-    "dialogues.config.enableWorldSubtitles":  "Субтитры над головами в мире",
+    "dialogues.config.enableWorldSubtitles":  "Субтитры в мире",
     "dialogues.config.worldSubtitleHeight":  "Высота субтитров над головой",
     "dialogues.config.worldSubtitleScale":  "Масштаб субтитров в мире",
     "dialogues.config.worldSubtitleDistance":  "Дальность видимости субтитров",
