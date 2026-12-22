@@ -163,7 +163,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         public boolean isTyping(long nowMs) { return getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
-    private static String lastSig = ""; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + DialoguesConfig.CLIENT.personality.get() + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(lastSig)) { lastSig = s; syncVoiceToServer(); } }
+    private static String lastSig = ""; private static String pendingSig = ""; private static long pendingSigAtMs = 0L; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + DialoguesConfig.CLIENT.personality.get() + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(pendingSig)) { pendingSig = s; pendingSigAtMs = System.currentTimeMillis() + 600L; } if (!pendingSig.equals(lastSig) && System.currentTimeMillis() >= pendingSigAtMs) { lastSig = pendingSig; syncVoiceToServer(); } }
         if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
@@ -368,7 +368,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     @SubscribeEvent
     public static void onClientLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll(Minecraft.getInstance());
-        lastSig = ""; CustomVoiceSoundManager.clearAll();
+        lastSig = ""; pendingSig = ""; CustomVoiceSoundManager.clearAll();
         WorldDialogueRenderer.clearCache();
         
     }
