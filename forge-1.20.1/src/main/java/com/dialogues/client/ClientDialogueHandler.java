@@ -45,6 +45,7 @@ public class ClientDialogueHandler {
         public final String voiceType;
         public final float voicePitch;
         public final int priority;
+        public boolean notifyBanterDone = false;
         public long lastUpdateMs;
         public double progressCp = 1.0;
         private int lastSoundedCodePoint = 1;
@@ -175,6 +176,10 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 it.remove();
             } else {
                 dlg.updateAudioAndProgress(mc, nowMs);
+                if (dlg.notifyBanterDone && !dlg.isTyping(nowMs) && mc.player != null && dlg.speakerId.equals(mc.player.getUUID())) {
+                    dlg.notifyBanterDone = false;
+                    com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ThoughtRequestPacket("__banter_done__", null, null));
+                }
             }
         }
         boolean busy = false; for (ActiveDialogue d : activeDialogues.values()) { if (d.getRemainingStayMs(nowMs) > (DialoguesConfig.CLIENT.stayDurationTicks.get() * 50L - 400L)) { busy = true; break; } }
@@ -341,6 +346,9 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             if (speaker != null) speakerName = speaker.getName().getString();
         }
         handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio);
+        if (key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key))) {
+            ActiveDialogue d = activeDialogues.get(speakerId); if (d != null) d.notifyBanterDone = true;
+        }
     }
 
     public static void syncVoiceToServer() {

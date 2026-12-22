@@ -124,6 +124,9 @@ public class ServerDialogueHandler {
     private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>(); private static final Map<ResourceLocation, Long> WORLD_BANTER_LOCK_UNTIL = new ConcurrentHashMap<>();
     private static volatile int LAST_BANTER_TOPIC = -1;
     private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
+    private record BanterSession(int id, net.minecraft.resources.ResourceKey<Level> dim, List<UUID> participants, UUID expectedSpeaker, int nextTurn, int maxTurns, double maxDistSq, long expiresAtMs) {}
+    private static final Map<UUID, BanterSession> ACTIVE_BANTERS = new ConcurrentHashMap<>();
+    private static int banterSeq = 0;
     private static final Set<UUID> WAS_IN_DARKNESS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> WAS_STUCK = ConcurrentHashMap.newKeySet();
 
@@ -296,6 +299,13 @@ public class ServerDialogueHandler {
     );
 
     public static void handleThoughtRequest(ServerPlayer sender, String category, ResourceLocation targetId, UUID allyUuid) {
+        if ("__banter_done__".equals(category) && sender != null) {
+            BanterSession bs = ACTIVE_BANTERS.remove(sender.getUUID());
+            if (bs != null && System.currentTimeMillis() <= bs.expiresAtMs()) {
+                scheduleBanterTurn(sender.getServer(), bs.dim(), bs.participants(), sender.getUUID(), bs.nextTurn(), bs.maxTurns(), bs.maxDistSq(), 500L);
+            }
+            return;
+        }
         if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
         if (!THOUGHT_KEYS.contains(category)) return;
         if (!canTrigger(sender, "thought_manual", 5000L)) return;
@@ -445,7 +455,7 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
                 }
-                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); scheduleBanterTurn(sender.getServer(), level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq);
+                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.COMMON.replyDelayMaxMs.get())) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), 2, maxTurns, radiusSq, System.currentTimeMillis() + 9000L));
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
@@ -453,11 +463,8 @@ public class ServerDialogueHandler {
         }
     }
     private static void scheduleBanterTurn(MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimKey, List<UUID> participants,
-                                           UUID lastSpeakerUuid, int turnNumber, int maxTurns, double maxDistSq) {
+                                           UUID lastSpeakerUuid, int turnNumber, int maxTurns, double maxDistSq, long delayMs) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
-        int minDelay = Math.max(0, DialoguesConfig.COMMON.replyDelayMinMs.get());
-        int maxDelay = Math.max(minDelay, DialoguesConfig.COMMON.replyDelayMaxMs.get());
-        long delayMs = 2200L + ((minDelay == maxDelay) ? minDelay : ThreadLocalRandom.current().nextLong(minDelay, maxDelay + 1L));
 
         scheduleOnServerThread(server, delayMs, () -> {
             ServerLevel level = server.getLevel(dimKey); if (level == null || !DialoguesConfig.COMMON.isTriggerEnabled("idle_chat")) return;
@@ -483,7 +490,7 @@ public class ServerDialogueHandler {
             if (threat != null) return;
 
             tryTriggerDialogue(nextSpeaker, "banter_step_" + turnNumber, null);
-            if (turnNumber < maxTurns) scheduleBanterTurn(server, dimKey, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq);
+            if (turnNumber < maxTurns) ACTIVE_BANTERS.put(nextSpeaker.getUUID(), new BanterSession(++banterSeq, dimKey, participants, nextSpeaker.getUUID(), turnNumber + 1, maxTurns, maxDistSq, System.currentTimeMillis() + 9000L));
         });
     }
 
@@ -1009,7 +1016,7 @@ public class ServerDialogueHandler {
 
         if (victim instanceof ServerPlayer deadPlayer && deadPlayer.level() instanceof ServerLevel level) {
             UUID deadId = deadPlayer.getUUID();
-            ACTIVE_BANTER_TOPIC.remove(deadId);
+            ACTIVE_BANTER_TOPIC.remove(deadId); ACTIVE_BANTERS.remove(deadId);
             WAS_IN_DARKNESS.remove(deadId);
             WAS_STUCK.remove(deadId);
             double radius = DialoguesConfig.COMMON.hearRadius.get();
@@ -1108,13 +1115,18 @@ public class ServerDialogueHandler {
         UUID uuid = event.getEntity().getUUID();
         playerCooldowns.remove(uuid);
         playerProfiles.remove(uuid);
-        playerCustomSounds.remove(uuid);
+        if (playerCustomSounds.remove(uuid) != null && event.getEntity().getServer() != null) {
+            var clearPkt = new com.dialogues.network.ServerCustomSoundPacket(uuid, new byte[0]);
+            for (ServerPlayer other : event.getEntity().getServer().getPlayerList().getPlayers()) {
+                if (!other.getUUID().equals(uuid)) ModNetwork.sendToPlayer(other, clearPkt);
+            }
+        }
         LAST_PLAYER_THIRST.remove(uuid);
         LAST_PLAYER_HUNGER.remove(uuid);
         RECENT_BIOMES.remove(uuid);
         LAST_PLAYER_TEMP.remove(uuid);
         GROUP_BANTER_CD.remove(uuid);
-        ACTIVE_BANTER_TOPIC.remove(uuid);
+        ACTIVE_BANTER_TOPIC.remove(uuid); ACTIVE_BANTERS.remove(uuid);
         WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
         WAS_STUCK.remove(uuid);
     }
@@ -1142,7 +1154,7 @@ public class ServerDialogueHandler {
         weatherStateByDim.clear();
         raidStateById.clear();
         GROUP_BANTER_CD.clear(); WORLD_BANTER_LOCK_UNTIL.clear();
-        ACTIVE_BANTER_TOPIC.clear();
+        ACTIVE_BANTER_TOPIC.clear(); ACTIVE_BANTERS.clear();
         WAS_IN_DARKNESS.clear(); LAST_CHECKED_POS.clear();
         WAS_STUCK.clear();
         LAST_BANTER_TOPIC = -1;
