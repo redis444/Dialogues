@@ -1061,7 +1061,7 @@ public class ServerDialogueHandler {
             tryTriggerDialogue(player, "scuba_dive");
             return;
         }
-        if (!event.getTo().isEmpty() && event.getSlot().getType() == EquipmentSlot.Type.ARMOR && System.currentTimeMillis() >= IGNORE_EQUIP_UNTIL.getOrDefault(player.getUUID(), 0L)) {
+        if (!event.getTo().isEmpty() && event.getFrom().getItem() != event.getTo().getItem() && event.getSlot().getType() == EquipmentSlot.Type.ARMOR && System.currentTimeMillis() >= IGNORE_EQUIP_UNTIL.getOrDefault(player.getUUID(), 0L)) {
             ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(event.getTo().getItem());
             tryTriggerDialogue(player, "equip_item", itemId);
             MinecraftServer srv = player.getServer();
