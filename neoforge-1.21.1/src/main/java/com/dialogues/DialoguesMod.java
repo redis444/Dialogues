@@ -37,6 +37,17 @@ public class DialoguesMod {
                     Files.deleteIfExists(oldFile);
                 }
             }
+            Path commonToml = cfgDir.resolve("dialogues-common.toml");
+            if (Files.isRegularFile(commonToml)) {
+                String cText = Files.readString(commonToml, StandardCharsets.UTF_8);
+                String updated = cText
+                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)2(?:\\.0+)?\\s*$", "$1\"TWO\"")
+                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)3(?:\\.0+)?\\s*$", "$1\"THREE\"")
+                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)4(?:\\.0+)?\\s*$", "$1\"FOUR\"");
+                if (!updated.equals(cText)) {
+                    Files.writeString(commonToml, updated, StandardCharsets.UTF_8);
+                }
+            }
             Path oldSounds = cfgDir.resolve("roselogues").resolve("sounds");
             Path newSounds = cfgDir.resolve("dialogues").resolve("sounds");
             if (Files.isDirectory(oldSounds)) {

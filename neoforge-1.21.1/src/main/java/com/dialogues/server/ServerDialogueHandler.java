@@ -129,6 +129,7 @@ public class ServerDialogueHandler {
     private static int banterSeq = 0;
     private static final Set<UUID> WAS_IN_DARKNESS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> WAS_STUCK = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> IGNORE_EQUIP_UNTIL = new ConcurrentHashMap<>();
 
     private static void scheduleOnServerThread(MinecraftServer server, long delayMs, Runnable task) {
         if (server == null || !server.isRunning()) return;
@@ -242,6 +243,7 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onPlayerLoginSyncSounds(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer joined)) return;
+        IGNORE_EQUIP_UNTIL.put(joined.getUUID(), System.currentTimeMillis() + 3000L);
         commitCooldown(joined, "solo_idle", 45000L);
         commitCooldown(joined, "idle_chat", 30000L);
         if (joined.getServer() != null) {
@@ -445,7 +447,7 @@ public class ServerDialogueHandler {
         if (!DialoguesConfig.COMMON.enableMultiplayerReplies.get() || nearbyAllies == null || nearbyAllies.isEmpty()) return;
 
         if ("idle_chat".equals(key)) {
-            int maxTurns = Math.min(4, Math.max(2, DialoguesConfig.safeInt(DialoguesConfig.COMMON.maxBanterTurns, 3)));
+            int maxTurns = DialoguesConfig.COMMON.maxBanterTurns.get().count;
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
@@ -728,7 +730,8 @@ public class ServerDialogueHandler {
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.isCanceled() || event.getUseBlock() == TriState.FALSE) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) return;
-        if (event.getLevel().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity container && hasUnopenedLootTable(container)) {
+        if (!player.isSecondaryUseActive() && event.getLevel().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity container && hasUnopenedLootTable(container)) {
+            if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof net.minecraft.world.level.block.ChestBlock && net.minecraft.world.level.block.ChestBlock.isChestBlockedAt(event.getLevel(), event.getPos())) return;
             tryTriggerDialogue(player, "loot_chest");
         }
     }
@@ -754,7 +757,8 @@ public class ServerDialogueHandler {
         LAST_PLAYER_HUNGER.remove(uuid);
         RECENT_BIOMES.remove(uuid);
         WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
-        WAS_STUCK.remove(uuid);
+        WAS_STUCK.remove(uuid); IGNORE_EQUIP_UNTIL.remove(uuid);
+        IGNORE_EQUIP_UNTIL.put(uuid, System.currentTimeMillis() + 3000L);
         if (player.isCreative() || player.isSpectator()) return;
         ResourceLocation fromDim = event.getFrom().location();
         ResourceLocation toDim = event.getTo().location();
@@ -1043,7 +1047,7 @@ public class ServerDialogueHandler {
             tryTriggerDialogue(player, "scuba_dive");
             return;
         }
-        if (!event.getTo().isEmpty() && event.getSlot().isArmor()) {
+        if (!event.getTo().isEmpty() && event.getSlot().isArmor() && System.currentTimeMillis() >= IGNORE_EQUIP_UNTIL.getOrDefault(player.getUUID(), 0L)) {
             ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(event.getTo().getItem());
             tryTriggerDialogue(player, "equip_item", itemId);
             MinecraftServer srv = player.getServer();
@@ -1114,7 +1118,7 @@ public class ServerDialogueHandler {
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid); ACTIVE_BANTERS.remove(uuid); ACTIVE_BANTERS.values().removeIf(s -> s.participants().contains(uuid));
         WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
-        WAS_STUCK.remove(uuid);
+        WAS_STUCK.remove(uuid); IGNORE_EQUIP_UNTIL.remove(uuid);
     }
 
     @SubscribeEvent
@@ -1142,7 +1146,7 @@ public class ServerDialogueHandler {
         GROUP_BANTER_CD.clear(); WORLD_BANTER_LOCK_UNTIL.clear();
         ACTIVE_BANTER_TOPIC.clear(); ACTIVE_BANTERS.clear();
         WAS_IN_DARKNESS.clear(); LAST_CHECKED_POS.clear();
-        WAS_STUCK.clear();
+        WAS_STUCK.clear(); IGNORE_EQUIP_UNTIL.clear();
         LAST_BANTER_TOPIC = -1;
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
     }

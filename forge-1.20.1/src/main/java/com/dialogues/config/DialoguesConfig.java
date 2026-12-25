@@ -24,6 +24,12 @@ public class DialoguesConfig {
     public enum LanguageMode { AUTO, EN, RU }
     public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS }
     public enum Personality { DEFAULT, OPTIMIST, CYNIC, CAUTIOUS, RECKLESS }
+    public enum BanterTurns {
+        TWO(2), THREE(3), FOUR(4);
+        public final int count;
+        BanterTurns(int count) { this.count = count; }
+        public static BanterTurns fromNumber(int n) { return n <= 2 ? TWO : (n >= 4 ? FOUR : THREE); }
+    }
 
     public enum TextAnimationType {
         NONE("", ""), WAVE("wave", "WaveEffect"), SHAKE("shake", "ShakeEffect"),
@@ -98,7 +104,7 @@ public class DialoguesConfig {
         public final ForgeConfigSpec.IntValue globalReplyCooldownMs;
         public final ForgeConfigSpec.BooleanValue treatAllPlayersAsAllies;
         public final ForgeConfigSpec.BooleanValue enableMultiplayerReplies;
-        public final ForgeConfigSpec.IntValue maxBanterTurns;
+        public final ForgeConfigSpec.EnumValue<BanterTurns> maxBanterTurns;
         public final ForgeConfigSpec.IntValue replyDelayMinMs;
         public final ForgeConfigSpec.IntValue replyDelayMaxMs;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
@@ -121,7 +127,7 @@ public class DialoguesConfig {
             globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
             treatAllPlayersAsAllies = builder.translation("dialogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.translation("dialogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
-            maxBanterTurns = builder.translation("dialogues.config.maxBanterTurns").defineInRange("maxBanterTurns", 3, 2, 4);
+            maxBanterTurns = builder.translation("dialogues.config.maxBanterTurns").defineEnum("maxBanterTurns", BanterTurns.THREE);
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
