@@ -54,7 +54,8 @@
                               "Frostbite is no joke."
                           ],
                "warden_darkness":  [
-                                       "Listen."
+                                       "Something is down here with me...",
+                                       "My heart is pounding... stay quiet."
                                    ],
                "heat":  [
                             "Am i a cactus now?",
@@ -71,13 +72,13 @@
                                    ],
                "fishing":  [
                                "Caught one!",
-                               "There we go!",
+                               "Got a bite!",
                                "That\u0027s a catch!"
                            ],
                "loot_chest":  [
-                                  "Let\u0027s see...",
-                                  "Let\u0027s take a look.",
-                                  "Alright, what\u0027s inside?"
+                                  "Let me see what\u0027s inside.",
+                                  "Time to check the loot.",
+                                  "Alright, what\u0027s in here?"
                               ],
                "sniper_hit":  [
                                   "That\u0027s a long shot.",
@@ -98,7 +99,7 @@
                            ],
                "cool_down":  [
                                  "Much cooler now.",
-                                 "There we go, cooled off.",
+                                 "Finally cooled off.",
                                  "Oh, thank goodness."
                              ],
                "tame":  [
@@ -485,7 +486,8 @@
                               "Обморожение - не шутки."
                           ],
                "warden_darkness":  [
-                                       "Прислушайся."
+                                       "Здесь кто-то есть...",
+                                       "Тихо... нельзя шуметь."
                                    ],
                "heat":  [
                             "Я теперь кактус, что ли?",
@@ -502,13 +504,13 @@
                                    ],
                "fishing":  [
                                "Попался!",
-                               "Вот так-то!",
+                               "Есть поклёвка!",
                                "Вот это улов!"
                            ],
                "loot_chest":  [
-                                  "Посмотрим...",
-                                  "Глянем, что тут.",
-                                  "Так, что у нас внутри?"
+                                  "Посмотрю, что внутри.",
+                                  "Гляну, что тут лежит.",
+                                  "Так, что у меня тут?"
                               ],
                "sniper_hit":  [
                                   "Дальний выстрел.",

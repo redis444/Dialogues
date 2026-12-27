@@ -60,7 +60,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         if (participantCount >= 3) return List.of("idle_chat");
         List<String> list = new ArrayList<>();
         boolean has2Banter = !PhraseManager.getBanterIndicesForTurns(lang(), 2).isEmpty();
-        for (String key : DialoguesConfig.ACTIVE_TRIGGERS) {
+        for (String key : DialoguesConfig.getActiveTriggers()) {
             if (key.startsWith("reply_") || key.startsWith("banter_step_")) continue;
             if (participantCount == 1 && MP_ONLY.contains(key)) continue;
             if (participantCount == 2) {

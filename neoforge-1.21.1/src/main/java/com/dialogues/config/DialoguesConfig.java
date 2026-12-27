@@ -75,6 +75,8 @@ public class DialoguesConfig {
 
     public static final List<String> ACTIVE_TRIGGERS = buildActiveTriggers();
 
+    public static List<String> getActiveTriggers() { return buildActiveTriggers(); }
+
     private static List<String> buildActiveTriggers() {
         List<String> list = new ArrayList<>();
         for (String key : ALL_TRIGGERS) {
@@ -125,11 +127,11 @@ public class DialoguesConfig {
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_enabled").push("trigger_enabled");
-            for (String key : ACTIVE_TRIGGERS) triggerEnabled.put(key, builder.translation("dialogues.config.trigger." + key).define(key, true));
+            for (String key : getActiveTriggers()) triggerEnabled.put(key, builder.translation("dialogues.config.trigger." + key).define(key, true));
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_chances").push("trigger_chances");
-            for (String key : ACTIVE_TRIGGERS) {
+            for (String key : getActiveTriggers()) {
                 double def = switch (key) {
                     case "solo_idle" -> 0.06; case "idle_chat" -> 0.12; case "eat" -> 0.45;
                     case "drink", "fall", "biome_enter", "craft_item", "equip_item", "anvil_use" -> 0.28;
@@ -141,7 +143,7 @@ public class DialoguesConfig {
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
-            for (String key : ACTIVE_TRIGGERS) {
+            for (String key : getActiveTriggers()) {
                 int def = switch (key) {
                     case "solo_idle" -> 180000; case "idle_chat" -> 150000;
                     case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
