@@ -36,7 +36,7 @@ public class PhraseManager {
             for (var ce : le.getValue().entrySet()) {
                 if (ce.getValue() == null) continue;
                 List<String> out = new ArrayList<>();
-                for (String s : ce.getValue()) { String c = clean(s, MAX_LEN); if (!c.isEmpty() && out.size() < MAX_CAT) out.add(c); }
+                boolean keepEmpty = ce.getKey().startsWith("banter_step_"); for (String s : ce.getValue()) { String c = clean(s, MAX_LEN); if ((keepEmpty || !c.isEmpty()) && out.size() < MAX_CAT) out.add(c); }
                 if (!out.isEmpty()) cm.put(ce.getKey(), Collections.unmodifiableList(out));
             }
             if (!cm.isEmpty()) res.put(le.getKey(), Collections.unmodifiableMap(cm));
