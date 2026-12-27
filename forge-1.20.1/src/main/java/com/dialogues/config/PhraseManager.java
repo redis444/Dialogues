@@ -70,7 +70,8 @@ public class PhraseManager {
         for (CustomBanter b : raw) {
             if (b == null || clean(b.name(), 40).isEmpty() || b.lines() == null || b.lines().size() < 2) continue;
             List<String> ls = new ArrayList<>(4);
-            for (int i = 0; i < 4; i++) ls.add(i < b.lines().size() && !clean(b.lines().get(i), MAX_LEN).isEmpty() ? clean(b.lines().get(i), MAX_LEN) : "...");
+            for (int i = 0; i < Math.min(4, b.lines().size()); i++) { String c = clean(b.lines().get(i), MAX_LEN); if (!c.isEmpty()) ls.add(c); }
+            if (ls.size() < 2) continue;
             out.add(new CustomBanter(clean(b.name(), 40), Collections.unmodifiableList(ls)));
             if (out.size() >= 32) break;
         }
@@ -99,7 +100,7 @@ public class PhraseManager {
             if (!banters.isEmpty()) {
                 for (int s = 0; s < 4; s++) {
                     List<String> merged = new ArrayList<>(m.getOrDefault(bKeys[s], List.of()));
-                    for (CustomBanter cb : banters) merged.add(cb.lines().get(s));
+                    for (CustomBanter cb : banters) merged.add(s < cb.lines().size() ? cb.lines().get(s) : "");
                     m.put(bKeys[s], Collections.unmodifiableList(merged));
                 }
             }
@@ -118,7 +119,7 @@ public class PhraseManager {
     public static synchronized int addCustomBanter(String name, List<String> lines) {
         List<CustomBanter> next = new ArrayList<>(activeBanters());
         List<String> ls = new ArrayList<>(4);
-        for (int i = 0; i < 4; i++) ls.add(i < lines.size() && !clean(lines.get(i), MAX_LEN).isEmpty() ? clean(lines.get(i), MAX_LEN) : "...");
+        for (int i = 0; i < Math.min(4, lines.size()); i++) { String c = clean(lines.get(i), MAX_LEN); if (!c.isEmpty()) ls.add(c); }
         next.add(new CustomBanter(clean(name, 40), Collections.unmodifiableList(ls)));
         draftBanters = sanitizeBanters(next); rebuildActive();
         return builtinBantersCount("en") + draftBanters.size() - 1;
@@ -142,6 +143,36 @@ public class PhraseManager {
         if (idx >= 0 && idx < next.size()) { next.remove(idx); draftReactions = sanitizeReactions(next); }
     }
 
+    public static int getBanterTurnCount(String lang, int idx) {
+        int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang));
+        return t < b ? 4 : activeBanters().get(t - b).lines().size();
+    }
+    public static List<CustomReaction> getReactionsForCategory(String cat) {
+        List<CustomReaction> out = new ArrayList<>();
+        for (CustomReaction r : activeReactions()) if (r.category().equals(cat)) out.add(r);
+        return out;
+    }
+    public static synchronized void updateCustomReactionText(String cat, int catIdx, String text) {
+        String c = clean(text, MAX_LEN); if (c.isEmpty()) return;
+        List<CustomReaction> all = new ArrayList<>(activeReactions());
+        int seen = 0;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).category().equals(cat)) {
+                if (seen == catIdx) { all.set(i, new CustomReaction(cat, all.get(i).targetId(), c)); draftReactions = sanitizeReactions(all); return; }
+                seen++;
+            }
+        }
+    }
+    public static synchronized void removeCustomReactionInCategory(String cat, int catIdx) {
+        List<CustomReaction> all = new ArrayList<>(activeReactions());
+        int seen = 0;
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).category().equals(cat)) {
+                if (seen == catIdx) { all.remove(i); draftReactions = sanitizeReactions(all); return; }
+                seen++;
+            }
+        }
+    }
     public static boolean hasCustomTarget(String cat, ResourceLocation id) {
         if (id == null) return false;
         String s = id.toString().toLowerCase(Locale.ROOT);
@@ -158,7 +189,7 @@ public class PhraseManager {
         if (step >= 0 && Math.floorMod(idx, totalBanterTopics(lang)) >= b) {
             int ci = Math.floorMod(idx, totalBanterTopics(lang)) - b;
             List<CustomBanter> next = new ArrayList<>(activeBanters()); CustomBanter old = next.get(ci);
-            List<String> ls = new ArrayList<>(old.lines()); ls.set(step, c);
+            List<String> ls = new ArrayList<>(old.lines()); if (step < ls.size()) ls.set(step, c);
             next.set(ci, new CustomBanter(old.name(), Collections.unmodifiableList(ls)));
             draftBanters = sanitizeBanters(next); rebuildActive(); return;
         }
