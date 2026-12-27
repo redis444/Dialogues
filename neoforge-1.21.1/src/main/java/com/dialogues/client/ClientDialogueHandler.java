@@ -341,7 +341,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             Player speaker = mc.level.getPlayerByUUID(speakerId);
             if (speaker != null) speakerName = speaker.getName().getString();
         }
-        boolean isBanterTurn = com.dialogues.server.ServerDialogueHandler.BANTER_MARKER.equals(targetId) || (key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key)));
+        boolean isBanterTurn = com.dialogues.server.ServerDialogueHandler.BANTER_MARKER.equals(targetId) || (key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key) || "banter_step_4".equals(key)));
         handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio, isBanterTurn);
     }
 

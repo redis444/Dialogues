@@ -152,7 +152,7 @@
                "reply_dimension_overworld":  [
                                                  "Welcome back to the surface!",
                                                  "Good to have you back in one piece!",
-                                                 "Nothing beats the Overworld air, right?"
+                                                 "Good to have you back in the Overworld!"
                                              ],
                "thought_weapon":  [
                                       "Sharp and reliable.",
@@ -398,8 +398,8 @@
                "banter_step_4":  [
                                      "Great, now it\u0027s stuck in my head too.",
                                      "Put me down for testing the gravity.",
-                                     "We really set the bar low out here, huh.",
-                                     "Just don\u0027t walk off a ledge while recharging.",
+                                     "Time is just a suggestion anyway.",
+                                     "Wake me up if anything actually happens.",
                                      "",
                                      "",
                                      "",
@@ -408,12 +408,12 @@
                "banter_step_2":  [
                                      "So that\u0027s what that weird buzzing sound was.",
                                      "Walking on the ceiling would definitely confuse the monsters.",
-                                     "Thanks, I\u0027ve been practicing putting one foot in front of the other.",
-                                     "That\u0027s called taking a micro-nap while moving.",
-                                     "Aiming for the stars, I respect it.",
+                                     "Mine stopped working three hours ago.",
+                                     "That\u0027s called taking a tactical micro-nap.",
+                                     "Seven. No, wait, definitely four.",
                                      "Means you\u0027re officially on standby mode.",
-                                     "Same, I was just following you like I knew the plan.",
-                                     "Wait, don\u0027t move, you\u0027ll ruin the symmetry."
+                                     "Same, I was already nodding like I understood it.",
+                                     "A chair?"
                                  ],
                "dawn_break":  [
                                   "Made it through another night!",
@@ -423,12 +423,12 @@
                "banter_step_3":  [
                                      "Keep going, it was actually kind of catchy.",
                                      "I volunteer to design the upside-down kitchen.",
-                                     "Truly inspiring stuff to watch.",
-                                     "Honestly, multitasking at its finest.",
+                                     "At least we\u0027re consistently off schedule.",
+                                     "Honestly, efficiency at its finest.",
                                      "",
                                      "",
                                      "Three brains here and not a single thought between them.",
-                                     "Too late, already blinked."
+                                     "Yes! My brain just buffered for a second."
                                  ],
                "reply_rare_ore":  [
                                       "Nice find! Keep your eyes peeled for more!",
@@ -438,12 +438,12 @@
                "idle_chat":  [
                                  "I just realized I\u0027ve been humming the same three notes for an hour.",
                                  "One day we should build a house completely upside down.",
-                                 "Gotta say, your posture while walking is immaculate today.",
+                                 "I swear my internal clock is running backwards today.",
                                  "I\u0027m pretty sure I just blinked for three full seconds.",
-                                 "I feel like today is the day I finally don\u0027t trip over flat ground.",
+                                 "Quick, pick a number from one to ten.",
                                  "My brain just played elevator music for no reason.",
-                                 "I came over here to do something super important, and now it\u0027s gone.",
-                                 "Notice how we both froze at the exact same second."
+                                 "I was about to say something super smart, and now it\u0027s gone.",
+                                 "I forgot the word for... the thing you sit on."
                              ]
            },
     "ru":  {
@@ -599,7 +599,7 @@
                "reply_dimension_overworld":  [
                                                  "С возвращением на поверхность!",
                                                  "Рад видеть тебя в целости и сохранности!",
-                                                 "Ничто не сравнится со свежим воздухом Верхнего мира, да?"
+                                                 "С возвращением в Верхний мир!"
                                              ],
                "thought_weapon":  [
                                       "Острое и надёжное.",
@@ -845,8 +845,8 @@
                "banter_step_4":  [
                                      "Отлично, теперь эта мелодия застряла и у меня в голове.",
                                      "Записывайте меня на тестирование гравитации.",
-                                     "Низковато мы тут планку задрали, да.",
-                                     "Только не шагни с обрыва во время подзарядки.",
+                                     "Время вообще штука условная.",
+                                     "Разбудите, если начнётся что-то серьёзное.",
                                      "",
                                      "",
                                      "",
@@ -855,12 +855,12 @@
                "banter_step_2":  [
                                      "Так вот что это было за странное жужжание.",
                                      "Ходить по потолку точно собьёт монстров с толку.",
-                                     "Спасибо, я тренировался ставить одну ногу перед другой.",
-                                     "Это называется микросон прямо на ходу.",
-                                     "Целишься прямо к звёздам, уважаю.",
+                                     "Мои вообще сломались три часа назад.",
+                                     "Это называется тактический микросон.",
+                                     "Семь. Не, погоди, точно четыре.",
                                      "Значит, ты официально перешёл в режим ожидания.",
-                                     "Жиза, я просто шёл за тобой с видом, будто знаю план.",
-                                     "Погоди, не шевелись, испортишь симметрию."
+                                     "Жиза, я уже кивал с видом, будто всё понял.",
+                                     "Стул?"
                                  ],
                "dawn_break":  [
                                   "Пережили ещё одну ночь!",
@@ -870,12 +870,12 @@
                "banter_step_3":  [
                                      "Продолжай, на самом деле даже заедает.",
                                      "Я вызываюсь проектировать перевёрнутую кухню.",
-                                     "По-настоящему вдохновляющее зрелище.",
-                                     "Честно, многозадачность высшего уровня.",
+                                     "Зато мы стабильно выбиваемся из графика.",
+                                     "Честно, эффективность высшего уровня.",
                                      "",
                                      "",
                                      "Три мозга на месте и ни одной мысли на всех.",
-                                     "Поздно, я уже моргнул."
+                                     "Точно! У меня мозг на секунду завис."
                                  ],
                "reply_rare_ore":  [
                                       "Отличная находка! Смотри, вдруг рядом есть ещё!",
@@ -885,12 +885,12 @@
                "idle_chat":  [
                                  "Я только что понял, что уже час мычу себе под нос одни и те же три ноты.",
                                  "Однажды нам надо построить дом полностью вверх ногами.",
-                                 "Должен сказать, осанка на ходу у тебя сегодня безупречная.",
+                                 "Клянусь, мои внутренние часы сегодня идут в обратную сторону.",
                                  "Я почти уверен, что только что моргнул на целых три секунды.",
-                                 "Чувствую, сегодня тот самый день, когда я не споткнусь на ровном месте.",
+                                 "Быстро, загадай число от одного до десяти.",
                                  "У меня в голове только что ни с того ни с сего заиграла музыка из лифта.",
-                                 "Я пришёл сюда сделать что-то суперважное, и всё вылетело из головы.",
-                                 "Зацените, мы случайно замерли в одну и ту же секунду."
+                                 "Я только что хотел сказать что-то суперумное, и всё вылетело из головы.",
+                                 "Я забыл слово... ну, штука, на которой сидят."
                              ]
            }
 }

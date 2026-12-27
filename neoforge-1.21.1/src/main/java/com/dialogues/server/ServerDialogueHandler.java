@@ -329,7 +329,7 @@ public class ServerDialogueHandler {
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
-        boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key);
+        boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key) || "banter_step_4".equals(key);
         ResourceLocation marker = isBanterTurn ? BANTER_MARKER : null;
         final int finalPhraseIndex = phraseIndex;
         Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
@@ -436,7 +436,7 @@ public class ServerDialogueHandler {
             GROUP_BANTER_CD.put(sender.getUUID(), System.currentTimeMillis() + 45000L);
         }
 
-        boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key);
+        boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key) || "banter_step_4".equals(key);
         ResourceLocation marker = isBanterTurn ? BANTER_MARKER : null;
         final int finalPhraseIndex = phraseIndex;
         Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
@@ -470,7 +470,7 @@ public class ServerDialogueHandler {
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
                 }
-                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.safeInt(DialoguesConfig.COMMON.replyDelayMaxMs, 3500))) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); long nowB = System.currentTimeMillis(); ACTIVE_BANTERS.values().removeIf(s -> nowB > s.expiresAtMs()); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), phraseIndex, 2, maxTurns, radiusSq, nowB + 35000L));
+                long banterDurationMs = (maxTurns * (long) Math.max(1500, DialoguesConfig.safeInt(DialoguesConfig.COMMON.replyDelayMaxMs, 3500))) + 30000L; WORLD_BANTER_LOCK_UNTIL.put(level.dimension().location(), System.currentTimeMillis() + banterDurationMs); long nowB = System.currentTimeMillis(); ACTIVE_BANTERS.values().removeIf(s -> nowB > s.expiresAtMs() || s.participants().contains(sender.getUUID())); ACTIVE_BANTERS.put(sender.getUUID(), new BanterSession(++banterSeq, level.dimension(), participants, sender.getUUID(), phraseIndex, 2, maxTurns, radiusSq, nowB + 35000L));
             }
         } else if (replyKey != null) {
             ServerPlayer responder = nearbyAllies.get(ThreadLocalRandom.current().nextInt(nearbyAllies.size()));
