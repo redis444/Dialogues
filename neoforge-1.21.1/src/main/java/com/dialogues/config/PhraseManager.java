@@ -114,7 +114,7 @@ public class PhraseManager {
     public static int builtinBantersCount(String lang) { return defaultPhrases.getOrDefault(lang, defaultPhrases.getOrDefault("en", Map.of())).getOrDefault("idle_chat", List.of()).size(); }
     public static int totalBanterTopics(String lang) { return Math.max(1, builtinBantersCount(lang) + activeBanters().size()); }
     public static boolean isCustomBanterTopic(String lang, int idx) { return Math.floorMod(idx, totalBanterTopics(lang)) >= builtinBantersCount(lang); }
-    public static String getBanterTopicName(String lang, String base, int idx) { int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang)); return t < b ? (base + " #" + (t + 1)) : activeBanters().get(t - b).name(); }
+    public static String getBanterTopicName(String lang, String base, int idx) { int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang)); if (t >= b) return activeBanters().get(t - b).name(); int turns = builtinTurns(lang, t), localNum = 1; for (int i = 0; i < t; i++) if (builtinTurns(lang, i) == turns) localNum++; return base + " #" + localNum; }
 
     public static synchronized int addCustomBanter(String name, List<String> lines) {
         List<CustomBanter> next = new ArrayList<>(activeBanters());
@@ -199,6 +199,24 @@ public class PhraseManager {
     public static List<String> getPool(String lang, String cat) { var lm = activePhrases.getOrDefault(lang, activePhrases.get("en")); return lm == null ? List.of() : lm.getOrDefault(cat, List.of()); }
     public static synchronized boolean hasDirtyDraft() { return (draftOverrides != null && !draftOverrides.equals(customOverrides)) || (draftBanters != null && !draftBanters.equals(savedBanters)) || (draftReactions != null && !draftReactions.equals(savedReactions)); }
 
+    public static synchronized void addCustomPhrase(String lang, String cat, String text) {
+        String c = clean(text, MAX_LEN); if (c.isEmpty()) return;
+        List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
+        List<String> list = new ArrayList<>((draftOverrides != null ? draftOverrides : customOverrides).getOrDefault(lang, Map.of()).getOrDefault(cat, def));
+        if (list.size() < MAX_CAT) { list.add(c); saveCat(lang, cat, list); }
+    }
+    public static boolean isAddedPhrase(String lang, String cat, int idx) {
+        int defSz = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of()).size();
+        int curSz = getPool(lang, cat).size();
+        return curSz > defSz && Math.floorMod(idx, curSz) >= defSz;
+    }
+    public static boolean isLineModified(String lang, String cat, int idx) {
+        List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
+        List<String> cur = getPool(lang, cat);
+        if (cur.isEmpty()) return false;
+        int i = Math.floorMod(idx, cur.size());
+        return i >= def.size() || !Objects.equals(cur.get(i), def.get(i));
+    }
     public static synchronized void setCustomPhrase(String lang, String cat, int idx, String text) {
         String c = clean(text, MAX_LEN); if (c.isEmpty()) return;
         int b = builtinBantersCount(lang), step = switch (cat) { case "idle_chat" -> 0; case "banter_step_2" -> 1; case "banter_step_3" -> 2; case "banter_step_4" -> 3; default -> -1; };

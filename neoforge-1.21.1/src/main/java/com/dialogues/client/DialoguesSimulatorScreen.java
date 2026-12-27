@@ -93,22 +93,31 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
     @Override protected String getVoiceLabel(int slot) { List<String> v = getVoiceOptions(); String s = v.get(Math.floorMod(vIdx[slot], v.size())); return s.startsWith("OGG:") ? s.substring(4) : s; }
 
-    @Override protected boolean canCreateTopic() { return isBanter() || supportsCustomId(); }
-    @Override protected String getTopicButtonLabel() { return isBanter() ? "New Banter" : "Custom ID"; }
+    @Override protected boolean canCreateTopic() { return true; }
+    @Override protected String getTopicButtonLabel() { return isBanter() ? "Add Banter" : "+ Add Line"; }
     @Override protected boolean canDeleteTopic() {
         if (isBanter()) { int g = currentGlobalBanterIdx(); return g >= 0 && PhraseManager.isCustomBanterTopic(lang(), g); }
-        if (!supportsCustomId()) return false;
-        String cat = currentTrigger(); int baseSz = PhraseManager.getPool(lang(), cat).size(), tot = totalPrimaryCount(cat);
-        return tot > baseSz && Math.floorMod(lineSeeds[0], tot) >= baseSz;
+        int idx = Math.max(0, activeLineIndex);
+        String key = keyForLine(idx);
+        if (idx == 0 && supportsCustomId()) {
+            int baseSz = PhraseManager.getPool(lang(), key).size(), tot = totalPrimaryCount(key);
+            if (tot > baseSz && Math.floorMod(lineSeeds[0], tot) >= baseSz) return true;
+        }
+        return PhraseManager.isAddedPhrase(lang(), key, seedForLine(idx));
     }
     @Override protected void onCreateTopic() {
         if (minecraft == null) return;
         if (isBanter()) minecraft.setScreen(new NewBanterScreen(this, participantCount, () -> { this.banterCursor = Math.max(0, matchingBanters().size() - 1); this.activeLineIndex = -1; }));
-        else if (supportsCustomId()) { String cat = currentTrigger(); minecraft.setScreen(new AddCustomIdScreen(this, cat, () -> { this.lineSeeds[0] = totalPrimaryCount(cat) - 1; this.activeLineIndex = 0; })); }
+        else { int idx = Math.max(0, activeLineIndex); String cat = keyForLine(idx); boolean allowId = (idx == 0 && supportsCustomId()); minecraft.setScreen(new AddLineScreen(this, cat, allowId, isId -> { if (isId) lineSeeds[0] = totalPrimaryCount(cat) - 1; else lineSeeds[Math.min(3, idx)] = PhraseManager.getPool(lang(), cat).size() - 1; activeLineIndex = idx; })); }
     }
     @Override protected void onDeleteTopic() {
-        if (isBanter()) { int g = currentGlobalBanterIdx(); if (g >= 0) { PhraseManager.deleteCustomBanter(lang(), g); banterCursor = Math.max(0, banterCursor - 1); activeLineIndex = -1; } }
-        else if (canDeleteTopic()) { String cat = currentTrigger(); int baseSz = PhraseManager.getPool(lang(), cat).size(), tot = totalPrimaryCount(cat); PhraseManager.removeCustomReactionInCategory(cat, Math.floorMod(lineSeeds[0], tot) - baseSz); lineSeeds[0] = Math.max(0, lineSeeds[0] - 1); }
+        if (isBanter()) { int g = currentGlobalBanterIdx(); if (g >= 0) { PhraseManager.deleteCustomBanter(lang(), g); banterCursor = Math.max(0, banterCursor - 1); activeLineIndex = -1; } return; }
+        int idx = Math.max(0, activeLineIndex); String key = keyForLine(idx);
+        if (idx == 0 && supportsCustomId()) {
+            int baseSz = PhraseManager.getPool(lang(), key).size(), tot = totalPrimaryCount(key), s = Math.floorMod(lineSeeds[0], Math.max(1, tot));
+            if (s >= baseSz) { PhraseManager.removeCustomReactionInCategory(key, s - baseSz); lineSeeds[0] = Math.max(0, lineSeeds[0] - 1); return; }
+        }
+        if (PhraseManager.isAddedPhrase(lang(), key, seedForLine(idx))) { PhraseManager.resetCustomPhrase(lang(), key, seedForLine(idx)); lineSeeds[Math.min(3, idx)] = Math.max(0, lineSeeds[Math.min(3, idx)] - 1); }
     }
     @Override protected void onCycleEvent(int dir) {
         super.onCycleEvent(dir); List<String> ev = getFilteredEvents(); String cur = currentTrigger(); int tot = matchingBanters().size();
@@ -126,23 +135,25 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
 
     @Override protected void onCycleDialogueLine(int idx, int dir) { if (!isBanter()) lineSeeds[Math.min(3, idx)] += dir; }
 
+    @Override protected boolean canResetDialogueLine(int idx) {
+        String key = keyForLine(idx);
+        if (idx == 0 && supportsCustomId()) {
+            int baseSz = PhraseManager.getPool(lang(), key).size(), tot = totalPrimaryCount(key);
+            if (tot > baseSz && Math.floorMod(lineSeeds[0], tot) >= baseSz) return false;
+        }
+        return PhraseManager.isLineModified(lang(), key, seedForLine(idx));
+    }
+
     @Override protected void onEditDialogueLine(int idx, String text) {
         String key = keyForLine(idx);
         if (idx == 0 && supportsCustomId()) {
             int baseSz = PhraseManager.getPool(lang(), key).size(), tot = totalPrimaryCount(key), s = Math.floorMod(lineSeeds[0], tot);
-            if (s >= baseSz) { String clean = text.replaceFirst("^\\[[^\\]]+\\]\\s*", ""); PhraseManager.updateCustomReactionText(key, s - baseSz, clean); return; }
+            if (s >= baseSz) { PhraseManager.updateCustomReactionText(key, s - baseSz, text); return; }
         }
         PhraseManager.setCustomPhrase(lang(), key, seedForLine(idx), text);
     }
 
-    @Override protected void onResetDialogueLine(int idx) {
-        String key = keyForLine(idx);
-        if (idx == 0 && supportsCustomId()) {
-            int baseSz = PhraseManager.getPool(lang(), key).size(), tot = totalPrimaryCount(key), s = Math.floorMod(lineSeeds[0], tot);
-            if (s >= baseSz) { PhraseManager.removeCustomReactionInCategory(key, s - baseSz); lineSeeds[0] = Math.max(0, lineSeeds[0] - 1); return; }
-        }
-        PhraseManager.resetCustomPhrase(lang(), key, seedForLine(idx));
-    }
+    @Override protected void onResetDialogueLine(int idx) { PhraseManager.resetCustomPhrase(lang(), keyForLine(idx), seedForLine(idx)); }
 
     @Override protected void onCycleVoice(int slot, int dir) {
         List<String> voices = getVoiceOptions(); vIdx[slot] = Math.floorMod(vIdx[slot] + dir, voices.size());
@@ -186,13 +197,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         if (isBanter() && currentGlobalBanterIdx() < 0) return list;
         int turns = isBanter() ? participantCount : Math.min(2, participantCount);
         for (int i = 0; i < turns; i++) {
-            String key = keyForLine(i), text;
+            String key = keyForLine(i), text, badge = null;
             if (i == 0 && supportsCustomId()) {
                 int baseSz = PhraseManager.getPool(l, key).size(), tot = totalPrimaryCount(key), s = Math.floorMod(lineSeeds[0], Math.max(1, tot));
-                if (s >= baseSz) { var cr = PhraseManager.getReactionsForCategory(key).get(s - baseSz); text = "[" + cr.targetId() + "] " + cr.text(); }
+                if (s >= baseSz) { var cr = PhraseManager.getReactionsForCategory(key).get(s - baseSz); badge = "[" + cr.targetId() + "]"; text = cr.text(); }
                 else text = PhraseManager.pickPhrase(l, key, "default", null, s);
             } else text = PhraseManager.pickPhrase(l, key, "default", null, seedForLine(i));
-            list.add(new DialogueLine(i, (text == null || text.isBlank()) ? "[" + key + "]" : text, subRgb));
+            list.add(new DialogueLine(i, (text == null || text.isBlank()) ? "[" + key + "]" : text, subRgb, badge));
         }
         return list;
     }
@@ -200,7 +211,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private static final class NewBanterScreen extends Screen {
         private final Screen parent; private final int turns; private final Runnable onCreated; private final AnimationEngine anim = new AnimationEngine();
         private EditBox nameBox; private final EditBox[] lineBoxes = new EditBox[4];
-        NewBanterScreen(Screen p, int turns, Runnable cb) { super(Component.literal("New " + turns + "-Player Banter")); this.parent = p; this.turns = Math.max(2, Math.min(4, turns)); this.onCreated = cb; }
+        NewBanterScreen(Screen p, int turns, Runnable cb) { super(Component.literal("Add " + turns + "-Player Banter")); this.parent = p; this.turns = Math.max(2, Math.min(4, turns)); this.onCreated = cb; }
         @Override protected void init() {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
             nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.literal("Banter Topic Name...")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
@@ -224,10 +235,10 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         @Override public void removed() { anim.clear(); super.removed(); }
         @Override public void onClose() { if (minecraft != null) minecraft.setScreen(parent); }
     }
-    private static final class AddCustomIdScreen extends Screen {
-        private final Screen parent; private final String cat; private final Runnable onAdded; private final AnimationEngine anim = new AnimationEngine();
-        private EditBox idBox, textBox; private String errorMsg = "";
-        AddCustomIdScreen(Screen p, String cat, Runnable cb) { super(Component.literal("Add Custom ID Reaction")); this.parent = p; this.cat = cat; this.onAdded = cb; }
+    private static final class AddLineScreen extends Screen {
+        private final Screen parent; private final String cat; private final boolean allowId; private final java.util.function.Consumer<Boolean> onAdded; private final AnimationEngine anim = new AnimationEngine();
+        private EditBox textBox, idBox; private String errorMsg = "";
+        AddLineScreen(Screen p, String cat, boolean allowId, java.util.function.Consumer<Boolean> cb) { super(Component.literal("Add Dialogue Line")); this.parent = p; this.cat = cat; this.allowId = allowId; this.onAdded = cb; }
 
         private String exampleForCat() {
             return switch (cat) {
@@ -251,14 +262,11 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 if (lvl != null && lvl.registryAccess().registry(Registries.BIOME).map(r -> r.containsKey(rl)).orElse(false)) return null;
                 return "Unknown biome ID!";
             }
-            if ("rare_ore".equals(cat)) {
-                return (BuiltInRegistries.BLOCK.containsKey(rl) && BuiltInRegistries.BLOCK.get(rl) != Blocks.AIR) ? null : "Unknown block ID!";
-            }
+            if ("rare_ore".equals(cat)) return (BuiltInRegistries.BLOCK.containsKey(rl) && BuiltInRegistries.BLOCK.get(rl) != Blocks.AIR) ? null : "Unknown block ID!";
             if (cat.equals("boss_kill") || cat.equals("attack") || cat.equals("hurt") || cat.equals("attack_passive") || cat.startsWith("thought_hostile") || cat.startsWith("thought_passive") || cat.startsWith("thought_boss")) {
                 if (!BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return "Unknown entity ID!";
                 EntityType<?> et = BuiltInRegistries.ENTITY_TYPE.get(rl);
-                if (et == EntityType.PLAYER || et.getCategory() == MobCategory.MISC) return "Must be a living mob/entity!";
-                return null;
+                return (et == EntityType.PLAYER || et.getCategory() == MobCategory.MISC) ? "Must be a living mob/entity!" : null;
             }
             if (!BuiltInRegistries.ITEM.containsKey(rl) || BuiltInRegistries.ITEM.get(rl) == Items.AIR) return "Unknown item ID!";
             Item it = BuiltInRegistries.ITEM.get(rl);
@@ -274,26 +282,36 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
 
         @Override protected void init() {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 46;
-            idBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("ID")); idBox.setBordered(false); idBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); idBox.setMaxLength(80); idBox.setHint(Component.literal("Target ID (e.g. " + exampleForCat() + ")")); addRenderableWidget(idBox); setInitialFocus(idBox);
-            textBox = new EditBox(font, x + 6, y + 33, w - 12, 12, Component.literal("Phrase")); textBox.setBordered(false); textBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); textBox.setMaxLength(128); textBox.setHint(Component.literal("Dialogue line (max 128 chars)...")); addRenderableWidget(textBox);
-            addRenderableWidget(new RoseButton(anim, "add", x, y + 66, 96, 20, Component.literal("Add"), true, b -> {
-                String id = idBox.getValue().trim().toLowerCase(Locale.ROOT), txt = textBox.getValue().trim();
+            textBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Phrase")); textBox.setBordered(false); textBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); textBox.setMaxLength(128); textBox.setHint(Component.literal("Dialogue line (max 128 chars)...")); addRenderableWidget(textBox); setInitialFocus(textBox);
+            if (allowId) {
+                idBox = new EditBox(font, x + 6, y + 33, w - 12, 12, Component.literal("ID")); idBox.setBordered(false); idBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); idBox.setMaxLength(80); idBox.setHint(Component.literal("Optional Target ID (e.g. " + exampleForCat() + ")")); addRenderableWidget(idBox);
+            }
+            int btnY = allowId ? (y + 66) : (y + 34);
+            addRenderableWidget(new RoseButton(anim, "add", x, btnY, 96, 20, Component.literal("Add"), true, b -> {
+                String txt = textBox.getValue().trim();
+                if (txt.isEmpty()) { errorMsg = "Enter a dialogue line!"; return; }
+                String id = (allowId && idBox != null) ? idBox.getValue().trim().toLowerCase(Locale.ROOT) : "";
+                if (id.isEmpty()) {
+                    String lang = ClientDialogueHandler.getGameLang(Minecraft.getInstance());
+                    PhraseManager.addCustomPhrase(lang, cat, txt);
+                    onAdded.accept(false); onClose(); return;
+                }
                 ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : null;
                 if (rl == null) { errorMsg = "Invalid format (use modid:id)"; return; }
                 String err = validateTargetId(rl);
                 if (err != null) { errorMsg = err; return; }
-                if (txt.isEmpty()) { errorMsg = "Enter a dialogue line!"; return; }
-                PhraseManager.addCustomReaction(cat, id, txt); onAdded.run(); onClose();
+                PhraseManager.addCustomReaction(cat, id, txt);
+                onAdded.accept(true); onClose();
             }));
-            addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, y + 66, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
+            addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, btnY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
         }
         @Override public void render(GuiGraphics g, int mx, int my, float pt) {
             anim.beginFrame(); RoseGoldTheme.drawBackdrop(g, width, height, 0f, 0f);
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 46;
             g.drawString(font, title, x, 24, RoseGoldTheme.ACCENT_GOLD);
-            RoseGoldTheme.drawCard(g, x, y, w, 18, idBox != null && idBox.isFocused() ? 1f : 0f, idBox != null && idBox.isFocused());
-            RoseGoldTheme.drawCard(g, x, y + 28, w, 18, textBox != null && textBox.isFocused() ? 1f : 0f, textBox != null && textBox.isFocused());
-            if (!errorMsg.isEmpty()) g.drawString(font, errorMsg, x, y + 51, 0xFFFF6B6B);
+            RoseGoldTheme.drawCard(g, x, y, w, 18, textBox != null && textBox.isFocused() ? 1f : 0f, textBox != null && textBox.isFocused());
+            if (allowId) RoseGoldTheme.drawCard(g, x, y + 28, w, 18, idBox != null && idBox.isFocused() ? 1f : 0f, idBox != null && idBox.isFocused());
+            if (!errorMsg.isEmpty()) g.drawString(font, errorMsg, x, y + (allowId ? 51 : 22), 0xFFFF6B6B);
             super.render(g, mx, my, pt);
         }
         @Override public void removed() { anim.clear(); super.removed(); }
