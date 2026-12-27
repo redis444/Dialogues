@@ -296,8 +296,9 @@ public class ServerDialogueHandler {
 
     public static void handleThoughtRequest(ServerPlayer sender, String category, ResourceLocation targetId, UUID allyUuid) {
         if ("__banter_done__".equals(category) && sender != null) {
-            BanterSession bs = ACTIVE_BANTERS.remove(sender.getUUID());
-            if (bs != null && System.currentTimeMillis() <= bs.expiresAtMs()) {
+            BanterSession bs = ACTIVE_BANTERS.get(sender.getUUID());
+            if (bs != null && bs.expectedSpeaker().equals(sender.getUUID()) && System.currentTimeMillis() <= bs.expiresAtMs()) {
+                ACTIVE_BANTERS.remove(sender.getUUID());
                 scheduleBanterTurn(sender.getServer(), bs.dim(), bs.participants(), sender.getUUID(), bs.nextTurn(), bs.maxTurns(), bs.maxDistSq(), 500L);
             }
             return;
@@ -414,10 +415,14 @@ public class ServerDialogueHandler {
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000);
         if ("idle_chat".equals(key)) {
-            int topicsCount = Math.max(1, com.dialogues.config.PhraseManager.getPool("en", "idle_chat").size());
-            int topicIdx = Math.floorMod(phraseIndex, topicsCount);
-            if (topicsCount > 1 && topicIdx == LAST_BANTER_TOPIC) {
-                topicIdx = (topicIdx + 1) % topicsCount;
+            int alliesNear = 0;
+            for (ServerPlayer p : players) if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p) && p.distanceToSqr(sender) <= radiusSq) alliesNear++;
+            int groupSize = Math.max(2, Math.min(4, alliesNear + 1));
+            var matching = com.dialogues.config.PhraseManager.getBanterIndicesForTurns("en", groupSize);
+            if (matching.isEmpty()) matching = com.dialogues.config.PhraseManager.getBanterIndicesForTurns("en", 4);
+            int topicIdx = matching.isEmpty() ? 0 : matching.get(Math.floorMod(phraseIndex, matching.size()));
+            if (matching.size() > 1 && topicIdx == LAST_BANTER_TOPIC) {
+                topicIdx = matching.get((matching.indexOf(topicIdx) + 1) % matching.size());
             }
             LAST_BANTER_TOPIC = topicIdx;
             phraseIndex = topicIdx;

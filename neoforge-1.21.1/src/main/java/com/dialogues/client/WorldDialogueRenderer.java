@@ -107,6 +107,7 @@ public class WorldDialogueRenderer {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         hasActiveProjections = false;
+        if (projectedPositions.size() > 64) projectedPositions.clear();
         if (!projectedPositions.isEmpty()) {
             for (MutablePos mp : projectedPositions.values()) mp.active = false;
         }

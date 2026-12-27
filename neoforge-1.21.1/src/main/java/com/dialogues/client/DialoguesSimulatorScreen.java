@@ -45,6 +45,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private long nextSampleMs = 0L;
 
     public DialoguesSimulatorScreen(Screen parent) { super(parent, Component.literal("Dialogue Simulator")); }
+    private int lastPCount = 1;
     private String lang() { return ClientDialogueHandler.getGameLang(Minecraft.getInstance()); }
     private boolean isBanter() { return "idle_chat".equals(currentTrigger()); }
     private boolean supportsCustomId() { return ID_EVENTS.contains(currentTrigger()); }
@@ -61,7 +62,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         boolean has2Banter = !PhraseManager.getBanterIndicesForTurns(lang(), 2).isEmpty();
         for (String key : DialoguesConfig.ACTIVE_TRIGGERS) {
             if (key.startsWith("reply_") || key.startsWith("banter_step_")) continue;
-            if (participantCount == 1 && (MP_ONLY.contains(key) || REPLIES.containsKey(key))) continue;
+            if (participantCount == 1 && MP_ONLY.contains(key)) continue;
             if (participantCount == 2) {
                 if ("idle_chat".equals(key) && !has2Banter) continue;
                 if (!"idle_chat".equals(key) && !REPLIES.containsKey(key)) continue;
@@ -78,7 +79,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         return list;
     }
 
-    private String currentTrigger() { List<String> ev = getFilteredEvents(); return ev.get(Math.floorMod(evIdx, ev.size())); }
+    private String currentTrigger() { if (lastPCount != participantCount) { lastPCount = participantCount; evIdx = 0; banterCursor = 0; } List<String> ev = getFilteredEvents(); return ev.get(Math.floorMod(evIdx, ev.size())); }
     private String keyForLine(int idx) { String t = currentTrigger(); return idx == 0 ? t : ("idle_chat".equals(t) ? "banter_step_" + (idx + 1) : REPLIES.getOrDefault(t, t)); }
     private int totalPrimaryCount(String cat) { return PhraseManager.getPool(lang(), cat).size() + PhraseManager.getReactionsForCategory(cat).size(); }
     private int seedForLine(int idx) { int g = currentGlobalBanterIdx(); return isBanter() ? Math.max(0, g) : lineSeeds[Math.min(3, idx)]; }

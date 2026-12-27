@@ -7,16 +7,6 @@
                               "Starving to death over here.",
                               "I need a snack."
                           ],
-               "eat":  [
-                           "Yummy.",
-                           "Delicious.",
-                           "Tastes awesome."
-                       ],
-               "hurt":  [
-                            "Gah!",
-                            "Ouch.",
-                            "Get lost, scum!"
-                        ],
                "fall":  [
                             "Ow, my legs!",
                             "Good thing I don\u0027t have bones in this world... still hurts, though.",
@@ -37,20 +27,6 @@
                              "Magic is nothing but trouble.",
                              "Enough magic!"
                          ],
-               "low_hp":  [
-                              "Ugh, I\u0027m not dying here...",
-                              "I\u0027ll survive.",
-                              "This is the end..."
-                          ],
-               "attack":  [
-                              "Back off!",
-                              "Just keep hitting.",
-                              "Hit."
-                          ],
-               "victory":  [
-                               "I\u0027ll live a little longer.",
-                               "Alright, what\u0027s next?"
-                           ],
                "darkness":  [
                                 "Dark."
                             ],
@@ -67,11 +43,6 @@
                "dimension_end":  [
                                      "Cold void everywhere... stay focused."
                                  ],
-               "rare_ore":  [
-                                "Shiny!",
-                                "That\u0027s what I came here for.",
-                                "Look what we have here."
-                            ],
                "poison":  [
                               "I don\u0027t feel well...",
                               "Could be worse.",
@@ -85,34 +56,16 @@
                "warden_darkness":  [
                                        "Listen."
                                    ],
-               "totem_used":  [
-                                  "NOT NOW!",
-                                  "Not today!",
-                                  "I AM A GOD!"
-                              ],
-               "totem_last":  [
-                                  "This is the last one.",
-                                  "Focus.",
-                                  "No more backups."
-                              ],
                "heat":  [
                             "Am i a cactus now?",
                             "What was that?",
                             "Heat..."
                         ],
-               "drink":  [
-                             "Refreshing!",
-                             "That helped.",
-                             "Back to normal."
-                         ],
                "thirst":  [
                               "Where\u0027s my water...",
                               "Water...",
                               "Throat feels like it\u0027s closing up."
                           ],
-               "weather_rain":  [
-                                    "I love rain."
-                                ],
                "weather_thunder":  [
                                        "That thunder shook the ground!"
                                    ],
@@ -121,11 +74,6 @@
                                "There we go!",
                                "That\u0027s a catch!"
                            ],
-               "boss_kill":  [
-                                 "Glad that\u0027s over.",
-                                 "Good riddance.",
-                                 "Stay down."
-                             ],
                "loot_chest":  [
                                   "Let\u0027s see...",
                                   "Let\u0027s take a look.",
@@ -158,104 +106,6 @@
                             "Let\u0027s go, pal.",
                             "That wasn\u0027t so hard."
                         ],
-               "raid_start":  [
-                                  "Pillagers! They\u0027re raiding the village!",
-                                  "Hear that horn? Get ready to defend!",
-                                  "A raid! Keep the villagers safe!"
-                              ],
-               "raid_victory":  [
-                                    "The village is safe! We did it!",
-                                    "That\u0027s the last of them. Hero of the village!",
-                                    "Good riddance, pillagers!"
-                                ],
-               "raid_defeat":  [
-                                   "No... we failed to protect them.",
-                                   "They wiped out the village...",
-                                   "We couldn\u0027t hold them off."
-                               ],
-               "reply_raid_start":  [
-                                        "Weapons ready, let\u0027s push them back!",
-                                        "I\u0027ve got your back, let\u0027s defend the gates!",
-                                        "Bring it on!"
-                                    ],
-               "reply_raid_victory":  [
-                                          "That was a tough fight, well played!",
-                                          "We actually held the line!",
-                                          "Time to collect our rewards!"
-                                      ],
-               "ally_death":  [
-                                  "No! Hang in there!",
-                                  "I\u0027ll avenge you!",
-                                  "Hold on, don\u0027t leave me alone here!"
-                              ],
-               "ally_kill":  [
-                                 "No, what have I done?! I\u0027m sorry!",
-                                 "I didn\u0027t mean to! Forgive me!",
-                                 "Oh no... that was my fault..."
-                             ],
-               "call_help":  [
-                                 "Help! I\u0027m in trouble over here!",
-                                 "Cover me, I\u0027m not gonna make it!",
-                                 "Need backup, fast!"
-                             ],
-               "reply_help":  [
-                                  "Hold on, I\u0027m on my way!",
-                                  "Hang tight, coming to help!",
-                                  "I got you, stay alive!"
-                              ],
-               "friendly_fire_attack":  [
-                                            "Oops, sorry! Didn\u0027t mean to hit you!",
-                                            "My bad, watch out!",
-                                            "Sorry, thought you were a mob!"
-                                        ],
-               "friendly_fire_hurt":  [
-                                          "Hey, watch it! I\u0027m on your side!",
-                                          "Ow! Friendly fire!",
-                                          "Careful with that weapon!"
-                                      ],
-               "handover_give":  [
-                                     "Here, take this!",
-                                     "Catch! You might need it.",
-                                     "Pass this along, use it well."
-                                 ],
-               "reply_handover":  [
-                                      "Thanks, I owe you one!",
-                                      "Appreciate it, partner!",
-                                      "Just what I needed, thanks!"
-                                  ],
-               "reply_hurt":  [
-                                  "Watch your back!",
-                                  "You alright over there?",
-                                  "Need a hand?"
-                              ],
-               "reply_low_hp":  [
-                                    "Fall back and heal up!",
-                                    "Don\u0027t push it, patch yourself up!",
-                                    "I\u0027ll cover you, heal!"
-                                ],
-               "reply_rare_ore":  [
-                                      "Nice find! Share the luck!",
-                                      "Ooh, save some for me!",
-                                      "Jackpot!"
-                                  ],
-               "reply_boss_kill":  [
-                                       "Clean finish!",
-                                       "That was insane!",
-                                       "We actually pulled it off!"
-                                   ],
-               "reply_totem":  [
-                                   "Too close!",
-                                   "That totem just saved your skin!",
-                                   "Be careful, you won\u0027t always have a spare!"
-                               ],
-               "solo_idle":  [
-                                 "Talking to myself again... at least the company is good.",
-                                 "Just me, my pickaxe, and forty blocks of gravel waiting to fall on my head.",
-                                 "I should really organize my chests. Will I? Probably not.",
-                                 "Note to self: bring more torches next time.",
-                                 "It\u0027s peaceful out here... almost makes you forget about skeletons.",
-                                 "Wonder what\u0027s over that next ridge."
-                             ],
                "raid_defeat_solo":  [
                                         "No... I failed to protect them.",
                                         "I couldn\u0027t hold them off on my own."
@@ -288,66 +138,6 @@
                                                  "Good to have you back in one piece!",
                                                  "Nothing beats the Overworld air, right?"
                                              ],
-               "idle_chat":  [
-                                 "Wait... did you hear a hissing sound just now?",
-                                 "I swear we walked past this exact tree ten minutes ago.",
-                                 "Quick question: if a creeper explodes in a cave and nobody hears it, does it still ruin my day?",
-                                 "My inventory is 90% cobblestone and 10% pure hope.",
-                                 "Quiet stretch out here, isn\u0027t it?",
-                                 "Got enough torches left for the next cave?",
-                                 "Think we\u0027ll find anything good down here?",
-                                 "Hold up a second, did you hear that?"
-                             ],
-               "banter_step_2":  [
-                                     "Don\u0027t even joke about that, I just fixed my armor.",
-                                     "No, look, that\u0027s a completely different identical oak tree.",
-                                     "Yes, and it somehow still breaks your chestplate.",
-                                     "Drop the cobblestone! You never use it anyway!",
-                                     "Too quiet — stay sharp.",
-                                     "Plenty, just keep close.",
-                                     "Only one way to find out.",
-                                     "Probably just bats... I hope."
-                                 ],
-               "banter_step_3":  [
-                                     "Fair point. Stay close so I don\u0027t have to pick up your loot.",
-                                     "If we end up back at spawn, I\u0027m blaming you.",
-                                     "Classic Minecraft physics. Just keep moving.",
-                                     "Hey, you never know when you need a skybridge!",
-                                     "",
-                                     "",
-                                     "Then lead the way!",
-                                     "Either way, keep your shield ready."
-                                 ],
-               "banter_step_4":  [
-                                     "Deal. Keep your eyes peeled.",
-                                     "Let\u0027s just pretend this was a tactical detour.",
-                                     "Onward! Before the sun goes down.",
-                                     "Fine, carry all the rocks you want.",
-                                     "",
-                                     "",
-                                     "",
-                                     ""
-                                 ],
-               "equip_item":  [
-                                  "Fits nicely.",
-                                  "Better protected now."
-                              ],
-               "anvil_use":  [
-                                 "Good as new.",
-                                 "Solid work on the anvil."
-                             ],
-               "craft_item":  [
-                                  "Made it myself.",
-                                  "That will come in handy."
-                              ],
-               "biome_enter":  [
-                                   "New territory.",
-                                   "Let\u0027s see what\u0027s out here."
-                               ],
-               "reply_equip_item":  [
-                                        "Looking sharp!",
-                                        "Nice gear."
-                                    ],
                "thought_weapon":  [
                                       "Sharp and reliable.",
                                       "Good for keeping threats away.",
@@ -394,11 +184,251 @@
                                     "Nice to see a friendly face.",
                                     "Good to have an ally nearby."
                                 ],
+               "reply_low_hp":  [
+                                    "Fall back behind me right now!",
+                                    "Get to cover and heal up!",
+                                    "Don\u0027t take any risks, stay back!"
+                                ],
+               "death":  [
+                             "No way... not like this...",
+                             "Everything\u0027s fading out...",
+                             "I couldn\u0027t hold on..."
+                         ],
+               "boss_kill":  [
+                                 "It\u0027s finally over! What a fight!",
+                                 "We actually took it down!",
+                                 "That was intense, glad we survived!",
+                                 "Victory is ours!"
+                             ],
+               "low_hp":  [
+                              "I\u0027m barely hanging on here!",
+                              "One more hit and I\u0027m done for!",
+                              "Need to patch myself up fast!",
+                              "Health is getting dangerously low!"
+                          ],
+               "reply_hurt":  [
+                                  "Stay back for a second, I\u0027ve got you!",
+                                  "Keep moving, don\u0027t let them corner you!",
+                                  "Watch your flank!"
+                              ],
+               "victory":  [
+                               "That\u0027s one less threat to worry about.",
+                               "Area looks clear for now.",
+                               "Handled that cleanly.",
+                               "Threat neutralized."
+                           ],
+               "respawn":  [
+                               "Back on my feet again.",
+                               "Alright, second round. Let\u0027s focus.",
+                               "Glad to be back in one piece."
+                           ],
+               "hurt":  [
+                            "Ouch! That actually hurt!",
+                            "Watch out, something just hit me!",
+                            "Taking hits over here!",
+                            "That caught me off guard!"
+                        ],
+               "totem_used":  [
+                                  "Whoa, that totem just saved my life!",
+                                  "Too close! Good thing I had a totem!",
+                                  "That was way too close for comfort!"
+                              ],
+               "reply_boss_kill":  [
+                                       "Unreal fight! Catch your breath!",
+                                       "We made a great team out there!",
+                                       "Glad that\u0027s behind us!"
+                                   ],
+               "reply_totem":  [
+                                   "Careful! Don\u0027t push your luck!",
+                                   "That was a close call, stay sharp!",
+                                   "Good thing you were prepared!"
+                               ],
                "reply_totem_last":  [
-                                        "That was your very last totem, play safe now!",
-                                        "No more totems left — stay behind me!",
-                                        "You\u0027re out of totems, we need to fall back!"
-                                    ]
+                                        "Stay behind me, no more risks!",
+                                        "Play it safe, you\u0027re out of totems!",
+                                        "Let\u0027s pull back while we still can!"
+                                    ],
+               "attack":  [
+                              "Here goes nothing!",
+                              "Take this!",
+                              "I\u0027ve got a clear opening!",
+                              "Moving in to strike!"
+                          ],
+               "totem_last":  [
+                                  "That was my very last totem!",
+                                  "No more second chances now, I\u0027m out of totems!",
+                                  "Last totem popped, time to play safe!"
+                              ],
+               "biome_enter":  [
+                                   "New surroundings ahead, stay alert.",
+                                   "Interesting place we just walked into.",
+                                   "Let\u0027s see what this area has to offer."
+                               ],
+               "night_fall":  [
+                                  "Sun is going down, keep your eyes open.",
+                                  "Night is falling, things are about to get lively.",
+                                  "Darkness is setting in, stay sharp."
+                              ],
+               "equip_item":  [
+                                  "Feels much safer with this equipped.",
+                                  "Ready for whatever comes next.",
+                                  "Now that\u0027s a solid upgrade."
+                              ],
+               "craft_item":  [
+                                  "Just finished crafting this.",
+                                  "Fresh off the crafting table, ready to use.",
+                                  "Nothing beats making your own gear."
+                              ],
+               "eat":  [
+                           "Needed a quick bite to keep going.",
+                           "Much better after eating.",
+                           "Good timing, my stamina was dropping."
+                       ],
+               "reply_equip_item":  [
+                                        "Looking ready for action!",
+                                        "Good choice, that should help a lot."
+                                    ],
+               "drink":  [
+                             "Refreshing! Just what I needed.",
+                             "That hits the spot.",
+                             "Hydrated and ready to move."
+                         ],
+               "weather_rain":  [
+                                    "Looks like we\u0027re in for some rain.",
+                                    "Great, just what we needed, wet weather.",
+                                    "Visibility is dropping in this rain."
+                                ],
+               "rare_ore":  [
+                                "Look what I just uncovered!",
+                                "Jackpot! Found some rare ore!",
+                                "That was definitely worth digging for!"
+                            ],
+               "anvil_use":  [
+                                 "Good as new again.",
+                                 "Fixed it up and ready to go.",
+                                 "That repair was worth it."
+                             ],
+               "friendly_fire_attack":  [
+                                            "Whoa, my bad! Watch out!",
+                                            "Sorry! Didn\u0027t mean to hit you!",
+                                            "Oops, get out of my swing!"
+                                        ],
+               "raid_defeat":  [
+                                   "We couldn\u0027t hold them back...",
+                                   "They overwhelmed us... we failed to defend.",
+                                   "That raid was too much for us..."
+                               ],
+               "handover_give":  [
+                                     "Here, take this, you might need it.",
+                                     "Catch! Passing this over to you.",
+                                     "Here you go, put it to good use."
+                                 ],
+               "reply_handover":  [
+                                      "Thanks, I really appreciate it!",
+                                      "Got it, thanks for the help!",
+                                      "Cheers, that comes in handy!"
+                                  ],
+               "solo_idle":  [
+                                 "All quiet around here for now.",
+                                 "Wonder what\u0027s waiting just over the horizon.",
+                                 "Taking a quick breather before moving on.",
+                                 "Steady progress is still progress."
+                             ],
+               "reply_help":  [
+                                  "Hang tight, I\u0027m on my way!",
+                                  "Hold on, coming to back you up!",
+                                  "Keep moving, I\u0027ll be right there!"
+                              ],
+               "ally_death":  [
+                                  "No! We just lost one of our own!",
+                                  "Hang on, I\u0027ll try to secure your things!",
+                                  "We\u0027ll avenge you, don\u0027t worry!"
+                              ],
+               "raid_start":  [
+                                  "Incoming raid! Get ready to defend!",
+                                  "Horn just sounded, brace for a raid!",
+                                  "Here they come, hold the line!"
+                              ],
+               "reply_raid_start":  [
+                                        "Ready! Let\u0027s push them back!",
+                                        "Positions everyone, don\u0027t let them through!",
+                                        "Bring it on, we\u0027re ready!"
+                                    ],
+               "call_help":  [
+                                 "I need backup over here right now!",
+                                 "Could really use a hand over here!",
+                                 "Help me out, I\u0027m overwhelmed!"
+                             ],
+               "reply_raid_victory":  [
+                                          "Amazing teamwork everyone!",
+                                          "We actually pulled it off without breaking!",
+                                          "Well fought, time to catch our breath!"
+                                      ],
+               "ally_kill":  [
+                                 "Clean takedown! Nice work!",
+                                 "Great shot, one less to worry about!",
+                                 "Nicely handled!"
+                             ],
+               "raid_victory":  [
+                                    "Raid defeated! We held our ground!",
+                                    "That\u0027s the last of them, great defense!",
+                                    "We did it! The area is safe again!"
+                                ],
+               "friendly_fire_hurt":  [
+                                          "Hey! Watch where you\u0027re aiming!",
+                                          "Ow! I\u0027m on your side!",
+                                          "Careful, that almost took my head off!"
+                                      ],
+               "banter_step_4":  [
+                                     "Great, now it\u0027s stuck in my head too.",
+                                     "Put me down for testing the gravity.",
+                                     "We really set the bar low out here, huh.",
+                                     "Just don\u0027t walk off a ledge while recharging.",
+                                     "",
+                                     "",
+                                     "",
+                                     ""
+                                 ],
+               "banter_step_2":  [
+                                     "So that\u0027s what that weird buzzing sound was.",
+                                     "Walking on the ceiling would definitely confuse the monsters.",
+                                     "Thanks, I\u0027ve been practicing putting one foot in front of the other.",
+                                     "That\u0027s called taking a micro-nap while moving.",
+                                     "Aiming for the stars, I respect it.",
+                                     "Means you\u0027re officially on standby mode.",
+                                     "Same, I was just following you like I knew the plan.",
+                                     "Don\u0027t mention it or I\u0027ll immediately mess up the rhythm."
+                                 ],
+               "dawn_break":  [
+                                  "Made it through another night!",
+                                  "Morning is finally here.",
+                                  "A brand new day begins."
+                              ],
+               "banter_step_3":  [
+                                     "Keep going, it was actually kind of catchy.",
+                                     "I volunteer to design the upside-down kitchen.",
+                                     "Truly inspiring stuff to watch.",
+                                     "Honestly, multitasking at its finest.",
+                                     "",
+                                     "",
+                                     "Three brains here and not a single thought between them.",
+                                     "Too late, already stumbling over my own feet."
+                                 ],
+               "reply_rare_ore":  [
+                                      "Nice find! Keep your eyes peeled for more!",
+                                      "Awesome, stash that safely!",
+                                      "Lucky spot, worth the effort!"
+                                  ],
+               "idle_chat":  [
+                                 "I just realized I\u0027ve been humming the same three notes for an hour.",
+                                 "One day we should build a house completely upside down.",
+                                 "Gotta say, your posture while walking is immaculate today.",
+                                 "I\u0027m pretty sure I just blinked for three full seconds.",
+                                 "I feel like today is the day I finally don\u0027t trip over flat ground.",
+                                 "My brain just played elevator music for no reason.",
+                                 "I came over here to do something super important, and now it\u0027s gone.",
+                                 "Notice how we accidentally started walking in complete sync."
+                             ]
            },
     "ru":  {
                "hunger":  [
@@ -408,16 +438,6 @@
                               "Я тут с голоду помираю.",
                               "Надо бы перекусить."
                           ],
-               "eat":  [
-                           "Вкуснятина.",
-                           "Объедение.",
-                           "Отлично зашло."
-                       ],
-               "hurt":  [
-                            "Агх!",
-                            "Ай.",
-                            "Проваливай, падаль!"
-                        ],
                "fall":  [
                             "Ай, мои ноги!",
                             "Хорошо, что в этом мире у меня нет костей... хотя все равно больно.",
@@ -438,20 +458,6 @@
                              "От этой магии одни проблемы.",
                              "Хватит магии!"
                          ],
-               "low_hp":  [
-                              "Угх, я здесь не сдохну...",
-                              "Я выживу.",
-                              "Это конец..."
-                          ],
-               "attack":  [
-                              "Назад!",
-                              "Просто продолжай бить.",
-                              "Получай."
-                          ],
-               "victory":  [
-                               "Поживу еще немного.",
-                               "Так, кто следующий?"
-                           ],
                "darkness":  [
                                 "Темно."
                             ],
@@ -468,11 +474,6 @@
                "dimension_end":  [
                                      "Холодная пустота вокруг... надо быть начеку."
                                  ],
-               "rare_ore":  [
-                                "Блестяшка!",
-                                "Вот за этим я сюда и пришел.",
-                                "Гляньте, что у нас тут."
-                            ],
                "poison":  [
                               "Что-то мне нехорошо...",
                               "Могло быть и хуже.",
@@ -486,34 +487,16 @@
                "warden_darkness":  [
                                        "Прислушайся."
                                    ],
-               "totem_used":  [
-                                  "НЕ СЕЙЧАС!",
-                                  "Не сегодня!",
-                                  "Я - БОГ!"
-                              ],
-               "totem_last":  [
-                                  "Этот - последний.",
-                                  "Соберись.",
-                                  "Запасных больше нет."
-                              ],
                "heat":  [
                             "Я теперь кактус, что ли?",
                             "Что-что?",
                             "Жара..."
                         ],
-               "drink":  [
-                             "Освежает!",
-                             "Вот это помогло.",
-                             "Пришел в норму."
-                         ],
                "thirst":  [
                               "Где моя вода...",
                               "Воды...",
                               "Горло будто сжалось."
                           ],
-               "weather_rain":  [
-                                    "Обожаю дождь."
-                                ],
                "weather_thunder":  [
                                        "От этого грома аж земля задрожала!"
                                    ],
@@ -522,11 +505,6 @@
                                "Вот так-то!",
                                "Вот это улов!"
                            ],
-               "boss_kill":  [
-                                 "Рад, что с этим покончено.",
-                                 "Скатертью дорога.",
-                                 "Лежать."
-                             ],
                "loot_chest":  [
                                   "Посмотрим...",
                                   "Глянем, что тут.",
@@ -559,104 +537,6 @@
                             "Погнали, приятель.",
                             "Это было не так уж сложно."
                         ],
-               "raid_start":  [
-                                  "Разбойники! Начался рейд на деревню!",
-                                  "Слышите горн? К бою, защищаем деревню!",
-                                  "Рейд! Не дайте им добраться до жителей!"
-                              ],
-               "raid_victory":  [
-                                    "Деревня спасена! Мы справились!",
-                                    "Это был последний. Герой деревни!",
-                                    "Скатертью дорога, разбойники!"
-                                ],
-               "raid_defeat":  [
-                                   "Нет... мы не смогли их защитить.",
-                                   "Они разгромили деревню...",
-                                   "Мы не удержали оборону."
-                               ],
-               "reply_raid_start":  [
-                                        "Не расслабляйся, отбросим их!",
-                                        "Я прикрою, держим оборону!",
-                                        "Ну, погнали!"
-                                    ],
-               "reply_raid_victory":  [
-                                          "Жаркий был бой, отличная работа!",
-                                          "Мы всё-таки удержали деревню!",
-                                          "Пора забирать награды!"
-                                      ],
-               "ally_death":  [
-                                  "Нет! Держись!",
-                                  "Я отомщу за тебя!",
-                                  "Не смей оставлять меня здесь одного!"
-                              ],
-               "ally_kill":  [
-                                 "Нет, что я наделал?! Прости!",
-                                 "Я не хотел! Прости меня!",
-                                 "Ох нет... это моя вина..."
-                             ],
-               "call_help":  [
-                                 "Помогите! Я тут влип!",
-                                 "Прикрой меня, я не вытяну!",
-                                 "Срочно нужна подмога!"
-                             ],
-               "reply_help":  [
-                                  "Держись, я уже бегу!",
-                                  "Не сдавайся, спешу на помощь!",
-                                  "Я рядом, только живи!"
-                              ],
-               "friendly_fire_attack":  [
-                                            "Ой, прости! Не хотел тебя задеть!",
-                                            "Мой косяк, берегись!",
-                                            "Прости, принял тебя за моба!"
-                                        ],
-               "friendly_fire_hurt":  [
-                                          "Эй, аккуратнее! Я свой!",
-                                          "Ай! Огонь по своим!",
-                                          "Осторожнее с оружием!"
-                                      ],
-               "handover_give":  [
-                                     "Держи, пригодится!",
-                                     "Лови! Тебе нужнее.",
-                                     "Вот, пользуйся на здоровье."
-                                 ],
-               "reply_handover":  [
-                                      "Спасибо, выручил!",
-                                      "Благодарю, напарник!",
-                                      "То, что нужно, спасибо!"
-                                  ],
-               "reply_hurt":  [
-                                  "Осторожнее там!",
-                                  "Ты в порядке?",
-                                  "Нужна помощь?"
-                              ],
-               "reply_low_hp":  [
-                                    "Отступи и подлечись!",
-                                    "Не рискуй, залечи раны!",
-                                    "Я прикрою, лечись!"
-                                ],
-               "reply_rare_ore":  [
-                                      "Отличная находка! Делись удачей!",
-                                      "Ого, оставь мне парочку!",
-                                      "Джекпот!"
-                                  ],
-               "reply_boss_kill":  [
-                                       "Чистая работа!",
-                                       "Это было мощно!",
-                                       "Мы всё-таки сделали это!"
-                                   ],
-               "reply_totem":  [
-                                   "На волоске!",
-                                   "Этот тотем спас тебе шкуру!",
-                                   "Осторожнее, запасных вечно не хватит!"
-                               ],
-               "solo_idle":  [
-                                 "Опять сам с собой разговариваю... ну хоть собеседник приятный.",
-                                 "Только я, моя кирка и гравий, который ждёт момента упасть мне на голову.",
-                                 "Надо бы навести порядок в сундуках. Сделаю ли я это? Вряд ли.",
-                                 "Заметка на будущее: брать с собой побольше факелов.",
-                                 "Красота вокруг... даже забываешь, что ночью тут везде скелеты.",
-                                 "Интересно, что там за следующим холмом."
-                             ],
                "raid_defeat_solo":  [
                                         "Нет... я не смог их защитить.",
                                         "В одиночку я не удержал оборону."
@@ -689,66 +569,6 @@
                                                  "Рад видеть тебя в целости и сохранности!",
                                                  "Ничто не сравнится со свежим воздухом Верхнего мира, да?"
                                              ],
-               "idle_chat":  [
-                                 "Стоп... мне показалось или сейчас что-то зашипело?",
-                                 "Клянусь, мы проходили мимо этого самого дуба десять минут назад.",
-                                 "Слушай, а у тебя тоже инвентарь на 90% забит булыжником?",
-                                 "Скажи честно, ты ведь понятия не имеешь, куда мы идём?",
-                                 "Тиховато здесь, тебе не кажется?",
-                                 "У тебя факелов хватит на следующую пещеру?",
-                                 "Думаешь, найдём тут что-нибудь стоящее?",
-                                 "Погоди секунду, ты это слышал?"
-                             ],
-               "banter_step_2":  [
-                                     "Не каркай, я только что броню починил!",
-                                     "Да нет же, у того дуба ветка на два пикселя левее была.",
-                                     "Выкинь ты этот булыжник, всё равно ни разу не пригодился!",
-                                     "Конечно имею! Нам... ну, примерно вон туда.",
-                                     "Даже слишком тихо — не расслабляйся.",
-                                     "Хватит с запасом, держись рядом.",
-                                     "Есть только один способ проверить.",
-                                     "Надеюсь, это просто летучие мыши..."
-                                 ],
-               "banter_step_3":  [
-                                     "Ладно-ладно, держись рядом, чтобы мне твой лут не собирать.",
-                                     "Если выйдем обратно на спавн, виноват будешь ты.",
-                                     "Эй, а вдруг срочно понадобится мост через лаву?!",
-                                     "Звучит максимально надёжно. Веди, Сусанин.",
-                                     "",
-                                     "",
-                                     "Тогда веди!",
-                                     "В любом случае держи щит наготове."
-                                 ],
-               "banter_step_4":  [
-                                     "По рукам. Смотри в оба.",
-                                     "Будем считать, что это был тактический крюк.",
-                                     "Ну тащи свои камни, раз такой запасливый.",
-                                     "С таким навигатором мы точно не пропадём.",
-                                     "",
-                                     "",
-                                     "",
-                                     ""
-                                 ],
-               "equip_item":  [
-                                  "Сидит отлично.",
-                                  "Теперь я защищён получше."
-                              ],
-               "anvil_use":  [
-                                 "Как новенькое.",
-                                 "На славу поработал на наковальне."
-                             ],
-               "craft_item":  [
-                                  "Сделано своими руками.",
-                                  "Это точно пригодится."
-                              ],
-               "biome_enter":  [
-                                   "Новая местность.",
-                                   "Посмотрим, что тут интересного."
-                               ],
-               "reply_equip_item":  [
-                                        "Отлично смотрится!",
-                                        "Хорошая экипировка."
-                                    ],
                "thought_weapon":  [
                                       "Острое и надёжное.",
                                       "Поможет отбиться от врагов.",
@@ -795,10 +615,250 @@
                                     "Надёжнее, когда кто-то прикрывает спину.",
                                     "Неплохо иметь союзника поблизости."
                                 ],
+               "reply_low_hp":  [
+                                    "Отходи мне за спину прямо сейчас!",
+                                    "В укрытие, срочно лечись!",
+                                    "Не рискуй, держись позади!"
+                                ],
+               "death":  [
+                             "Нет... только не так...",
+                             "Всё темнеет перед глазами...",
+                             "Не удержался..."
+                         ],
+               "boss_kill":  [
+                                 "Наконец-то! Вот это была битва!",
+                                 "Мы реально одолели его!",
+                                 "Было жарко, хорошо что выжили!",
+                                 "Победа за нами!"
+                             ],
+               "low_hp":  [
+                              "Я тут еле на ногах держусь!",
+                              "Ещё один удар, и мне конец!",
+                              "Нужно срочно подлечиться!",
+                              "Здоровье на критическом уровне!"
+                          ],
+               "reply_hurt":  [
+                                  "Отойди на секунду, я прикрою!",
+                                  "Двигайся, не давай себя зажать!",
+                                  "Следи за флангом!"
+                              ],
+               "victory":  [
+                               "Одной угрозой меньше.",
+                               "Пока вроде чисто.",
+                               "Справились без лишних проблем.",
+                               "Угроза устранена."
+                           ],
+               "respawn":  [
+                               "Снова на ногах.",
+                               "Ладно, вторая попытка. Соберись.",
+                               "Рад снова быть в строю."
+                           ],
+               "hurt":  [
+                            "Ай! Это было больно!",
+                            "Осторожно, меня зацепили!",
+                            "Получаю урон!",
+                            "Неожиданный удар!"
+                        ],
+               "totem_used":  [
+                                  "Ого, тотем только что спас мне жизнь!",
+                                  "Слишком близко! Хорошо, что был тотем!",
+                                  "Едва не попрощался с жизнью!"
+                              ],
+               "reply_boss_kill":  [
+                                       "Невероятный бой! Переведи дух!",
+                                       "Отлично сработались!",
+                                       "Хорошо, что всё позади!"
+                                   ],
+               "reply_totem":  [
+                                   "Осторожнее! Не испытывай судьбу!",
+                                   "На волоске! Будь внимательнее!",
+                                   "Хорошо, что ты подготовился!"
+                               ],
                "reply_totem_last":  [
-                                        "Это был твой последний тотем, играй осторожнее!",
-                                        "Тотемов больше нет — держись за моей спиной!",
-                                        "У тебя закончились тотемы, пора отступать!"
-                                    ]
+                                        "Держись за мной, больше никакого риска!",
+                                        "Играй осторожно, тотемов больше нет!",
+                                        "Давай отступим, пока не поздно!"
+                                    ],
+               "attack":  [
+                              "Ну, поехали!",
+                              "Получай!",
+                              "Отличный момент для удара!",
+                              "Иду в атаку!"
+                          ],
+               "totem_last":  [
+                                  "Это был мой самый последний тотем!",
+                                  "Больше без права на ошибку, тотемов нет!",
+                                  "Последний тотем сработал, пора играть аккуратно!"
+                              ],
+               "biome_enter":  [
+                                   "Новая местность впереди, будь начеку.",
+                                   "Интересное место мы нашли.",
+                                   "Посмотрим, что тут есть вокруг."
+                               ],
+               "night_fall":  [
+                                  "Солнце садится, смотри в оба.",
+                                  "Наступает ночь, сейчас станет жарко.",
+                                  "Темнеет, не расслабляемся."
+                              ],
+               "equip_item":  [
+                                  "С этим чувствую себя куда увереннее.",
+                                  "Теперь можно двигаться дальше.",
+                                  "Отличное пополнение снаряжения."
+                              ],
+               "craft_item":  [
+                                  "Готово, только что скрафтил.",
+                                  "Свежее с верстака, можно пользоваться.",
+                                  "Сделано своими руками."
+                              ],
+               "eat":  [
+                           "Перекусил, теперь можно идти дальше.",
+                           "После еды сразу стало лучше.",
+                           "Вовремя подкрепился."
+                       ],
+               "reply_equip_item":  [
+                                        "Выглядишь во всеоружии!",
+                                        "Хороший выбор, точно пригодится."
+                                    ],
+               "drink":  [
+                             "Освежает! То, что нужно.",
+                             "Отлично утолил жажду.",
+                             "Можно двигаться дальше."
+                         ],
+               "weather_rain":  [
+                                    "Похоже, начинается дождь.",
+                                    "Отлично, как раз дождя нам и не хватало.",
+                                    "В такой дождь видимость никакая."
+                                ],
+               "rare_ore":  [
+                                "Смотри, что удалось откопать!",
+                                "Удача! Нашёл редкую руду!",
+                                "Не зря сюда копал!"
+                            ],
+               "anvil_use":  [
+                                 "Теперь как новенькое.",
+                                 "Подчинил, можно снова в дело.",
+                                 "Ремонт того стоил."
+                             ],
+               "friendly_fire_attack":  [
+                                            "Ой, виноват! Осторожнее!",
+                                            "Прости, случайно задел!",
+                                            "Упс, не лезь под руку!"
+                                        ],
+               "raid_defeat":  [
+                                   "Мы не смогли их удержать...",
+                                   "Они задавили нас числом... оборона прорвана.",
+                                   "Этот набег оказался нам не по силам..."
+                               ],
+               "handover_give":  [
+                                     "Держи, тебе это пригодится.",
+                                     "Лови! Передаю тебе.",
+                                     "Вот, возьми, пригодится в деле."
+                                 ],
+               "reply_handover":  [
+                                      "Спасибо, очень выручил!",
+                                      "Поймал, благодарю!",
+                                      "От души, как раз кстати!"
+                                  ],
+               "solo_idle":  [
+                                 "Пока вокруг всё тихо.",
+                                 "Интересно, что ждёт там, за горизонтом.",
+                                 "Небольшая передышка, и можно идти дальше.",
+                                 "Шаг за шагом, двигаемся вперёд."
+                             ],
+               "reply_help":  [
+                                  "Держись, я уже бегу!",
+                                  "Потерпи, иду на помощь!",
+                                  "Не сдавайся, я почти рядом!"
+                              ],
+               "ally_death":  [
+                                  "Нет! Мы потеряли бойца!",
+                                  "Держись, я постараюсь прикрыть твои вещи!",
+                                  "Мы за тебя отомстим!"
+                              ],
+               "raid_start":  [
+                                  "Набег начинается! Готовьтесь к обороне!",
+                                  "Прозвучал рог, держим оборону!",
+                                  "Они идут, не сдаём позиции!"
+                              ],
+               "reply_raid_start":  [
+                                        "Готов! Отобьёмся!",
+                                        "По местам, не дадим им прорваться!",
+                                        "Пусть суются, мы готовы!"
+                                    ],
+               "call_help":  [
+                                 "Мне срочно нужно подкрепление!",
+                                 "Здесь не помешает помощь!",
+                                 "Выручайте, меня зажимают!"
+                             ],
+               "reply_raid_victory":  [
+                                          "Отличная командная работа!",
+                                          "Мы реально выдержали этот натиск!",
+                                          "Хороший бой, пора перевести дух!"
+                                      ],
+               "ally_kill":  [
+                                 "Чистая работа! Отличный удар!",
+                                 "Красиво снял, одним меньше!",
+                                 "Чётко сработано!"
+                             ],
+               "raid_victory":  [
+                                    "Набег отбит! Мы выстояли!",
+                                    "Это был последний, отличная защита!",
+                                    "Мы сделали это! Теперь тут безопасно!"
+                                ],
+               "friendly_fire_hurt":  [
+                                          "Эй! Смотри, куда бьёшь!",
+                                          "Ай! Я вообще-то на твоей стороне!",
+                                          "Аккуратнее, чуть не прибил!"
+                                      ],
+               "banter_step_4":  [
+                                     "Отлично, теперь эта мелодия застряла и у меня в голове.",
+                                     "Записывайте меня на тестирование гравитации.",
+                                     "Низковато мы тут планку задрали, да.",
+                                     "Только не шагни с обрыва во время подзарядки.",
+                                     "",
+                                     "",
+                                     "",
+                                     ""
+                                 ],
+               "banter_step_2":  [
+                                     "Так вот что это было за странное жужжание.",
+                                     "Ходить по потолку точно собьёт монстров с толку.",
+                                     "Спасибо, я тренировался ставить одну ногу перед другой.",
+                                     "Это называется микросон прямо на ходу.",
+                                     "Целишься прямо к звёздам, уважаю.",
+                                     "Значит, ты официально перешёл в режим ожидания.",
+                                     "Жиза, я просто шёл за тобой с видом, будто знаю план.",
+                                     "Не говори вслух, а то я сразу собьюсь с ритма."
+                                 ],
+               "dawn_break":  [
+                                  "Пережили ещё одну ночь!",
+                                  "Наконец-то наступило утро.",
+                                  "Начинается новый день."
+                              ],
+               "banter_step_3":  [
+                                     "Продолжай, на самом деле даже заедает.",
+                                     "Я вызываюсь проектировать перевёрнутую кухню.",
+                                     "По-настоящему вдохновляющее зрелище.",
+                                     "Честно, многозадачность высшего уровня.",
+                                     "",
+                                     "",
+                                     "Три мозга на месте и ни одной мысли на всех.",
+                                     "Поздно, я уже запутался в собственных ногах."
+                                 ],
+               "reply_rare_ore":  [
+                                      "Отличная находка! Смотри, вдруг рядом есть ещё!",
+                                      "Круто, убери в надёжное место!",
+                                      "Отличный улов, не зря старался!"
+                                  ],
+               "idle_chat":  [
+                                 "Я только что понял, что уже час мычу себе под нос одни и те же три ноты.",
+                                 "Однажды нам надо построить дом полностью вверх ногами.",
+                                 "Должен сказать, осанка на ходу у тебя сегодня безупречная.",
+                                 "Я почти уверен, что только что моргнул на целых три секунды.",
+                                 "Чувствую, сегодня тот самый день, когда я не споткнусь на ровном месте.",
+                                 "У меня в голове только что ни с того ни с сего заиграла музыка из лифта.",
+                                 "Я пришёл сюда сделать что-то суперважное, и всё вылетело из головы.",
+                                 "Зацените, мы случайно начали шагать идеально в ногу."
+                             ]
            }
 }
