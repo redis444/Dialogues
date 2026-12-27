@@ -73,11 +73,17 @@ import java.util.concurrent.TimeUnit;
 public class ServerDialogueHandler {
     private static volatile int lastObservedTick = -1;
     private static volatile long lastTickAdvanceMs = 0L;
+    private static volatile boolean wasPublished = false;
+    private static volatile long lanGraceUntilMs = 0L;
     private static final Map<UUID, Long> LAST_CHECKED_POS = new ConcurrentHashMap<>();
     private static final Map<UUID, java.util.Deque<ResourceLocation>> RECENT_BIOMES = new ConcurrentHashMap<>();
 
     private static boolean isServerPaused(MinecraftServer server) {
         if (server == null || !server.isRunning()) return true;
+        if (server.isPublished() && !wasPublished) {
+            wasPublished = true;
+            lanGraceUntilMs = System.currentTimeMillis() + 20000L;
+        }
         if (server.isDedicatedServer() || server.isPublished()) return false;
         int curTick = server.getTickCount();
         long now = System.currentTimeMillis();
@@ -950,7 +956,7 @@ public class ServerDialogueHandler {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         scheduleOnServerThread(server, 1000L, () -> {
             if (!server.isRunning() || serverSessionId != session) return;
-            if (isServerPaused(server)) { scheduleBanterLoop(server, session); return; }
+            if (isServerPaused(server) || System.currentTimeMillis() < lanGraceUntilMs) { scheduleBanterLoop(server, session); return; }
             for (ServerLevel level : server.getAllLevels()) {
                 List<ServerPlayer> players = level.players();
                 if (players.isEmpty()) continue;
@@ -1161,7 +1167,7 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
-    public static void onServerStopping(ServerStoppingEvent event) { serverSessionId++;
+    public static void onServerStopping(ServerStoppingEvent event) { serverSessionId++; wasPublished = false; lanGraceUntilMs = 0L;
         playerCooldowns.clear();
         playerProfiles.clear();
         playerCustomSounds.clear();
