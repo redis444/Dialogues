@@ -29,7 +29,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         Map.entry("hurt", "reply_hurt"), Map.entry("low_hp", "reply_low_hp"), Map.entry("call_help", "reply_help"),
         Map.entry("rare_ore", "reply_rare_ore"), Map.entry("boss_kill", "reply_boss_kill"),
         Map.entry("totem_used", "reply_totem"), Map.entry("totem_last", "reply_totem_last"),
-        Map.entry("reply_handover"), Map.entry("attack_passive", "reply_attack_passive"),
+        Map.entry("handover_give", "reply_handover"), Map.entry("attack_passive", "reply_attack_passive"),
         Map.entry("dimension_overworld", "reply_dimension_overworld"), Map.entry("raid_start", "reply_raid_start"),
         Map.entry("raid_victory", "reply_raid_victory"), Map.entry("equip_item", "reply_equip_item")
     );
