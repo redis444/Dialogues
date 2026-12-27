@@ -45,7 +45,6 @@ public class WorldDialogueRenderer {
     private static final Matrix4f combinedMatrix = new Matrix4f();
 
     private static long lastItemNameRenderMs = 0L;
-    private static final net.minecraft.world.item.ItemStack BARRIER_ICON = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BARRIER);
     private static float thoughtScreenX = 0f, thoughtScreenY = 0f;
     private static boolean hasThoughtTarget = false;
     private static boolean hasActiveProjections = false;
@@ -110,6 +109,7 @@ public class WorldDialogueRenderer {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         hasActiveProjections = false;
+        if (projectedPositions.size() > 64) projectedPositions.clear();
         if (!projectedPositions.isEmpty()) {
             for (MutablePos mp : projectedPositions.values()) mp.active = false;
         }
@@ -220,25 +220,18 @@ public class WorldDialogueRenderer {
             net.minecraft.world.entity.Entity looked = ClientThoughtsHandler.getLookedAtEntity(mc);
             if (looked != null) {
                 boolean allowed = ClientThoughtsHandler.canUseThoughts(mc);
-                net.minecraft.network.chat.Component label = ClientThoughtsHandler.getCachedHintComponent(true);
+                net.minecraft.network.chat.Component label = ClientThoughtsHandler.getCachedHintComponent(allowed);
                 int textW = font.width(label);
                 float tScale = cachedScale;
                 float baseY = thoughtScreenY;
                 if (looked instanceof net.minecraft.world.entity.player.Player && ClientDialogueHandler.hasActiveDialogue(looked.getUUID())) {
                     baseY -= 18.0f * tScale;
                 }
-                int tx = -(textW / 2) + (allowed ? 0 : 7);
+                int tx = -(textW / 2);
                 int ty = -4;
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().translate(thoughtScreenX, baseY, 0.0f);
                 if (tScale != 1.0f) guiGraphics.pose().scale(tScale, tScale, 1.0f);
-                if (!allowed) {
-                    guiGraphics.pose().pushPose();
-                    guiGraphics.pose().translate(tx - 13, ty - 2, 0.0f);
-                    guiGraphics.pose().scale(0.65f, 0.65f, 1.0f);
-                    guiGraphics.renderItem(BARRIER_ICON, 0, 0);
-                    guiGraphics.pose().popPose();
-                }
                 guiGraphics.drawString(font, label, tx, ty, allowed ? 0xFFE8E8E8 : 0xFF888888, true);
                 guiGraphics.pose().popPose();
             }

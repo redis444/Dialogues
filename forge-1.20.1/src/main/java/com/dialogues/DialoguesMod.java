@@ -59,8 +59,7 @@ public class DialoguesMod {
                         if (oldOres instanceof java.util.List<?> list) {
                             java.util.List<String> migrated = new java.util.ArrayList<>();
                             for (Object o : list) if (o instanceof String s && !s.isBlank()) migrated.add(s);
-                            if (!migrated.isEmpty()) DialoguesConfig.COMMON.valuableOres.set(migrated);
-                        }
+                            }
                         cfg.remove("general.oreBlocks");
                     }
                 }
@@ -69,7 +68,6 @@ public class DialoguesMod {
             if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds();
         } else if (spec == DialoguesConfig.CLIENT_SPEC) {
             DialoguesConfig.CLIENT.refreshCaches();
-            PhraseManager.syncFromConfig();
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
                 WorldDialogueRenderer.refreshRenderCache();
                 ClientDialogueHandler.syncVoiceToServer();
@@ -88,17 +86,7 @@ public class DialoguesMod {
                     java.nio.file.Files.writeString(newFile, content, java.nio.charset.StandardCharsets.UTF_8); java.nio.file.Files.deleteIfExists(oldFile);
                 }
             }
-            java.nio.file.Path commonToml = cfgDir.resolve("dialogues-common.toml");
-            if (java.nio.file.Files.isRegularFile(commonToml)) {
-                String cText = java.nio.file.Files.readString(commonToml, java.nio.charset.StandardCharsets.UTF_8);
-                String updated = cText
-                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)2(?:\\.0+)?\\s*$", "$1\"TWO\"")
-                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)3(?:\\.0+)?\\s*$", "$1\"THREE\"")
-                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)4(?:\\.0+)?\\s*$", "$1\"FOUR\"");
-                if (!updated.equals(cText)) {
-                    java.nio.file.Files.writeString(commonToml, updated, java.nio.charset.StandardCharsets.UTF_8);
-                }
-            }
+
             java.nio.file.Path oldSounds = cfgDir.resolve("roselogues").resolve("sounds");
             java.nio.file.Path newSounds = cfgDir.resolve("dialogues").resolve("sounds");
             if (java.nio.file.Files.isDirectory(oldSounds)) {

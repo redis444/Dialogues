@@ -63,9 +63,8 @@ public class ClientThoughtsHandler {
         }
     }
 
-    public static void markCombat() {
-        lastCombatActionMs = System.currentTimeMillis();
-    }
+    public static void markCombat() { lastCombatActionMs = System.currentTimeMillis(); }
+    public static void resetState() { lastCombatActionMs = 0L; lastRequestMs = 0L; lastDangerCheckMs = 0L; cachedHostileNear = false; }
 
     private static long lastDangerCheckMs = 0L;
     private static boolean cachedHostileNear = false;
@@ -89,9 +88,10 @@ public class ClientThoughtsHandler {
         return !cachedHostileNear;
     }
 
-    public static Entity getLookedAtEntity(Minecraft mc) {
+    public static Entity getLookedAtEntity(Minecraft mc) { return getLookedAtEntity(mc, false); }
+    public static Entity getLookedAtEntity(Minecraft mc, boolean forcePick) {
         if (mc == null || mc.player == null) return null;
-        if (mc.hitResult == null && mc.gameRenderer != null) mc.gameRenderer.pick(1.0F);
+        if ((forcePick || mc.hitResult == null) && mc.gameRenderer != null) mc.gameRenderer.pick(1.0F);
         if (!(mc.hitResult instanceof EntityHitResult ehr)) return null;
         Entity target = ehr.getEntity();
         if (target == null || !target.isAlive() || target == mc.player) return null;
@@ -125,8 +125,9 @@ public class ClientThoughtsHandler {
 
     private static boolean tryInspectWorldEntity(Minecraft mc) {
         if (mc == null || mc.screen != null) return false;
-        Entity target = getLookedAtEntity(mc);
-        if (target == null || !canUseThoughts(mc)) return false;
+        Entity target = getLookedAtEntity(mc, true);
+        if (target == null) return false;
+        if (!canUseThoughts(mc)) return !mc.player.isCreative() && !mc.player.isSpectator();
         ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
         UUID ally = (target instanceof Player p) ? p.getUUID() : null;
         sendThought(classifyEntity(target), id, ally);

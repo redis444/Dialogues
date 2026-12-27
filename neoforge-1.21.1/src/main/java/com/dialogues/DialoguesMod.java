@@ -37,17 +37,7 @@ public class DialoguesMod {
                     Files.deleteIfExists(oldFile);
                 }
             }
-            Path commonToml = cfgDir.resolve("dialogues-common.toml");
-            if (Files.isRegularFile(commonToml)) {
-                String cText = Files.readString(commonToml, StandardCharsets.UTF_8);
-                String updated = cText
-                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)2(?:\\.0+)?\\s*$", "$1\"TWO\"")
-                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)3(?:\\.0+)?\\s*$", "$1\"THREE\"")
-                        .replaceAll("(?m)^(\\s*maxBanterTurns\\s*=\\s*)4(?:\\.0+)?\\s*$", "$1\"FOUR\"");
-                if (!updated.equals(cText)) {
-                    Files.writeString(commonToml, updated, StandardCharsets.UTF_8);
-                }
-            }
+
             Path oldSounds = cfgDir.resolve("roselogues").resolve("sounds");
             Path newSounds = cfgDir.resolve("dialogues").resolve("sounds");
             if (Files.isDirectory(oldSounds)) {
@@ -102,8 +92,7 @@ public class DialoguesMod {
                     if (oldOres instanceof List<?> list) {
                         List<String> migrated = new ArrayList<>();
                         for (Object o : list) if (o instanceof String s && !s.isBlank()) migrated.add(s);
-                        if (!migrated.isEmpty()) DialoguesConfig.COMMON.valuableOres.set(migrated);
-                    }
+                        }
                     cfg.remove("general.oreBlocks");
                 }
             } catch (Throwable ignored) {}
@@ -111,7 +100,6 @@ public class DialoguesMod {
             if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds();
         } else if (spec == DialoguesConfig.CLIENT_SPEC) {
             DialoguesConfig.CLIENT.refreshCaches();
-            PhraseManager.syncFromConfig();
             if (FMLEnvironment.dist == Dist.CLIENT) {
                 WorldDialogueRenderer.refreshRenderCache();
                 ClientDialogueHandler.syncVoiceToServer();

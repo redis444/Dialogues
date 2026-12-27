@@ -136,6 +136,11 @@ public class CustomVoiceSoundManager {
             REMOTE_PLAYER_OGG.remove(playerId);
             invalidateKey("remote:" + playerId);
         } else {
+            if (REMOTE_PLAYER_OGG.size() >= 32 && !REMOTE_PLAYER_OGG.containsKey(playerId)) {
+                var first = REMOTE_PLAYER_OGG.keySet().iterator().next();
+                REMOTE_PLAYER_OGG.remove(first);
+                invalidateKey("remote:" + first);
+            }
             REMOTE_PLAYER_OGG.put(playerId, oggBytes);
             invalidateKey("remote:" + playerId);
         }
