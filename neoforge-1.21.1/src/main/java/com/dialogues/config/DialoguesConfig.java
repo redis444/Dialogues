@@ -95,7 +95,7 @@ public class DialoguesConfig {
         CLIENT_SPEC = clientBuilder.build();
     }
     public static class Common {
-        public final ModConfigSpec.DoubleValue hearRadius;
+        public final ModConfigSpec.IntValue hearRadius;
         public final ModConfigSpec.IntValue globalCombatCooldownMs;
         public final ModConfigSpec.IntValue globalPeaceCooldownMs;
         public final ModConfigSpec.IntValue globalReplyCooldownMs;
@@ -116,7 +116,7 @@ public class DialoguesConfig {
 
         public Common(ModConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
-            hearRadius = builder.translation("dialogues.config.hearRadius").defineInRange("hearRadius", 24.0, 1.0, 64.0);
+            hearRadius = builder.translation("dialogues.config.hearRadius").defineInRange("hearRadius", 24, 1, 64);
             globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12000, 0, 120000);
             globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28000, 0, 120000);
             globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);

@@ -18,6 +18,7 @@ public class PhraseManager {
     private static final int MAX_LEN = 128, MAX_CAT = 64;
     static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> customOverrides = Map.of();
+    private static volatile Map<String, Map<String, List<String>>> draftOverrides = null;
     private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
 
     private static List<String> sanitize(List<? extends String> raw) {
@@ -68,10 +69,15 @@ public class PhraseManager {
                 customOverrides = parseMap(GSON.fromJson(Files.readString(p, StandardCharsets.UTF_8), t));
             } catch (Exception e) { customOverrides = Map.of(); }
         } else customOverrides = Map.of();
+        draftOverrides = null;
+        rebuildActive();
+    }
+    private static void rebuildActive() {
+        var src = (draftOverrides != null) ? draftOverrides : customOverrides;
         Map<String, Map<String, List<String>>> next = new HashMap<>();
         for (String l : Set.of("en", "ru")) {
             Map<String, List<String>> m = new HashMap<>(defaultPhrases.getOrDefault(l, Map.of()));
-            m.putAll(customOverrides.getOrDefault(l, Map.of()));
+            m.putAll(src.getOrDefault(l, Map.of()));
             next.put(l, Collections.unmodifiableMap(m));
         }
         activePhrases = Collections.unmodifiableMap(next);
@@ -100,21 +106,10 @@ public class PhraseManager {
         saveCat(lang, cat, list.equals(def) ? List.of() : list);
     }
 
-    private static void saveCat(String lang, String cat, List<String> list) {
-        Map<String, Map<String, List<String>>> mut = new HashMap<>();
-        for (var e : customOverrides.entrySet()) mut.put(e.getKey(), new HashMap<>(e.getValue()));
-        if (list.isEmpty()) {
-            var lm = mut.get(lang);
-            if (lm != null) { lm.remove(cat); if (lm.isEmpty()) mut.remove(lang); }
-        } else mut.computeIfAbsent(lang, k -> new HashMap<>()).put(cat, list);
-        customOverrides = parseMap(mut);
-        try {
-            Path p = customFile();
-            if (customOverrides.isEmpty()) Files.deleteIfExists(p);
-            else { Files.createDirectories(p.getParent()); Files.writeString(p, GSON.toJson(customOverrides), StandardCharsets.UTF_8); }
-        } catch (Exception ignored) {}
-        loadCustomOverrides();
-    }
+    public static synchronized boolean hasDirtyDraft() { return draftOverrides != null && !draftOverrides.equals(customOverrides); }
+    public static synchronized void commitDraft() { if (draftOverrides == null) return; customOverrides = draftOverrides; draftOverrides = null; try { Path p = customFile(); if (customOverrides.isEmpty()) Files.deleteIfExists(p); else { Files.createDirectories(p.getParent()); Files.writeString(p, GSON.toJson(customOverrides), StandardCharsets.UTF_8); } } catch (Exception ignored) {} rebuildActive(); }
+    public static synchronized void discardDraft() { if (draftOverrides != null) { draftOverrides = null; rebuildActive(); } }
+    private static void saveCat(String lang, String cat, List<String> list) { var base = (draftOverrides != null) ? draftOverrides : customOverrides; Map<String, Map<String, List<String>>> mut = new HashMap<>(); for (var e : base.entrySet()) mut.put(e.getKey(), new HashMap<>(e.getValue())); if (list.isEmpty()) { var lm = mut.get(lang); if (lm != null) { lm.remove(cat); if (lm.isEmpty()) mut.remove(lang); } } else mut.computeIfAbsent(lang, k -> new HashMap<>()).put(cat, list); draftOverrides = parseMap(mut); rebuildActive(); }
 
     public static String pickPhrase(String lang, String cat, String pers, ResourceLocation targetId, int seed) {
         if (targetId != null) {

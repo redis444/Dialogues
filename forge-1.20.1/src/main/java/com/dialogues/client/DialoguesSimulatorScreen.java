@@ -70,6 +70,9 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     @Override protected void onCycleDialogueLine(int idx, int dir) { if (!"idle_chat".equals(currentTrigger())) lineSeeds[Math.min(3, idx)] += dir; }
     @Override protected void onEditDialogueLine(int idx, String text) { PhraseManager.setCustomPhrase(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), keyForLine(idx), seedForLine(idx), text); }
     @Override protected void onResetDialogueLine(int idx) { PhraseManager.resetCustomPhrase(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), keyForLine(idx), seedForLine(idx)); }
+    @Override protected boolean hasDirtyDialogueLines() { return PhraseManager.hasDirtyDraft(); }
+    @Override protected void onSaveDialogueLines() { PhraseManager.commitDraft(); }
+    @Override protected void onDiscardDialogueLines() { PhraseManager.discardDraft(); }
 
     @Override protected void onCycleVoice(int slot, int dir) {
         List<String> voices = getVoiceOptions();
