@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 
 public class DialoguesConfig {
     public static final ForgeConfigSpec COMMON_SPEC;
@@ -21,9 +20,7 @@ public class DialoguesConfig {
     public static final ForgeConfigSpec CLIENT_SPEC;
     public static final Client CLIENT;
 
-    public enum LanguageMode { AUTO, EN, RU }
     public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS }
-    public enum Personality { DEFAULT, OPTIMIST, CYNIC, CAUTIOUS, RECKLESS }
     public enum BanterTurns {
         TWO(2), THREE(3), FOUR(4);
         public final int count;
@@ -52,7 +49,7 @@ public class DialoguesConfig {
     }
 
     public static final Map<String, String> MOD_REQUIRED_TRIGGERS = Map.of(
-            "thirst", "thirst", "heat", "cold_sweat", "cool_down", "cold_sweat",
+            "thirst", "thirst", "drink", "thirst", "heat", "cold_sweat", "cool_down", "cold_sweat",
             "scuba_dive", "scuba_gear", "handover_give", "handoveryouritems",
             "reply_handover", "handoveryouritems", "vial_revive", "vialofrevival", "vial_miss", "vialofrevival"
     );
@@ -115,7 +112,6 @@ public class DialoguesConfig {
         public final Map<String, ForgeConfigSpec.BooleanValue> triggerEnabled = new HashMap<>();
         public final Map<String, ForgeConfigSpec.DoubleValue> triggerChances = new HashMap<>();
         public final Map<String, ForgeConfigSpec.IntValue> triggerCooldowns = new HashMap<>();
-
         private volatile Set<String> cachedValuableOres = Set.of();
         private volatile Set<String> cachedBossEntities = Set.of();
 
@@ -132,45 +128,34 @@ public class DialoguesConfig {
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
             allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false);
-            valuableOres = builder.translation("dialogues.config.valuableOres").defineListAllowEmpty("valuableOres",
-                    List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"),
-                    o -> o instanceof String);
-            bossEntities = builder.translation("dialogues.config.bossEntities").defineListAllowEmpty("bossEntities",
-                    List.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"),
-                    o -> o instanceof String);
+            valuableOres = builder.translation("dialogues.config.valuableOres").defineListAllowEmpty("valuableOres", List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"), o -> o instanceof String);
+            bossEntities = builder.translation("dialogues.config.bossEntities").defineListAllowEmpty("bossEntities", List.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"), o -> o instanceof String);
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_enabled").push("trigger_enabled");
-            for (String key : ACTIVE_TRIGGERS) {
-                triggerEnabled.put(key, builder.translation("dialogues.config.trigger." + key).define(key, true));
-            }
+            for (String key : ACTIVE_TRIGGERS) triggerEnabled.put(key, builder.translation("dialogues.config.trigger." + key).define(key, true));
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_chances").push("trigger_chances");
             for (String key : ACTIVE_TRIGGERS) {
-                double defChance = switch (key) {
-                    case "solo_idle" -> 0.06;
-                    case "idle_chat" -> 0.12;
-                    case "eat" -> 0.45;
+                double def = switch (key) {
+                    case "solo_idle" -> 0.06; case "idle_chat" -> 0.12; case "eat" -> 0.45;
                     case "drink", "fall", "biome_enter", "craft_item", "equip_item", "anvil_use" -> 0.28;
                     case "hurt", "attack", "attack_passive", "victory" -> 0.22;
-                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.35;
-                    default -> 0.55;
+                    case "loot_chest", "rare_ore", "fishing", "tame" -> 0.35; default -> 0.55;
                 };
-                triggerChances.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, defChance, 0.0, 1.0));
+                triggerChances.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, def, 0.0, 1.0));
             }
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
             for (String key : ACTIVE_TRIGGERS) {
-                int defCd = switch (key) {
-                    case "solo_idle" -> 180000;
-                    case "idle_chat" -> 150000;
+                int def = switch (key) {
+                    case "solo_idle" -> 180000; case "idle_chat" -> 150000;
                     case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
-                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30000;
-                    default -> 60000;
+                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30000; default -> 60000;
                 };
-                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, defCd, 0, 300000));
+                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, def, 0, 300000));
             }
             builder.pop();
         }
@@ -179,75 +164,26 @@ public class DialoguesConfig {
             Set<String> ores = new HashSet<>();
             for (String s : valuableOres.get()) if (s != null && !s.isBlank()) ores.add(s.trim().toLowerCase(Locale.ROOT));
             cachedValuableOres = Collections.unmodifiableSet(ores);
-
             Set<String> bosses = new HashSet<>();
             for (String s : bossEntities.get()) if (s != null && !s.isBlank()) bosses.add(s.trim().toLowerCase(Locale.ROOT));
             cachedBossEntities = Collections.unmodifiableSet(bosses);
         }
-
-        public boolean isTriggerEnabled(String key) {
-            ForgeConfigSpec.BooleanValue v = triggerEnabled.get(key);
-            return v != null && v.get();
-        }
-
-        public double getChance(String key) {
-            ForgeConfigSpec.DoubleValue v = triggerChances.get(key);
-            return v != null ? safeDouble(v, 1.0) : 1.0;
-        }
-
-        public long getCooldownMs(String key) {
-            ForgeConfigSpec.IntValue v = triggerCooldowns.get(key);
-            return v != null ? safeInt(v, 15000) : 15000L;
-        }
-
-        public boolean isValuableOre(ResourceLocation id) {
-            if (id == null) return false;
-            if (cachedValuableOres.size() != valuableOres.get().size()) refreshCaches();
-            return cachedValuableOres.contains(id.toString().toLowerCase(Locale.ROOT));
-        }
-
-        public boolean isBossEntity(ResourceLocation id) {
-            if (id == null) return false;
-            if (cachedBossEntities.size() != bossEntities.get().size()) refreshCaches();
-            return cachedBossEntities.contains(id.toString().toLowerCase(Locale.ROOT));
-        }
+        public boolean isTriggerEnabled(String key) { var v = triggerEnabled.get(key); return v != null && v.get(); }
+        public double getChance(String key) { var v = triggerChances.get(key); return v != null ? safeDouble(v, 1.0) : 1.0; }
+        public long getCooldownMs(String key) { var v = triggerCooldowns.get(key); return v != null ? safeInt(v, 15000) : 15000L; }
+        public boolean isValuableOre(ResourceLocation id) { if (id == null) return false; if (cachedValuableOres.size() != valuableOres.get().size()) refreshCaches(); return cachedValuableOres.contains(id.toString().toLowerCase(Locale.ROOT)); }
+        public boolean isBossEntity(ResourceLocation id) { if (id == null) return false; if (cachedBossEntities.size() != bossEntities.get().size()) refreshCaches(); return cachedBossEntities.contains(id.toString().toLowerCase(Locale.ROOT)); }
     }
+
     public static class Client {
         public static final boolean TEXT_ANIMATOR_LOADED = ModList.get().isLoaded("textanimator");
-
-        public final ForgeConfigSpec.BooleanValue enableInSingleplayer;
-        public final ForgeConfigSpec.BooleanValue enableInMultiplayer;
-        public final ForgeConfigSpec.EnumValue<LanguageMode> languageMode;
-        public final ForgeConfigSpec.EnumValue<Personality> personality;
-
+        public final ForgeConfigSpec.BooleanValue enableInSingleplayer, enableInMultiplayer, allowNetworkCustomVoices, enableWorldSubtitles;
         public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
-        public final ForgeConfigSpec.BooleanValue allowNetworkCustomVoices;
-        public final ForgeConfigSpec.DoubleValue voicePitch;
-        public final ForgeConfigSpec.DoubleValue voiceVolume;
-        public final ForgeConfigSpec.IntValue typingSpeedTicks;
-        public final ForgeConfigSpec.IntValue soundEveryNChars;
-
-        public final ForgeConfigSpec.IntValue stayDurationTicks;
+        public final ForgeConfigSpec.DoubleValue voicePitch, voiceVolume, worldSubtitleHeight, worldSubtitleScale;
+        public final ForgeConfigSpec.IntValue typingSpeedTicks, soundEveryNChars, stayDurationTicks, worldSubtitleDistance, ownSubtitleOffsetY;
         public final ForgeConfigSpec.ConfigValue<String> subtitleColor;
         public final ForgeConfigSpec.EnumValue<TextAnimationType> textAnimation;
-        public final ForgeConfigSpec.BooleanValue enableWorldSubtitles;
-        public final ForgeConfigSpec.DoubleValue worldSubtitleHeight;
-        public final ForgeConfigSpec.DoubleValue worldSubtitleScale;
-        public final ForgeConfigSpec.IntValue worldSubtitleDistance;
-        public final ForgeConfigSpec.IntValue ownSubtitleOffsetY;
-
-                public final ForgeConfigSpec.ConfigValue<List<? extends String>> customBiomePhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customEquipPhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customCraftPhrases;
-public final ForgeConfigSpec.ConfigValue<List<? extends String>> customOrePhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customKillPhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customHurtByPhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customPassiveAttackPhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customThoughtEntityPhrases;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customThoughtItemPhrases;
-
-        public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesEn = new HashMap<>();
-        public final Map<String, ForgeConfigSpec.ConfigValue<List<? extends String>>> phrasesRu = new HashMap<>();
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customBiomePhrases, customEquipPhrases, customCraftPhrases, customOrePhrases, customKillPhrases, customHurtByPhrases, customPassiveAttackPhrases, customThoughtEntityPhrases, customThoughtItemPhrases;
 
         private volatile int cachedRgb = 0xFFFFFF;
                 private volatile Map<String, List<String>> cachedBiomeMap = Map.of();
@@ -264,8 +200,6 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
             builder.translation("dialogues.config.category.general").push("general");
             enableInSingleplayer = builder.translation("dialogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
             enableInMultiplayer = builder.translation("dialogues.config.enableInMultiplayer").define("enableInMultiplayer", true);
-            languageMode = builder.translation("dialogues.config.languageMode").defineEnum("languageMode", LanguageMode.AUTO);
-            personality = builder.translation("dialogues.config.personality").defineEnum("personality", Personality.DEFAULT);
             builder.pop();
 
             builder.translation("dialogues.config.category.voice").push("voice");
@@ -298,23 +232,6 @@ customOrePhrases = builder.translation("dialogues.config.customOrePhrases").defi
             customPassiveAttackPhrases = builder.translation("dialogues.config.customPassiveAttackPhrases").defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
             customThoughtEntityPhrases = builder.translation("dialogues.config.customThoughtEntityPhrases").defineListAllowEmpty("customThoughtEntityPhrases", List.of(), o -> o instanceof String);
             customThoughtItemPhrases = builder.translation("dialogues.config.customThoughtItemPhrases").defineListAllowEmpty("customThoughtItemPhrases", List.of(), o -> o instanceof String);
-            builder.pop();
-            Set<String> allKeys = new TreeSet<>(PhraseManager.defaultPhrases.getOrDefault("en", Map.of()).keySet());
-            allKeys.addAll(PhraseManager.defaultPhrases.getOrDefault("ru", Map.of()).keySet());
-            allKeys.removeIf(Client::isFilteredOutByMissingMod);
-
-            builder.translation("dialogues.config.category.phrases_en").push("phrases_en");
-            for (String key : allKeys) {
-                var b = builder.translation("dialogues.config.trigger." + key);
-                phrasesEn.put(key, b.defineListAllowEmpty(key, PhraseManager.getDefaultList("en", key), o -> o instanceof String));
-            }
-            builder.pop();
-
-            builder.translation("dialogues.config.category.phrases_ru").push("phrases_ru");
-            for (String key : allKeys) {
-                var b = builder.translation("dialogues.config.trigger." + key);
-                phrasesRu.put(key, b.defineListAllowEmpty(key, PhraseManager.getDefaultList("ru", key), o -> o instanceof String));
-            }
             builder.pop();
         }
 
@@ -360,7 +277,6 @@ cachedOreMap = parseCustomMap(customOrePhrases.get());
             cachedPassiveMap = parseCustomMap(customPassiveAttackPhrases.get());
             cachedThoughtEntityMap = parseCustomMap(customThoughtEntityPhrases.get());
             cachedThoughtItemMap = parseCustomMap(customThoughtItemPhrases.get());
-            PhraseManager.syncFromConfig();
         }
 
         private static Map<String, List<String>> parseCustomMap(List<? extends String> rawList) {

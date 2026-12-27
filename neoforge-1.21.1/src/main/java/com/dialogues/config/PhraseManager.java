@@ -1,141 +1,138 @@
 package com.dialogues.config;
 
-import com.google.gson.Gson;
+import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
-
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.nio.file.*;
+import java.util.*;
 
 public class PhraseManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int MAX_PHRASE_LENGTH = 256;
-    private static final int MAX_PHRASES_PER_CATEGORY = 64;
-
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final int MAX_LEN = 256, MAX_CAT = 64;
     static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
-    private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of(); private static long lastPhraseSyncMs = 0L;
+    private static volatile Map<String, Map<String, List<String>>> customOverrides = Map.of();
+    private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
 
-    private static List<String> sanitizeList(List<? extends String> raw) {
-        if (raw == null || raw.isEmpty()) return Collections.emptyList();
-        List<String> clean = new ArrayList<>();
+    private static List<String> sanitize(List<? extends String> raw) {
+        if (raw == null || raw.isEmpty()) return List.of();
+        List<String> out = new ArrayList<>();
         for (String s : raw) {
             if (s == null) continue;
-            String trimmed = s.trim();
-            if (trimmed.isEmpty()) continue;
-            if (trimmed.length() > MAX_PHRASE_LENGTH) {
-                trimmed = trimmed.substring(0, MAX_PHRASE_LENGTH);
-            }
-            clean.add(trimmed);
-            if (clean.size() >= MAX_PHRASES_PER_CATEGORY) break;
+            String tr = s.trim();
+            if (tr.isEmpty()) continue;
+            out.add(tr.length() > MAX_LEN ? tr.substring(0, MAX_LEN) : tr);
+            if (out.size() >= MAX_CAT) break;
         }
-        return Collections.unmodifiableList(clean);
+        return Collections.unmodifiableList(out);
     }
 
-    private static Map<String, Map<String, List<String>>> loadJsonResource(String path) {
-        try (InputStream is = PhraseManager.class.getResourceAsStream(path)) {
-            if (is == null) return Map.of();
-            InputStreamReader reader = new InputStreamReader(is, StandardCharsets.UTF_8);
-            Type type = new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType();
-            Map<String, Map<String, List<String>>> parsed = new Gson().fromJson(reader, type);
-            if (parsed == null || parsed.isEmpty()) return Map.of();
-
-            Map<String, Map<String, List<String>>> sanitizedMap = new HashMap<>();
-            for (var langEntry : parsed.entrySet()) {
-                Map<String, List<String>> catMap = new HashMap<>();
-                if (langEntry.getValue() != null) {
-                    for (var catEntry : langEntry.getValue().entrySet()) {
-                        catMap.put(catEntry.getKey(), sanitizeList(catEntry.getValue()));
-                    }
-                }
-                sanitizedMap.put(langEntry.getKey(), Collections.unmodifiableMap(catMap));
+    private static Map<String, Map<String, List<String>>> parseMap(Map<String, Map<String, List<String>>> raw) {
+        if (raw == null || raw.isEmpty()) return Map.of();
+        Map<String, Map<String, List<String>>> res = new HashMap<>();
+        for (var le : raw.entrySet()) {
+            if (le.getValue() == null) continue;
+            Map<String, List<String>> cm = new HashMap<>();
+            for (var ce : le.getValue().entrySet()) {
+                List<String> cl = sanitize(ce.getValue());
+                if (!cl.isEmpty()) cm.put(ce.getKey(), cl);
             }
-            return Collections.unmodifiableMap(sanitizedMap);
-        } catch (Exception e) {
-            LOGGER.error("Dialogues!: failed to parse {}", path, e);
-            return Map.of();
+            if (!cm.isEmpty()) res.put(le.getKey(), Collections.unmodifiableMap(cm));
         }
+        return Collections.unmodifiableMap(res);
     }
 
-    public static void loadDefaults() {
-        defaultPhrases = loadJsonResource("/assets/dialogues/dialogues.json");
-        activePhrases = defaultPhrases;
+    private static Path customFile() { return FMLPaths.CONFIGDIR.get().resolve("dialogues").resolve("custom_phrases.json"); }
+
+    public static synchronized void loadDefaults() {
+        try (InputStream is = PhraseManager.class.getResourceAsStream("/assets/dialogues/dialogues.json")) {
+            if (is != null) {
+                Type t = new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType();
+                defaultPhrases = parseMap(GSON.fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), t));
+            }
+        } catch (Exception e) { LOGGER.error("Dialogues!: failed to parse dialogues.json", e); }
+        loadCustomOverrides();
     }
 
-    public static List<String> getDefaultList(String lang, String category) {
-        Map<String, List<String>> langMap = defaultPhrases.get(lang);
-        if (langMap == null) return new ArrayList<>();
-        List<String> list = langMap.get(category);
-        return list != null ? new ArrayList<>(list) : new ArrayList<>();
-    }
-
-    public static void syncFromConfig() {
+    public static synchronized void loadCustomOverrides() {
+        Path p = customFile();
+        if (Files.isRegularFile(p)) {
+            try {
+                Type t = new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType();
+                customOverrides = parseMap(GSON.fromJson(Files.readString(p, StandardCharsets.UTF_8), t));
+            } catch (Exception e) { customOverrides = Map.of(); }
+        } else customOverrides = Map.of();
         Map<String, Map<String, List<String>>> next = new HashMap<>();
-        next.put("en", readLangMap(DialoguesConfig.CLIENT.phrasesEn, "en"));
-        next.put("ru", readLangMap(DialoguesConfig.CLIENT.phrasesRu, "ru"));
+        for (String l : Set.of("en", "ru")) {
+            Map<String, List<String>> m = new HashMap<>(defaultPhrases.getOrDefault(l, Map.of()));
+            m.putAll(customOverrides.getOrDefault(l, Map.of()));
+            next.put(l, Collections.unmodifiableMap(m));
+        }
         activePhrases = Collections.unmodifiableMap(next);
     }
 
-    private static Map<String, List<String>> readLangMap(Map<String, ModConfigSpec.ConfigValue<List<? extends String>>> configMap, String lang) {
-        Map<String, List<String>> result = new HashMap<>();
-        Map<String, List<String>> defaultsForLang = defaultPhrases.getOrDefault(lang, Map.of());
-        for (var defEntry : defaultsForLang.entrySet()) {
-            result.put(defEntry.getKey(), defEntry.getValue());
-        }
-        for (var entry : configMap.entrySet()) {
-            List<String> clean = sanitizeList(entry.getValue().get());
-            if (!clean.isEmpty()) {
-                result.put(entry.getKey(), clean);
-            }
-        }
-        return Collections.unmodifiableMap(result);
+    public static List<String> getPool(String lang, String cat) {
+        var lm = activePhrases.getOrDefault(lang, activePhrases.get("en"));
+        return lm == null ? List.of() : lm.getOrDefault(cat, List.of());
     }
 
-    public static String pickPhrase(String lang, String category, String personality, ResourceLocation targetId, int seedIndex) { long nowP = System.currentTimeMillis(); if (nowP - lastPhraseSyncMs >= 1000L) { lastPhraseSyncMs = nowP; DialoguesConfig.CLIENT.refreshCaches(); }
+    public static synchronized void setCustomPhrase(String lang, String cat, int idx, String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        String clean = text.trim();
+        if (clean.length() > MAX_LEN) clean = clean.substring(0, MAX_LEN);
+        List<String> list = new ArrayList<>(getPool(lang, cat));
+        if (list.isEmpty()) list.add(clean); else list.set(Math.floorMod(idx, list.size()), clean);
+        saveCat(lang, cat, list);
+    }
+
+    public static synchronized void resetCustomPhrase(String lang, String cat, int idx) {
+        List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
+        List<String> list = new ArrayList<>(getPool(lang, cat));
+        if (list.isEmpty()) return;
+        int i = Math.floorMod(idx, list.size());
+        if (i < def.size()) list.set(i, def.get(i)); else list.remove(i);
+        saveCat(lang, cat, list.equals(def) ? List.of() : list);
+    }
+
+    private static void saveCat(String lang, String cat, List<String> list) {
+        Map<String, Map<String, List<String>>> mut = new HashMap<>();
+        for (var e : customOverrides.entrySet()) mut.put(e.getKey(), new HashMap<>(e.getValue()));
+        if (list.isEmpty()) {
+            var lm = mut.get(lang);
+            if (lm != null) { lm.remove(cat); if (lm.isEmpty()) mut.remove(lang); }
+        } else mut.computeIfAbsent(lang, k -> new HashMap<>()).put(cat, list);
+        customOverrides = parseMap(mut);
+        loadCustomOverrides();
+        try {
+            Path p = customFile();
+            if (customOverrides.isEmpty()) Files.deleteIfExists(p);
+            else { Files.createDirectories(p.getParent()); Files.writeString(p, GSON.toJson(customOverrides), StandardCharsets.UTF_8); }
+        } catch (Exception ignored) {}
+    }
+
+    public static String pickPhrase(String lang, String cat, String pers, ResourceLocation targetId, int seed) {
         if (targetId != null) {
-            List<String> custom = switch (category) {
-                case "rare_ore" -> DialoguesConfig.CLIENT.getCustomOrePhrases(targetId, personality);
-                case "biome_enter" -> DialoguesConfig.CLIENT.getCustomBiomePhrases(targetId, personality);
-                case "equip_item" -> DialoguesConfig.CLIENT.getCustomEquipPhrases(targetId, personality);
-                case "craft_item", "anvil_use" -> DialoguesConfig.CLIENT.getCustomCraftPhrases(targetId, personality);
-                case "attack", "victory", "boss_kill" -> DialoguesConfig.CLIENT.getCustomKillPhrases(targetId, personality);
-                case "hurt" -> DialoguesConfig.CLIENT.getCustomHurtByPhrases(targetId, personality);
-                case "attack_passive" -> DialoguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId, personality);
-                case "thought_hostile", "thought_passive", "thought_boss" -> DialoguesConfig.CLIENT.getCustomThoughtEntityPhrases(targetId, personality);
-                case "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item" -> DialoguesConfig.CLIENT.getCustomThoughtItemPhrases(targetId, personality);
+            List<String> c = switch (cat) {
+                case "rare_ore" -> DialoguesConfig.CLIENT.getCustomOrePhrases(targetId, pers);
+                case "biome_enter" -> DialoguesConfig.CLIENT.getCustomBiomePhrases(targetId, pers);
+                case "equip_item" -> DialoguesConfig.CLIENT.getCustomEquipPhrases(targetId, pers);
+                case "craft_item", "anvil_use" -> DialoguesConfig.CLIENT.getCustomCraftPhrases(targetId, pers);
+                case "attack", "victory", "boss_kill" -> DialoguesConfig.CLIENT.getCustomKillPhrases(targetId, pers);
+                case "hurt" -> DialoguesConfig.CLIENT.getCustomHurtByPhrases(targetId, pers);
+                case "attack_passive" -> DialoguesConfig.CLIENT.getCustomPassiveAttackPhrases(targetId, pers);
+                case "thought_hostile", "thought_passive", "thought_boss" -> DialoguesConfig.CLIENT.getCustomThoughtEntityPhrases(targetId, pers);
+                case "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item" -> DialoguesConfig.CLIENT.getCustomThoughtItemPhrases(targetId, pers);
                 default -> null;
             };
-            if (custom != null && !custom.isEmpty()) {
-                return custom.get(Math.floorMod(seedIndex, custom.size()));
-            }
+            if (c != null && !c.isEmpty()) return c.get(Math.floorMod(seed, c.size()));
         }
-
-        Map<String, List<String>> langMap = activePhrases.getOrDefault(lang, activePhrases.get("en"));
-        if (langMap == null) return null;
-
-        List<String> basePool = List.of();
-        if (personality != null && !"default".equalsIgnoreCase(personality)) {
-            List<String> persList = langMap.get(category + "_" + personality.toLowerCase(Locale.ROOT));
-            if (persList != null && !persList.isEmpty()) {
-                basePool = persList;
-            }
-        }
-        if (basePool.isEmpty()) {
-            List<String> baseList = langMap.get(category);
-            if (baseList != null) basePool = baseList;
-        }
-
-        if (basePool.isEmpty()) return null;
-        return basePool.get(Math.floorMod(seedIndex, basePool.size()));
+        List<String> pool = getPool(lang, cat);
+        return pool.isEmpty() ? null : pool.get(Math.floorMod(seed, pool.size()));
     }
 }

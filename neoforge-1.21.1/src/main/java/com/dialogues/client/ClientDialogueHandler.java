@@ -163,7 +163,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         public boolean isTyping(long nowMs) { return getCurrentVisibleCodePoints(nowMs) < totalCodePoints; }
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
-    private static String lastSig = ""; private static String pendingSig = ""; private static long pendingSigAtMs = 0L; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + DialoguesConfig.CLIENT.personality.get() + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(pendingSig)) { pendingSig = s; pendingSigAtMs = System.currentTimeMillis() + 600L; } if (!pendingSig.equals(lastSig) && System.currentTimeMillis() >= pendingSigAtMs) { lastSig = pendingSig; syncVoiceToServer(); } }
+    private static String lastSig = ""; private static String pendingSig = ""; private static long pendingSigAtMs = 0L; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + getGameLang(mc) + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(pendingSig)) { pendingSig = s; pendingSigAtMs = System.currentTimeMillis() + 600L; } if (!pendingSig.equals(lastSig) && System.currentTimeMillis() >= pendingSigAtMs) { lastSig = pendingSig; syncVoiceToServer(); } }
         if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
@@ -235,6 +235,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 : DialoguesConfig.CLIENT.enableInSingleplayer.get();
     }
 
+    public static String getGameLang(Minecraft mc) { if (mc == null || mc.getLanguageManager() == null) return "en"; String l = mc.getLanguageManager().getSelected(); return (l != null && l.toLowerCase(Locale.ROOT).startsWith("ru")) ? "ru" : "en"; }
     public static void clearAll(Minecraft mc) { pausedAtMs = 0L;
         SPEECH_QUEUE.clear();
         activeDialogues.clear();
@@ -326,19 +327,13 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     public static void onBroadcastReceived(String key, UUID speakerId, String voiceType, float voicePitch, String personality, ResourceLocation targetId, int phraseIndex) {
         Minecraft mc = Minecraft.getInstance();
         if (!isDialogueAllowedInCurrentMode(mc)) return;
-        String lang = DialoguesConfig.CLIENT.languageMode.get().name().toLowerCase(Locale.ROOT);
-        if ("auto".equals(lang)) {
-            String mcLang = mc.getLanguageManager().getSelected();
-            lang = (mcLang != null && mcLang.startsWith("ru")) ? "ru" : "en";
-        }
+        String lang = getGameLang(mc);
         String actualVoice = (voiceType != null && voiceType.contains("|")) ? voiceType.split("\\|")[0] : voiceType;
         String text;
         if ("__raw__".equals(key)) {
             text = personality;
         } else {
-            String pers = (personality != null && !personality.isBlank()) ? personality.toLowerCase(Locale.ROOT) : "default";
-            if (pers.contains("|")) pers = pers.split("\\|")[1];
-            text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, pers, targetId, phraseIndex);
+            text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, "default", targetId, phraseIndex);
         }
         int prio = (key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1;
         String speakerName = "";
@@ -346,7 +341,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             Player speaker = mc.level.getPlayerByUUID(speakerId);
             if (speaker != null) speakerName = speaker.getName().getString();
         }
-        boolean isBanterTurn = key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key));
+        boolean isBanterTurn = com.dialogues.server.ServerDialogueHandler.BANTER_MARKER.equals(targetId) || (key != null && ("idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key)));
         handleDialoguePacket(speakerId, speakerName, text, actualVoice, voicePitch, prio, isBanterTurn);
     }
 
@@ -355,8 +350,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         if (mc.player == null || mc.getConnection() == null) return;
         String vt = DialoguesConfig.CLIENT.voiceType.get().name().toLowerCase(Locale.ROOT);
         float vp = (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.voicePitch, 1.0);
-        String pers = DialoguesConfig.CLIENT.personality.get().name().toLowerCase(Locale.ROOT);
-        com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientVoiceSyncPacket(vt, vp, pers));
+        com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientVoiceSyncPacket(vt, vp, getGameLang(mc)));
         String customFile = CustomVoiceSoundManager.sanitizeFileName(CustomVoiceSoundManager.getSelectedCustomFile());
         byte[] ogg = customFile.isEmpty() ? new byte[0] : CustomVoiceSoundManager.loadLocalOggBytes(customFile);
         com.dialogues.network.ModNetwork.sendToServer(new com.dialogues.network.ClientCustomSoundPacket(ogg != null ? ogg : new byte[0]));
@@ -369,7 +363,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     public static void onClientLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         clearAll(Minecraft.getInstance());
         lastSig = ""; pendingSig = ""; CustomVoiceSoundManager.clearAll();
-        WorldDialogueRenderer.clearCache();
+        WorldDialogueRenderer.clearCache(); ClientThoughtsHandler.resetState();
         
     }
 

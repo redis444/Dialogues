@@ -91,7 +91,7 @@ public class ServerDialogueHandler {
 
     private static volatile int serverSessionId = 0;
 
-    private record PlayerProfile(String voiceType, float voicePitch, String personality) {}
+    private record PlayerProfile(String voiceType, float voicePitch, String lang) {}
 
     private static class VialImpact {
         final UUID throwerUuid;
@@ -113,7 +113,7 @@ public class ServerDialogueHandler {
     private static volatile Item cachedScubaHelmet = null;
     private static boolean scubaItemChecked = false;
 
-    private static final PlayerProfile DEFAULT_PROFILE = new PlayerProfile("auto", 0.0f, "default");
+    private static final PlayerProfile DEFAULT_PROFILE = new PlayerProfile("auto", 0.0f, "en");
     private static final Map<UUID, PlayerProfile> playerProfiles = new ConcurrentHashMap<>();
     private static final Map<UUID, byte[]> playerCustomSounds = new ConcurrentHashMap<>();
     private static final Map<UUID, Map<String, Long>> playerCooldowns = new ConcurrentHashMap<>();
@@ -122,6 +122,7 @@ public class ServerDialogueHandler {
     private static final List<VialImpact> recentVialImpacts = new ArrayList<>();
 
     private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>(); private static final Map<ResourceLocation, Long> WORLD_BANTER_LOCK_UNTIL = new ConcurrentHashMap<>();
+    public static final ResourceLocation BANTER_MARKER = new ResourceLocation(DialoguesMod.MOD_ID, "banter");
     private static volatile int LAST_BANTER_TOPIC = -1;
     private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
     private record BanterSession(int id, net.minecraft.resources.ResourceKey<Level> dim, List<UUID> participants, UUID expectedSpeaker, int nextTurn, int maxTurns, double maxDistSq, long expiresAtMs) {}
@@ -130,6 +131,7 @@ public class ServerDialogueHandler {
     private static final Set<UUID> WAS_IN_DARKNESS = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> WAS_STUCK = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Long> IGNORE_EQUIP_UNTIL = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> IGNORE_ENV_UNTIL = new ConcurrentHashMap<>();
 
     private static void scheduleOnServerThread(MinecraftServer server, long delayMs, Runnable task) {
         if (server == null || !server.isRunning()) return;
@@ -140,7 +142,7 @@ public class ServerDialogueHandler {
 
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
-    private static final Set<String> VALID_PERSONALITIES = Set.of("default", "optimist", "cynic", "cautious", "reckless");
+    private static final Set<String> VALID_LANGS = Set.of("en", "ru");
 
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
@@ -160,7 +162,7 @@ public class ServerDialogueHandler {
             Map.entry("totem_used", "reply_totem"), Map.entry("totem_last", "reply_totem"),
             Map.entry("handover_give", "reply_handover"), Map.entry("attack_passive", "reply_attack_passive"),
             Map.entry("dimension_overworld", "reply_dimension_overworld"), Map.entry("raid_start", "reply_raid_start"),
-            Map.entry("raid_victory", "reply_raid_victory")
+            Map.entry("raid_victory", "reply_raid_victory"), Map.entry("equip_item", "reply_equip_item")
     );
 
     private static final Set<String> BAD_FOOD_IDS = Set.of(
@@ -240,10 +242,44 @@ public class ServerDialogueHandler {
         }
     }
 
+    private static void syncQuietEnvironment(ServerPlayer p, long graceMs) {
+        if (p == null) return;
+        UUID id = p.getUUID(); long now = System.currentTimeMillis();
+        IGNORE_EQUIP_UNTIL.put(id, now + graceMs); IGNORE_ENV_UNTIL.put(id, now + graceMs);
+        LAST_CHECKED_POS.put(id, p.blockPosition().asLong()); LAST_PLAYER_HUNGER.put(id, p.getFoodData().getFoodLevel());
+        p.level().getBiome(p.blockPosition()).unwrapKey().ifPresent(bk -> {
+            java.util.Deque<ResourceLocation> h = RECENT_BIOMES.computeIfAbsent(id, k -> new java.util.ArrayDeque<>(4));
+            if (!h.contains(bk.location())) { if (h.size() >= 4) h.removeFirst(); h.addLast(bk.location()); }
+        });
+        ServerLevel sl = p.serverLevel(); BlockState st = sl.getBlockState(p.blockPosition());
+        if (st.is(Blocks.COBWEB) || st.is(Blocks.SWEET_BERRY_BUSH)) WAS_STUCK.add(id); else WAS_STUCK.remove(id);
+        boolean canBeDark = !sl.dimensionType().hasCeiling() && !sl.dimensionType().hasFixedTime();
+        if (canBeDark && !p.hasEffect(MobEffects.NIGHT_VISION) && sl.getBrightness(LightLayer.BLOCK, p.blockPosition()) <= 4 && sl.getBrightness(LightLayer.SKY, p.blockPosition()) <= 4) WAS_IN_DARKNESS.add(id); else WAS_IN_DARKNESS.remove(id);
+    }
+
+    private static void tryMatchVialRevive(ServerPlayer revived) {
+        if (!VIAL_MOD_LOADED || revived == null) return;
+        long now = System.currentTimeMillis(); ResourceLocation dim = revived.level().dimension().location(); UUID reviverUuid = null;
+        synchronized (recentVialImpacts) {
+            recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
+            VialImpact best = null; double bestDistSq = 400.0;
+            for (VialImpact impact : recentVialImpacts) {
+                if (impact.revivedSomeone || !impact.dim.equals(dim) || impact.throwerUuid.equals(revived.getUUID())) continue;
+                double dx = revived.getX() - impact.x, dy = revived.getY() - impact.y, dz = revived.getZ() - impact.z;
+                double dSq = dx * dx + dy * dy + dz * dz;
+                if (dSq <= bestDistSq) { bestDistSq = dSq; best = impact; }
+            }
+            if (best != null) { best.revivedSomeone = true; reviverUuid = best.throwerUuid; recentVialImpacts.remove(best); }
+        }
+        if (reviverUuid != null && revived.getServer() != null) {
+            ServerPlayer reviver = revived.getServer().getPlayerList().getPlayer(reviverUuid);
+            if (reviver != null && reviver.isAlive() && reviver.level() == revived.level()) tryTriggerDialogue(reviver, "vial_revive");
+        }
+    }
     @SubscribeEvent
     public static void onPlayerLoginSyncSounds(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer joined)) return;
-        IGNORE_EQUIP_UNTIL.put(joined.getUUID(), System.currentTimeMillis() + 3000L);
+        syncQuietEnvironment(joined, 3500L);
         commitCooldown(joined, "solo_idle", 45000L);
         commitCooldown(joined, "idle_chat", 30000L);
         if (joined.getServer() != null) {
@@ -257,14 +293,14 @@ public class ServerDialogueHandler {
             }
         }
     }
-    public static void updatePlayerProfile(ServerPlayer sender, String voiceType, float voicePitch, String personality) {
+    public static void updatePlayerProfile(ServerPlayer sender, String voiceType, float voicePitch, String lang) {
         if (sender == null || !canTrigger(sender, "voice_sync", 500L)) return;
         String cleanType = (voiceType != null) ? voiceType.toLowerCase(Locale.ROOT).trim() : "auto";
         if (!VALID_VOICES.contains(cleanType)) cleanType = "auto";
         float cleanPitch = (Float.isNaN(voicePitch) || Float.isInfinite(voicePitch)) ? 0.0f : Math.max(0.0f, Math.min(1.5f, voicePitch));
-        String cleanPers = (personality != null) ? personality.toLowerCase(Locale.ROOT).trim() : "default";
-        if (!VALID_PERSONALITIES.contains(cleanPers)) cleanPers = "default";
-        playerProfiles.put(sender.getUUID(), new PlayerProfile(cleanType, cleanPitch, cleanPers));
+        String cleanLang = (lang != null) ? lang.toLowerCase(Locale.ROOT).trim() : "en";
+        if (!VALID_LANGS.contains(cleanLang)) cleanLang = "en";
+        playerProfiles.put(sender.getUUID(), new PlayerProfile(cleanType, cleanPitch, cleanLang));
         if (DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() && canTrigger(sender, "pull_remote_sounds", 3000L)) {
             for (var entry : playerCustomSounds.entrySet()) {
                 if (!entry.getKey().equals(sender.getUUID())) {
@@ -314,11 +350,10 @@ public class ServerDialogueHandler {
 
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
-        ServerBroadcastPacket packet = new ServerBroadcastPacket(
-                category, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
-        );
+        String text = com.dialogues.config.PhraseManager.pickPhrase(profile.lang, category, "default", targetId, phraseIndex);
+        if (text == null || text.isBlank()) return;
         if ("thought_ally".equals(category)) WORLD_BANTER_LOCK_UNTIL.put(sender.serverLevel().dimension().location(), System.currentTimeMillis() + 5000L);
-        ModNetwork.sendToPlayer(sender, packet);
+        ModNetwork.sendToPlayer(sender, new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, text, null, 0));
     }
     public static boolean forceTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
         if (sender == null || key == null || key.isBlank()) return false;
@@ -329,10 +364,14 @@ public class ServerDialogueHandler {
         double radiusSq = radius * radius;
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
-        ServerBroadcastPacket packet = new ServerBroadcastPacket(key.trim(), sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex);
+        boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key);
+        ResourceLocation marker = isBanterTurn ? BANTER_MARKER : null;
+        Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
-                ModNetwork.sendToPlayer(p, packet);
+                String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
             }
         }
         return true;
@@ -416,9 +455,10 @@ public class ServerDialogueHandler {
         PlayerProfile profile = playerProfiles.getOrDefault(sender.getUUID(), DEFAULT_PROFILE);
         int phraseIndex = isBanterStep ? ACTIVE_BANTER_TOPIC.getOrDefault(sender.getUUID(), ThreadLocalRandom.current().nextInt(10000)) : ThreadLocalRandom.current().nextInt(10000);
         if ("idle_chat".equals(key)) {
-            int topicIdx = Math.floorMod(phraseIndex, 6);
-            if (topicIdx == LAST_BANTER_TOPIC) {
-                topicIdx = (topicIdx + 1) % 6;
+            int topicsCount = Math.max(1, com.dialogues.config.PhraseManager.getPool("en", "idle_chat").size());
+            int topicIdx = Math.floorMod(phraseIndex, topicsCount);
+            if (topicsCount > 1 && topicIdx == LAST_BANTER_TOPIC) {
+                topicIdx = (topicIdx + 1) % topicsCount;
             }
             LAST_BANTER_TOPIC = topicIdx;
             phraseIndex = topicIdx;
@@ -426,17 +466,18 @@ public class ServerDialogueHandler {
             GROUP_BANTER_CD.put(sender.getUUID(), System.currentTimeMillis() + 45000L);
         }
 
-        ServerBroadcastPacket packet = new ServerBroadcastPacket(
-                key, sender.getUUID(), profile.voiceType, profile.voicePitch, profile.personality, targetId, phraseIndex
-        );
-
+        boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key);
+        ResourceLocation marker = isBanterTurn ? BANTER_MARKER : null;
+        Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
         List<ServerPlayer> nearbyAllies = null;
         String replyKey = DialoguesConfig.COMMON.enableMultiplayerReplies.get() ? REPLY_TRIGGERS.get(key) : null;
 
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
             if (radiusSq >= p.distanceToSqr(sender)) {
-                ModNetwork.sendToPlayer(p, packet);
+                String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();
                     nearbyAllies.add(p);
@@ -659,14 +700,14 @@ public class ServerDialogueHandler {
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(proj.getType());
         if (entityId != null && "vialofrevival".equals(entityId.getNamespace())) {
             long now = System.currentTimeMillis();
-            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 550L);
+            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 1000L);
             synchronized (recentVialImpacts) {
                 recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
                 recentVialImpacts.add(impact);
             }
             MinecraftServer server = thrower.getServer();
             if (server != null) {
-                scheduleOnServerThread(server, 600L, () -> {
+                scheduleOnServerThread(server, 1050L, () -> {
                     boolean shouldTriggerMiss;
                     synchronized (recentVialImpacts) {
                         recentVialImpacts.remove(impact);
@@ -682,39 +723,16 @@ public class ServerDialogueHandler {
     }
     @SubscribeEvent
     public static void onPlayerGameModeChange(PlayerEvent.PlayerChangeGameModeEvent event) {
-        if (!VIAL_MOD_LOADED || !(event.getEntity() instanceof ServerPlayer revived)) return;
-        if (event.getCurrentGameMode() != GameType.SPECTATOR || event.getNewGameMode() != GameType.SURVIVAL) return;
-
-        long now = System.currentTimeMillis();
-        ResourceLocation dim = revived.level().dimension().location();
-        UUID reviverUuid = null;
-
-        synchronized (recentVialImpacts) {
-            recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
-            VialImpact best = null;
-            double bestDistSq = 256.0;
-            for (VialImpact impact : recentVialImpacts) {
-                if (impact.revivedSomeone || !impact.dim.equals(dim) || impact.throwerUuid.equals(revived.getUUID())) continue;
-                double dx = revived.getX() - impact.x, dy = revived.getY() - impact.y, dz = revived.getZ() - impact.z;
-                double dSq = dx * dx + dy * dy + dz * dz;
-                if (dSq <= bestDistSq) {
-                    bestDistSq = dSq;
-                    best = impact;
-                }
-            }
-            if (best != null) {
-                best.revivedSomeone = true;
-                reviverUuid = best.throwerUuid;
-                recentVialImpacts.remove(best);
-            }
-        }
-
-        if (reviverUuid != null && revived.getServer() != null) {
-            ServerPlayer reviver = revived.getServer().getPlayerList().getPlayer(reviverUuid);
-            if (reviver != null && reviver.isAlive() && reviver.level() == revived.level()) tryTriggerDialogue(reviver, "vial_revive");
-        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        GameType prev = event.getCurrentGameMode(), next = event.getNewGameMode();
+        if ((prev == GameType.CREATIVE || prev == GameType.SPECTATOR) && (next == GameType.SURVIVAL || next == GameType.ADVENTURE)) syncQuietEnvironment(player, 3500L);
+        if (prev == GameType.SPECTATOR && (next == GameType.SURVIVAL || next == GameType.ADVENTURE)) tryMatchVialRevive(player);
     }
 
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) { syncQuietEnvironment(player, 3500L); tryMatchVialRevive(player); }
+    }
     @SubscribeEvent
     public static void onFoodEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
@@ -771,7 +789,7 @@ public class ServerDialogueHandler {
         LAST_PLAYER_HUNGER.remove(uuid);
         RECENT_BIOMES.remove(uuid);
         WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
-        WAS_STUCK.remove(uuid); IGNORE_EQUIP_UNTIL.remove(uuid);
+        WAS_STUCK.remove(uuid); IGNORE_EQUIP_UNTIL.remove(uuid); IGNORE_ENV_UNTIL.remove(uuid);
         IGNORE_EQUIP_UNTIL.put(uuid, System.currentTimeMillis() + 3000L);
         if (player.isCreative() || player.isSpectator()) return;
         ResourceLocation fromDim = event.getFrom().location();
@@ -813,6 +831,7 @@ public class ServerDialogueHandler {
                     int curFood = p.getFoodData().getFoodLevel();
                     long curPosLong = p.blockPosition().asLong();
                     Long prevPosLong = LAST_CHECKED_POS.put(pid, curPosLong);
+                    if (System.currentTimeMillis() < IGNORE_ENV_UNTIL.getOrDefault(pid, 0L)) { LAST_PLAYER_HUNGER.put(pid, curFood); continue; }
                     boolean movedBlock = (prevPosLong == null || prevPosLong != curPosLong);
                     if (movedBlock && DialoguesConfig.COMMON.isTriggerEnabled("biome_enter")) p.level().getBiome(p.blockPosition()).unwrapKey().ifPresent(bKey -> {
                         ResourceLocation curBiome = bKey.location();
@@ -1064,18 +1083,6 @@ public class ServerDialogueHandler {
         if (!event.getTo().isEmpty() && event.getFrom().getItem() != event.getTo().getItem() && event.getSlot().getType() == EquipmentSlot.Type.ARMOR && System.currentTimeMillis() >= IGNORE_EQUIP_UNTIL.getOrDefault(player.getUUID(), 0L)) {
             ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(event.getTo().getItem());
             tryTriggerDialogue(player, "equip_item", itemId);
-            MinecraftServer srv = player.getServer();
-            if (srv != null) {
-                UUID speakerId = player.getUUID();
-                scheduleOnServerThread(srv, 2600L, () -> {
-                    ServerPlayer sp = srv.getPlayerList().getPlayer(speakerId);
-                    if (sp == null || !sp.isAlive()) return;
-                    ServerPlayer ally = sp.serverLevel().getPlayers(p -> p != sp && p.isAlive() && !p.isSpectator() && p.distanceToSqr(sp) <= 256.0).stream().findFirst().orElse(null);
-                    if (ally != null) {
-                        tryTriggerDialogue(ally, "reply_equip_item", itemId);
-                    }
-                });
-            }
         }
     }
     @SubscribeEvent
@@ -1132,7 +1139,7 @@ public class ServerDialogueHandler {
         GROUP_BANTER_CD.remove(uuid);
         ACTIVE_BANTER_TOPIC.remove(uuid); ACTIVE_BANTERS.remove(uuid); ACTIVE_BANTERS.values().removeIf(s -> s.participants().contains(uuid));
         WAS_IN_DARKNESS.remove(uuid); LAST_CHECKED_POS.remove(uuid);
-        WAS_STUCK.remove(uuid); IGNORE_EQUIP_UNTIL.remove(uuid);
+        WAS_STUCK.remove(uuid); IGNORE_EQUIP_UNTIL.remove(uuid); IGNORE_ENV_UNTIL.remove(uuid);
     }
 
     @SubscribeEvent
@@ -1160,7 +1167,7 @@ public class ServerDialogueHandler {
         GROUP_BANTER_CD.clear(); WORLD_BANTER_LOCK_UNTIL.clear();
         ACTIVE_BANTER_TOPIC.clear(); ACTIVE_BANTERS.clear();
         WAS_IN_DARKNESS.clear(); LAST_CHECKED_POS.clear();
-        WAS_STUCK.clear(); IGNORE_EQUIP_UNTIL.clear();
+        WAS_STUCK.clear(); IGNORE_EQUIP_UNTIL.clear(); IGNORE_ENV_UNTIL.clear();
         LAST_BANTER_TOPIC = -1;
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
     }

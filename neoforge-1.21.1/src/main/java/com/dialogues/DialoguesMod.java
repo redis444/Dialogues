@@ -111,7 +111,6 @@ public class DialoguesMod {
             if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds();
         } else if (spec == DialoguesConfig.CLIENT_SPEC) {
             DialoguesConfig.CLIENT.refreshCaches();
-            PhraseManager.syncFromConfig();
             if (FMLEnvironment.dist == Dist.CLIENT) {
                 WorldDialogueRenderer.refreshRenderCache();
                 ClientDialogueHandler.syncVoiceToServer();

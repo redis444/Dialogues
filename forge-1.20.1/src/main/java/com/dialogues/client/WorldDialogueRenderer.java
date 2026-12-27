@@ -220,7 +220,7 @@ public class WorldDialogueRenderer {
             net.minecraft.world.entity.Entity looked = ClientThoughtsHandler.getLookedAtEntity(mc);
             if (looked != null) {
                 boolean allowed = ClientThoughtsHandler.canUseThoughts(mc);
-                net.minecraft.network.chat.Component label = ClientThoughtsHandler.getCachedHintComponent(true);
+                net.minecraft.network.chat.Component label = ClientThoughtsHandler.getCachedHintComponent(allowed);
                 int textW = font.width(label);
                 float tScale = cachedScale;
                 float baseY = thoughtScreenY;
