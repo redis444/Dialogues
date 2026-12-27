@@ -143,18 +143,25 @@ public class PhraseManager {
         if (idx >= 0 && idx < next.size()) { next.remove(idx); draftReactions = sanitizeReactions(next); }
     }
 
+    private static int builtinTurns(String lang, int i) {
+        var lm = defaultPhrases.getOrDefault(lang, defaultPhrases.getOrDefault("en", Map.of()));
+        String[] k = {"idle_chat", "banter_step_2", "banter_step_3", "banter_step_4"};
+        int c = 0;
+        for (String s : k) { var l = lm.getOrDefault(s, List.of()); if (i < l.size() && !l.get(i).isBlank()) c++; else break; }
+        return Math.max(2, c);
+    }
     public static List<Integer> getBanterIndicesForTurns(String lang, int turns) {
         List<Integer> res = new ArrayList<>();
         int b = builtinBantersCount(lang), tot = totalBanterTopics(lang);
         for (int i = 0; i < tot; i++) {
-            int tc = (i < b) ? 4 : activeBanters().get(i - b).lines().size();
+            int tc = (i < b) ? builtinTurns(lang, i) : activeBanters().get(i - b).lines().size();
             if (tc == turns) res.add(i);
         }
         return res;
     }
     public static int getBanterTurnCount(String lang, int idx) {
         int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang));
-        return t < b ? 4 : activeBanters().get(t - b).lines().size();
+        return t < b ? builtinTurns(lang, t) : activeBanters().get(t - b).lines().size();
     }
     public static List<CustomReaction> getReactionsForCategory(String cat) {
         List<CustomReaction> out = new ArrayList<>();

@@ -292,25 +292,41 @@
                                  "Wait... did you hear a hissing sound just now?",
                                  "I swear we walked past this exact tree ten minutes ago.",
                                  "Quick question: if a creeper explodes in a cave and nobody hears it, does it still ruin my day?",
-                                 "My inventory is 90% cobblestone and 10% pure hope."
+                                 "My inventory is 90% cobblestone and 10% pure hope.",
+                                 "Quiet stretch out here, isn\u0027t it?",
+                                 "Got enough torches left for the next cave?",
+                                 "Think we\u0027ll find anything good down here?",
+                                 "Hold up a second, did you hear that?"
                              ],
                "banter_step_2":  [
                                      "Don\u0027t even joke about that, I just fixed my armor.",
                                      "No, look, that\u0027s a completely different identical oak tree.",
                                      "Yes, and it somehow still breaks your chestplate.",
-                                     "Drop the cobblestone! You never use it anyway!"
+                                     "Drop the cobblestone! You never use it anyway!",
+                                     "Too quiet — stay sharp.",
+                                     "Plenty, just keep close.",
+                                     "Only one way to find out.",
+                                     "Probably just bats... I hope."
                                  ],
                "banter_step_3":  [
                                      "Fair point. Stay close so I don\u0027t have to pick up your loot.",
                                      "If we end up back at spawn, I\u0027m blaming you.",
                                      "Classic Minecraft physics. Just keep moving.",
-                                     "Hey, you never know when you need a skybridge!"
+                                     "Hey, you never know when you need a skybridge!",
+                                     "",
+                                     "",
+                                     "Then lead the way!",
+                                     "Either way, keep your shield ready."
                                  ],
                "banter_step_4":  [
                                      "Deal. Keep your eyes peeled.",
                                      "Let\u0027s just pretend this was a tactical detour.",
                                      "Onward! Before the sun goes down.",
-                                     "Fine, carry all the rocks you want."
+                                     "Fine, carry all the rocks you want.",
+                                     "",
+                                     "",
+                                     "",
+                                     ""
                                  ],
                "equip_item":  [
                                   "Fits nicely.",
@@ -677,25 +693,41 @@
                                  "Стоп... мне показалось или сейчас что-то зашипело?",
                                  "Клянусь, мы проходили мимо этого самого дуба десять минут назад.",
                                  "Слушай, а у тебя тоже инвентарь на 90% забит булыжником?",
-                                 "Скажи честно, ты ведь понятия не имеешь, куда мы идём?"
+                                 "Скажи честно, ты ведь понятия не имеешь, куда мы идём?",
+                                 "Тиховато здесь, тебе не кажется?",
+                                 "У тебя факелов хватит на следующую пещеру?",
+                                 "Думаешь, найдём тут что-нибудь стоящее?",
+                                 "Погоди секунду, ты это слышал?"
                              ],
                "banter_step_2":  [
                                      "Не каркай, я только что броню починил!",
                                      "Да нет же, у того дуба ветка на два пикселя левее была.",
                                      "Выкинь ты этот булыжник, всё равно ни разу не пригодился!",
-                                     "Конечно имею! Нам... ну, примерно вон туда."
+                                     "Конечно имею! Нам... ну, примерно вон туда.",
+                                     "Даже слишком тихо — не расслабляйся.",
+                                     "Хватит с запасом, держись рядом.",
+                                     "Есть только один способ проверить.",
+                                     "Надеюсь, это просто летучие мыши..."
                                  ],
                "banter_step_3":  [
                                      "Ладно-ладно, держись рядом, чтобы мне твой лут не собирать.",
                                      "Если выйдем обратно на спавн, виноват будешь ты.",
                                      "Эй, а вдруг срочно понадобится мост через лаву?!",
-                                     "Звучит максимально надёжно. Веди, Сусанин."
+                                     "Звучит максимально надёжно. Веди, Сусанин.",
+                                     "",
+                                     "",
+                                     "Тогда веди!",
+                                     "В любом случае держи щит наготове."
                                  ],
                "banter_step_4":  [
                                      "По рукам. Смотри в оба.",
                                      "Будем считать, что это был тактический крюк.",
                                      "Ну тащи свои камни, раз такой запасливый.",
-                                     "С таким навигатором мы точно не пропадём."
+                                     "С таким навигатором мы точно не пропадём.",
+                                     "",
+                                     "",
+                                     "",
+                                     ""
                                  ],
                "equip_item":  [
                                   "Сидит отлично.",
