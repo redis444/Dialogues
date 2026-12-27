@@ -225,6 +225,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             }));
             addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, footY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
         }
+        @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) {}
         @Override public void render(GuiGraphics g, int mx, int my, float pt) {
             anim.beginFrame(); RoseGoldTheme.drawBackdrop(g, width, height, 0f, 0f);
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
@@ -306,6 +307,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             }));
             addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, btnY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
         }
+        @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) {}
         @Override public void render(GuiGraphics g, int mx, int my, float pt) {
             anim.beginFrame(); RoseGoldTheme.drawBackdrop(g, width, height, 0f, 0f);
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 46;
