@@ -124,8 +124,8 @@
                                             "Easy there, no need to bully passive mobs."
                                         ],
                "dimension_overworld":  [
-                                           "Back in the Overworld! Fresh air at last!",
-                                           "Home sweet home! Good to see blue skies again.",
+                                           "Back in the Overworld at last!",
+                                           "Home sweet home! Good to be back.",
                                            "Finally back in the Overworld!"
                                        ],
                "attack_passive":  [
@@ -196,9 +196,9 @@
                          ],
                "boss_kill":  [
                                  "It\u0027s finally over! What a fight!",
-                                 "We actually took it down!",
-                                 "That was intense, glad we survived!",
-                                 "Victory is ours!"
+                                 "I actually took it down!",
+                                 "That was intense, glad I survived!",
+                                 "What a victory!"
                              ],
                "low_hp":  [
                               "I\u0027m barely hanging on here!",
@@ -234,9 +234,9 @@
                                   "That was way too close for comfort!"
                               ],
                "reply_boss_kill":  [
-                                       "Unreal fight! Catch your breath!",
-                                       "We made a great team out there!",
-                                       "Glad that\u0027s behind us!"
+                                       "That was crazy, nice job!",
+                                       "Glad that thing is finally down.",
+                                       "What a fight, we actually did it."
                                    ],
                "reply_totem":  [
                                    "Careful! Don\u0027t push your luck!",
@@ -260,14 +260,14 @@
                                   "Last totem popped, time to play safe!"
                               ],
                "biome_enter":  [
-                                   "New surroundings ahead, stay alert.",
-                                   "Interesting place we just walked into.",
-                                   "Let\u0027s see what this area has to offer."
+                                   "New surroundings ahead, better stay alert.",
+                                   "Interesting place I just walked into.",
+                                   "New territory ahead."
                                ],
                "night_fall":  [
-                                  "Sun is going down, keep your eyes open.",
-                                  "Night is falling, things are about to get lively.",
-                                  "Darkness is setting in, stay sharp."
+                                  "Sun is going down, better keep my eyes open.",
+                                  "Night is falling, time to stay sharp.",
+                                  "Darkness is setting in."
                               ],
                "equip_item":  [
                                   "Feels much safer with this equipped.",
@@ -276,7 +276,7 @@
                               ],
                "craft_item":  [
                                   "Just finished crafting this.",
-                                  "Fresh off the crafting table, ready to use.",
+                                  "Got it crafted and ready to use.",
                                   "Nothing beats making your own gear."
                               ],
                "eat":  [
@@ -285,8 +285,8 @@
                            "Good timing, my stamina was dropping."
                        ],
                "reply_equip_item":  [
-                                        "Looking ready for action!",
-                                        "Good choice, that should help a lot."
+                                        "Nice upgrade.",
+                                        "Solid gear."
                                     ],
                "drink":  [
                              "Refreshing! Just what I needed.",
@@ -294,14 +294,14 @@
                              "Hydrated and ready to move."
                          ],
                "weather_rain":  [
-                                    "Looks like we\u0027re in for some rain.",
-                                    "Great, just what we needed, wet weather.",
-                                    "Visibility is dropping in this rain."
+                                    "Looks like I\u0027m in for some rain.",
+                                    "Great, just what I needed, wet weather.",
+                                    "Rain\u0027s starting to come down."
                                 ],
                "rare_ore":  [
-                                "Look what I just uncovered!",
+                                "Whoa, look at that!",
                                 "Jackpot! Found some rare ore!",
-                                "That was definitely worth digging for!"
+                                "Now that\u0027s a rare find!"
                             ],
                "anvil_use":  [
                                  "Good as new again.",
@@ -324,15 +324,15 @@
                                      "Here you go, put it to good use."
                                  ],
                "reply_handover":  [
-                                      "Thanks, I really appreciate it!",
-                                      "Got it, thanks for the help!",
-                                      "Cheers, that comes in handy!"
+                                      "Thanks, needed that.",
+                                      "Nice, thanks!",
+                                      "Cheers, that helps."
                                   ],
                "solo_idle":  [
-                                 "All quiet around here for now.",
-                                 "Wonder what\u0027s waiting just over the horizon.",
-                                 "Taking a quick breather before moving on.",
-                                 "Steady progress is still progress."
+                                 "Just staying focused.",
+                                 "Gotta keep my wits about me.",
+                                 "Wonder how much longer I\u0027ll be out here.",
+                                 "Trying not to lose track of time."
                              ],
                "reply_help":  [
                                   "Hang tight, I\u0027m on my way!",
@@ -350,9 +350,9 @@
                                   "Here they come, hold the line!"
                               ],
                "reply_raid_start":  [
-                                        "Ready! Let\u0027s push them back!",
-                                        "Positions everyone, don\u0027t let them through!",
-                                        "Bring it on, we\u0027re ready!"
+                                        "Let\u0027s do this, stay sharp.",
+                                        "Got your back, let\u0027s clear them out.",
+                                        "Alright, here we go."
                                     ],
                "call_help":  [
                                  "I need backup over here right now!",
@@ -360,9 +360,9 @@
                                  "Help me out, I\u0027m overwhelmed!"
                              ],
                "reply_raid_victory":  [
-                                          "Amazing teamwork everyone!",
-                                          "We actually pulled it off without breaking!",
-                                          "Well fought, time to catch our breath!"
+                                          "That was intense, glad it\u0027s over.",
+                                          "Nice, we actually survived that.",
+                                          "Finally, thought they\u0027d never stop."
                                       ],
                "ally_kill":  [
                                  "Clean takedown! Nice work!",
@@ -397,7 +397,7 @@
                                      "Aiming for the stars, I respect it.",
                                      "Means you\u0027re officially on standby mode.",
                                      "Same, I was just following you like I knew the plan.",
-                                     "Don\u0027t mention it or I\u0027ll immediately mess up the rhythm."
+                                     "Wait, don\u0027t move, you\u0027ll ruin the symmetry."
                                  ],
                "dawn_break":  [
                                   "Made it through another night!",
@@ -412,7 +412,7 @@
                                      "",
                                      "",
                                      "Three brains here and not a single thought between them.",
-                                     "Too late, already stumbling over my own feet."
+                                     "Too late, already blinked."
                                  ],
                "reply_rare_ore":  [
                                       "Nice find! Keep your eyes peeled for more!",
@@ -427,7 +427,7 @@
                                  "I feel like today is the day I finally don\u0027t trip over flat ground.",
                                  "My brain just played elevator music for no reason.",
                                  "I came over here to do something super important, and now it\u0027s gone.",
-                                 "Notice how we accidentally started walking in complete sync."
+                                 "Notice how we both froze at the exact same second."
                              ]
            },
     "ru":  {
@@ -555,9 +555,9 @@
                                             "Полегче, не обижай мирных мобов."
                                         ],
                "dimension_overworld":  [
-                                           "Снова в Верхнем мире! Наконец-то свежий воздух!",
-                                           "Дом, милый дом! Как приятно снова видеть голубое небо.",
-                                           "Наконец-то я вернулся домой!"
+                                           "Снова в Верхнем мире!",
+                                           "Дом, милый дом! Как приятно вернуться.",
+                                           "Наконец-то я вернулся в Верхний мир!"
                                        ],
                "attack_passive":  [
                                       "Ой, я не хотел бить беднягу!",
@@ -627,9 +627,9 @@
                          ],
                "boss_kill":  [
                                  "Наконец-то! Вот это была битва!",
-                                 "Мы реально одолели его!",
-                                 "Было жарко, хорошо что выжили!",
-                                 "Победа за нами!"
+                                 "Я реально одолел его!",
+                                 "Было жарко, хорошо что выжил!",
+                                 "Вот это победа!"
                              ],
                "low_hp":  [
                               "Я тут еле на ногах держусь!",
@@ -665,9 +665,9 @@
                                   "Едва не попрощался с жизнью!"
                               ],
                "reply_boss_kill":  [
-                                       "Невероятный бой! Переведи дух!",
-                                       "Отлично сработались!",
-                                       "Хорошо, что всё позади!"
+                                       "Вот это замес, отличная работа!",
+                                       "Хорошо, что эта тварь наконец легла.",
+                                       "Жесть, мы реально это сделали."
                                    ],
                "reply_totem":  [
                                    "Осторожнее! Не испытывай судьбу!",
@@ -691,14 +691,14 @@
                                   "Последний тотем сработал, пора играть аккуратно!"
                               ],
                "biome_enter":  [
-                                   "Новая местность впереди, будь начеку.",
-                                   "Интересное место мы нашли.",
-                                   "Посмотрим, что тут есть вокруг."
+                                   "Новая местность впереди, надо быть начеку.",
+                                   "Интересное место я нашёл.",
+                                   "Новая территория впереди."
                                ],
                "night_fall":  [
-                                  "Солнце садится, смотри в оба.",
-                                  "Наступает ночь, сейчас станет жарко.",
-                                  "Темнеет, не расслабляемся."
+                                  "Солнце садится, надо смотреть в оба.",
+                                  "Наступает ночь, пора быть начеку.",
+                                  "Темнеет, нельзя расслабляться."
                               ],
                "equip_item":  [
                                   "С этим чувствую себя куда увереннее.",
@@ -707,7 +707,7 @@
                               ],
                "craft_item":  [
                                   "Готово, только что скрафтил.",
-                                  "Свежее с верстака, можно пользоваться.",
+                                  "Сделано, можно пользоваться.",
                                   "Сделано своими руками."
                               ],
                "eat":  [
@@ -716,8 +716,8 @@
                            "Вовремя подкрепился."
                        ],
                "reply_equip_item":  [
-                                        "Выглядишь во всеоружии!",
-                                        "Хороший выбор, точно пригодится."
+                                        "Хороший апгрейд.",
+                                        "Нормальная экипировка."
                                     ],
                "drink":  [
                              "Освежает! То, что нужно.",
@@ -726,13 +726,13 @@
                          ],
                "weather_rain":  [
                                     "Похоже, начинается дождь.",
-                                    "Отлично, как раз дождя нам и не хватало.",
-                                    "В такой дождь видимость никакая."
+                                    "Отлично, как раз дождя мне и не хватало.",
+                                    "Дождь зарядил."
                                 ],
                "rare_ore":  [
-                                "Смотри, что удалось откопать!",
+                                "Ого, вот это находка!",
                                 "Удача! Нашёл редкую руду!",
-                                "Не зря сюда копал!"
+                                "Вот это редкая находка!"
                             ],
                "anvil_use":  [
                                  "Теперь как новенькое.",
@@ -755,15 +755,15 @@
                                      "Вот, возьми, пригодится в деле."
                                  ],
                "reply_handover":  [
-                                      "Спасибо, очень выручил!",
-                                      "Поймал, благодарю!",
-                                      "От души, как раз кстати!"
+                                      "Спасибо, как раз нужно было.",
+                                      "О, спасибо!",
+                                      "От души, выручил."
                                   ],
                "solo_idle":  [
-                                 "Пока вокруг всё тихо.",
-                                 "Интересно, что ждёт там, за горизонтом.",
-                                 "Небольшая передышка, и можно идти дальше.",
-                                 "Шаг за шагом, двигаемся вперёд."
+                                 "Главное не терять концентрацию.",
+                                 "Надо держать ухо востро.",
+                                 "Интересно, сколько времени уже прошло.",
+                                 "Стараюсь не терять счёт времени."
                              ],
                "reply_help":  [
                                   "Держись, я уже бегу!",
@@ -781,9 +781,9 @@
                                   "Они идут, не сдаём позиции!"
                               ],
                "reply_raid_start":  [
-                                        "Готов! Отобьёмся!",
-                                        "По местам, не дадим им прорваться!",
-                                        "Пусть суются, мы готовы!"
+                                        "Погнали, держимся рядом.",
+                                        "Прикрою, давай разберёмся с ними.",
+                                        "Ну, поехали."
                                     ],
                "call_help":  [
                                  "Мне срочно нужно подкрепление!",
@@ -791,9 +791,9 @@
                                  "Выручайте, меня зажимают!"
                              ],
                "reply_raid_victory":  [
-                                          "Отличная командная работа!",
-                                          "Мы реально выдержали этот натиск!",
-                                          "Хороший бой, пора перевести дух!"
+                                          "Было жёстко, хорошо что всё закончилось.",
+                                          "Красота, мы реально вывезли.",
+                                          "Наконец-то, думал они не кончатся."
                                       ],
                "ally_kill":  [
                                  "Чистая работа! Отличный удар!",
@@ -828,7 +828,7 @@
                                      "Целишься прямо к звёздам, уважаю.",
                                      "Значит, ты официально перешёл в режим ожидания.",
                                      "Жиза, я просто шёл за тобой с видом, будто знаю план.",
-                                     "Не говори вслух, а то я сразу собьюсь с ритма."
+                                     "Погоди, не шевелись, испортишь симметрию."
                                  ],
                "dawn_break":  [
                                   "Пережили ещё одну ночь!",
@@ -843,7 +843,7 @@
                                      "",
                                      "",
                                      "Три мозга на месте и ни одной мысли на всех.",
-                                     "Поздно, я уже запутался в собственных ногах."
+                                     "Поздно, я уже моргнул."
                                  ],
                "reply_rare_ore":  [
                                       "Отличная находка! Смотри, вдруг рядом есть ещё!",
@@ -858,7 +858,7 @@
                                  "Чувствую, сегодня тот самый день, когда я не споткнусь на ровном месте.",
                                  "У меня в голове только что ни с того ни с сего заиграла музыка из лифта.",
                                  "Я пришёл сюда сделать что-то суперважное, и всё вылетело из головы.",
-                                 "Зацените, мы случайно начали шагать идеально в ногу."
+                                 "Зацените, мы случайно замерли в одну и ту же секунду."
                              ]
            }
 }

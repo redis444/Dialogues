@@ -50,7 +50,7 @@
     "dialogues.config.trigger.reply_boss_kill":  "Ответ на победу союзника над боссом",
     "dialogues.config.trigger.reply_totem":  "Ответ на тотем союзника",
     "dialogues.config.trigger.reply_totem_last":  "Ответ на последний тотем союзника",
-    "dialogues.config.trigger.solo_idle":  "Случайные мысли в одиночку",
+    "dialogues.config.trigger.solo_idle":  "Случайные фразы в одиночку",
     "dialogues.config.trigger.raid_start":  "Начало рейда (Мультиплеер)",
     "dialogues.config.trigger.raid_victory":  "Победа в рейде (Мультиплеер)",
     "dialogues.config.trigger.raid_defeat":  "Поражение в рейде (Мультиплеер)",

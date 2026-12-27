@@ -52,7 +52,7 @@
     "dialogues.config.trigger.reply_totem_last":  "Ответ на последний тотем союзника",
     "dialogues.config.trigger.vial_revive":  "Воскрешение союзника склянкой (Vial of Revival)",
     "dialogues.config.trigger.vial_miss":  "Бросок склянки воскрешения в пустоту",
-    "dialogues.config.trigger.solo_idle":  "Случайные мысли в одиночку",
+    "dialogues.config.trigger.solo_idle":  "Случайные фразы в одиночку",
     "dialogues.config.trigger.scuba_dive":  "Погружение с аквалангом",
     "dialogues.config.trigger.raid_start":  "Начало рейда (Мультиплеер)",
     "dialogues.config.trigger.raid_victory":  "Победа в рейде (Мультиплеер)",

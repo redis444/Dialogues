@@ -65,7 +65,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             if (participantCount == 1 && MP_ONLY.contains(key)) continue;
             if (participantCount == 2) {
                 if ("idle_chat".equals(key) && !has2Banter) continue;
-                if (!"idle_chat".equals(key) && !REPLIES.containsKey(key)) continue;
+                if (!"idle_chat".equals(key) && !REPLIES.containsKey(key) && !"vial_revive".equals(key) && !"vial_miss".equals(key)) continue;
             }
             list.add(key);
         }

@@ -50,7 +50,7 @@
     "dialogues.config.trigger.reply_boss_kill":  "Reply to Ally Killing a Boss",
     "dialogues.config.trigger.reply_totem":  "Reply to Ally Using a Totem",
     "dialogues.config.trigger.reply_totem_last":  "Reply to Ally Using Last Totem",
-    "dialogues.config.trigger.solo_idle":  "Idle Thoughts (Solo)",
+    "dialogues.config.trigger.solo_idle":  "Solo Idle Chatter",
     "dialogues.config.trigger.raid_start":  "Village Raid Started (Multiplayer)",
     "dialogues.config.trigger.raid_victory":  "Village Raid Victory (Multiplayer)",
     "dialogues.config.trigger.raid_defeat":  "Village Raid Defeat (Multiplayer)",
