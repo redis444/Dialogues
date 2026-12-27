@@ -933,7 +933,7 @@ public class ServerDialogueHandler {
         if (attackerPlayer != null && !attackerPlayer.isCreative() && attackerPlayer.isAlive() && event.getNewDamage() >= 1.0f) {
             if (attackerPlayer.getUUID().equals(target.getUUID())) return;
             if (isFriendlyFire) {
-                tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
+                if (target.getHealth() - event.getNewDamage() > 0.0f) tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
                 return;
             }
             if (event.getNewDamage() < 2.0f || target.getHealth() - event.getNewDamage() <= 0.0f) return;

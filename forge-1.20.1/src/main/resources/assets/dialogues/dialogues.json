@@ -381,9 +381,9 @@
                                           "Finally, thought they\u0027d never stop."
                                       ],
                "ally_kill":  [
-                                 "Clean takedown! Nice work!",
-                                 "Great shot, one less to worry about!",
-                                 "Nicely handled!"
+                                 "No, wait, that was an ally!",
+                                 "Oh no, what have I done?!",
+                                 "My bad, I didn\u0027t mean to finish them!"
                              ],
                "raid_victory":  [
                                     "Raid defeated! We held our ground!",
@@ -828,9 +828,9 @@
                                           "Наконец-то, думал они не кончатся."
                                       ],
                "ally_kill":  [
-                                 "Чистая работа! Отличный удар!",
-                                 "Красиво снял, одним меньше!",
-                                 "Чётко сработано!"
+                                 "Нет, погоди, это же был союзник!",
+                                 "О нет, что я наделал?!",
+                                 "Виноват, я не хотел добивать!"
                              ],
                "raid_victory":  [
                                     "Набег отбит! Мы выстояли!",

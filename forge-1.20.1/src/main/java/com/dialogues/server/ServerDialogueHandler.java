@@ -34,7 +34,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.AnimalTameEvent;
 import net.minecraftforge.event.entity.living.LivingBreatheEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -707,22 +707,22 @@ public class ServerDialogueHandler {
     }
 
     @SubscribeEvent
-    public static void onVialEntityLeave(EntityLeaveLevelEvent event) {
-        if (!VIAL_MOD_LOADED || event.getLevel().isClientSide()) return;
-        if (event.getEntity().getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.DISCARDED && event.getEntity().getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.KILLED) return;
-        if (!(event.getEntity() instanceof Projectile proj) || !(proj.getOwner() instanceof ServerPlayer thrower)) return;
+    public static void onVialProjectileImpact(ProjectileImpactEvent event) {
+        if (!VIAL_MOD_LOADED || event.getProjectile().level().isClientSide()) return;
+        Projectile proj = event.getProjectile();
+        if (!(proj.getOwner() instanceof ServerPlayer thrower)) return;
 
         ResourceLocation entityId = ForgeRegistries.ENTITY_TYPES.getKey(proj.getType());
         if (entityId != null && "vialofrevival".equals(entityId.getNamespace())) {
             long now = System.currentTimeMillis();
-            VialImpact impact = new VialImpact(thrower.getUUID(), event.getLevel().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 1000L);
+            VialImpact impact = new VialImpact(thrower.getUUID(), proj.level().dimension().location(), proj.getX(), proj.getY(), proj.getZ(), now + 2500L);
             synchronized (recentVialImpacts) {
                 recentVialImpacts.removeIf(v -> now >= v.expiresAtMs);
                 recentVialImpacts.add(impact);
             }
             MinecraftServer server = thrower.getServer();
             if (server != null) {
-                scheduleOnServerThread(server, 1050L, () -> {
+                scheduleOnServerThread(server, 2600L, () -> {
                     boolean shouldTriggerMiss;
                     synchronized (recentVialImpacts) {
                         recentVialImpacts.remove(impact);
@@ -1031,7 +1031,7 @@ public class ServerDialogueHandler {
         if (attackerPlayer != null && !attackerPlayer.isCreative() && attackerPlayer.isAlive() && event.getAmount() >= 1.0f) {
             if (attackerPlayer.getUUID().equals(target.getUUID())) return;
             if (isFriendlyFire) {
-                tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
+                if (target.getHealth() - event.getAmount() > 0.0f) tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
                 return;
             }
             if (event.getAmount() < 2.0f || target.getHealth() - event.getAmount() <= 0.0f) return;
