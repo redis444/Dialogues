@@ -3,26 +3,15 @@ package com.dialogues.config;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.ModList;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class DialoguesConfig {
     public static final ModConfigSpec COMMON_SPEC;
     public static final Common COMMON;
-
     public static final ModConfigSpec CLIENT_SPEC;
     public static final Client CLIENT;
 
     public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS }
-        public static BanterTurns fromNumber(int n) { return n <= 2 ? TWO : (n >= 4 ? FOUR : THREE); }
-    }
 
     public enum TextAnimationType {
         NONE("", ""), WAVE("wave", "WaveEffect"), SHAKE("shake", "ShakeEffect"),
@@ -32,45 +21,30 @@ public class DialoguesConfig {
 
         public final String tag;
         public final String className;
-
-        TextAnimationType(String tag, String className) {
-            this.tag = tag;
-            this.className = className;
-        }
-
-        public String wrap(String text) {
-            if (text == null || text.isEmpty() || tag.isEmpty()) return text;
-            return "<" + tag + ">" + text + "</" + tag + ">";
-        }
+        TextAnimationType(String tag, String className) { this.tag = tag; this.className = className; }
+        public String wrap(String text) { return (text == null || text.isEmpty() || tag.isEmpty()) ? text : "<" + tag + ">" + text + "</" + tag + ">"; }
     }
 
-    public static final Map<String, String> MOD_REQUIRED_TRIGGERS = Map.of(
-            "thirst", "thirst", "drink", "thirst", "heat", "cold_sweat", "cool_down", "cold_sweat",
-            "handover_give", "handoveryouritems",
-            "reply_handover", "handoveryouritems"
-    );
+    public static final Map<String, String> MOD_REQUIRED_TRIGGERS = Map.of("thirst", "thirst", "drink", "thirst", "heat", "cold_sweat", "cool_down", "cold_sweat", "handover_give", "handoveryouritems", "reply_handover", "handoveryouritems");
 
     public static final List<String> ALL_TRIGGERS = List.of(
-            "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
-            "explosion", "magic", "attack", "attack_passive", "sniper_hit",
-            "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
-            "item_broken", "ally_death", "ally_kill",
-            "rare_ore", "loot_chest", "eat", "eat_bad", "drink",
-            "thirst", "hunger", "darkness", "warden_darkness", "poison",
-            "freeze", "warm_up", "heat", "cool_down", "stuck",
-            "fishing", "tame", "weather_rain", "weather_thunder",
-            "dimension_nether", "dimension_end", "dimension_overworld",
-            "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
-            "raid_defeat", "raid_defeat_solo", "handover_give",
-                        "biome_enter", "equip_item", "craft_item", "anvil_use", "reply_equip_item",
-"idle_chat", "solo_idle",
-            "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
-            "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
-            "reply_raid_start", "reply_raid_victory", "reply_rare_ore", "reply_totem"
+        "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
+        "explosion", "magic", "attack", "attack_passive", "sniper_hit",
+        "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
+        "item_broken", "ally_death", "ally_kill", "rare_ore", "loot_chest", "eat", "eat_bad", "drink",
+        "thirst", "hunger", "darkness", "warden_darkness", "poison",
+        "freeze", "warm_up", "heat", "cool_down", "stuck", "fishing", "tame", "weather_rain", "weather_thunder",
+        "dimension_nether", "dimension_end", "dimension_overworld",
+        "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
+        "raid_defeat", "raid_defeat_solo", "handover_give",
+        "biome_enter", "equip_item", "craft_item", "anvil_use", "reply_equip_item",
+        "idle_chat", "solo_idle",
+        "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
+        "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
+        "reply_raid_start", "reply_raid_victory", "reply_rare_ore", "reply_totem", "reply_totem_last"
     );
 
     public static final List<String> ACTIVE_TRIGGERS = buildActiveTriggers();
-
     public static List<String> getActiveTriggers() { return buildActiveTriggers(); }
 
     private static List<String> buildActiveTriggers() {
@@ -82,7 +56,10 @@ public class DialoguesConfig {
         return Collections.unmodifiableList(list);
     }
 
-    public static int safeInt(ModConfigSpec.ConfigValue<?> v, int def) { if (v == null) return def; try { Object r = v.get(); if (r instanceof Number n) return n.intValue(); } catch (ClassCastException e) { try { var f = ModConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); if (f.get(v) instanceof Number n) return n.intValue(); } catch (Throwable ignored) {} } catch (Throwable ignored) {} return def; } public static double safeDouble(ModConfigSpec.ConfigValue<?> v, double def) { if (v == null) return def; try { Object r = v.get(); if (r instanceof Number n) return n.doubleValue(); } catch (ClassCastException e) { try { var f = ModConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); if (f.get(v) instanceof Number n) return n.doubleValue(); } catch (Throwable ignored) {} } catch (Throwable ignored) {} return def; } static {
+    public static int safeInt(ModConfigSpec.ConfigValue<?> v, int def) { if (v == null) return def; try { Object r = v.get(); if (r instanceof Number n) return n.intValue(); } catch (ClassCastException e) { try { var f = ModConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); if (f.get(v) instanceof Number n) return n.intValue(); } catch (Throwable ignored) {} } catch (Throwable ignored) {} return def; }
+    public static double safeDouble(ModConfigSpec.ConfigValue<?> v, double def) { if (v == null) return def; try { Object r = v.get(); if (r instanceof Number n) return n.doubleValue(); } catch (ClassCastException e) { try { var f = ModConfigSpec.ConfigValue.class.getDeclaredField("cachedValue"); f.setAccessible(true); if (f.get(v) instanceof Number n) return n.doubleValue(); } catch (Throwable ignored) {} } catch (Throwable ignored) {} return def; }
+
+    static {
         PhraseManager.loadDefaults();
         ModConfigSpec.Builder commonBuilder = new ModConfigSpec.Builder();
         COMMON = new Common(commonBuilder);
@@ -92,17 +69,10 @@ public class DialoguesConfig {
         CLIENT = new Client(clientBuilder);
         CLIENT_SPEC = clientBuilder.build();
     }
-    public static class Common {
-        public final ModConfigSpec.IntValue hearRadius;
-        public final ModConfigSpec.IntValue globalCombatCooldownMs;
-        public final ModConfigSpec.IntValue globalPeaceCooldownMs;
-        public final ModConfigSpec.IntValue globalReplyCooldownMs;
-        public final ModConfigSpec.BooleanValue treatAllPlayersAsAllies;
-        public final ModConfigSpec.BooleanValue enableMultiplayerReplies;
-        public final ModConfigSpec.IntValue replyDelayMinMs;
-        public final ModConfigSpec.IntValue replyDelayMaxMs;
-        public final ModConfigSpec.BooleanValue allowCustomVoicesOnServer;
 
+    public static class Common {
+        public final ModConfigSpec.IntValue hearRadius, globalCombatCooldownMs, globalPeaceCooldownMs, globalReplyCooldownMs, replyDelayMinMs, replyDelayMaxMs;
+        public final ModConfigSpec.BooleanValue treatAllPlayersAsAllies, enableMultiplayerReplies, allowCustomVoicesOnServer;
         public final Map<String, ModConfigSpec.BooleanValue> triggerEnabled = new HashMap<>();
         public final Map<String, ModConfigSpec.DoubleValue> triggerChances = new HashMap<>();
         public final Map<String, ModConfigSpec.IntValue> triggerCooldowns = new HashMap<>();
@@ -119,7 +89,6 @@ public class DialoguesConfig {
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false);
             builder.pop();
-
             builder.translation("dialogues.config.category.trigger_enabled").push("trigger_enabled");
             for (String key : getActiveTriggers()) triggerEnabled.put(key, builder.translation("dialogues.config.trigger." + key).define(key, true));
             builder.pop();
@@ -157,6 +126,7 @@ public class DialoguesConfig {
         public boolean isValuableOre(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_ORES.contains(s) || PhraseManager.hasCustomTarget("rare_ore", id); }
         public boolean isBossEntity(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_BOSSES.contains(s) || PhraseManager.hasCustomTarget("boss_kill", id); }
     }
+
     public static class Client {
         public static final boolean TEXT_ANIMATOR_LOADED = ModList.get().isLoaded("textanimator");
         public final ModConfigSpec.BooleanValue enableInSingleplayer, enableInMultiplayer, allowNetworkCustomVoices, enableWorldSubtitles;
@@ -166,6 +136,7 @@ public class DialoguesConfig {
         public final ModConfigSpec.ConfigValue<String> subtitleColor;
         public final ModConfigSpec.EnumValue<TextAnimationType> textAnimation;
         private volatile int cachedRgb = 0xFFFFFF;
+
         public Client(ModConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
             enableInSingleplayer = builder.translation("dialogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
@@ -191,18 +162,6 @@ public class DialoguesConfig {
             worldSubtitleDistance = builder.translation("dialogues.config.worldSubtitleDistance").defineInRange("worldSubtitleDistance", 24, 4, 64);
             ownSubtitleOffsetY = builder.translation("dialogues.config.ownSubtitleOffsetY").defineInRange("ownSubtitleOffsetY", 0, -50, 100);
             builder.pop();
-
-        }
-
-        private static boolean isFilteredOutByMissingMod(String key) {
-            if ("drink_rain".equals(key) || "drown".equals(key)) return true;
-            for (var entry : MOD_REQUIRED_TRIGGERS.entrySet()) {
-                String prefix = entry.getKey();
-                if (key.equals(prefix) || key.startsWith(prefix + "_")) {
-                    if (!ModList.get().isLoaded(entry.getValue())) return true;
-                }
-            }
-            return false;
         }
 
         public static boolean isValidHex(Object obj) {
@@ -212,8 +171,7 @@ public class DialoguesConfig {
             if (clean.length() != 6) return false;
             for (int i = 0; i < 6; i++) {
                 char c = clean.charAt(i);
-                boolean ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-                if (!ok) return false;
+                if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
             }
             return true;
         }
@@ -224,9 +182,7 @@ public class DialoguesConfig {
                 String clean = hex.trim();
                 if (clean.startsWith("#")) clean = clean.substring(1);
                 cachedRgb = Integer.parseInt(clean, 16) & 0xFFFFFF;
-            } else {
-                cachedRgb = 0xFFFFFF;
-            }
+            } else cachedRgb = 0xFFFFFF;
         }
 
         public int getSubtitleRgb() { return cachedRgb; }
