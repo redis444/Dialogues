@@ -59,8 +59,7 @@ public class DialoguesMod {
                         if (oldOres instanceof java.util.List<?> list) {
                             java.util.List<String> migrated = new java.util.ArrayList<>();
                             for (Object o : list) if (o instanceof String s && !s.isBlank()) migrated.add(s);
-                            if (!migrated.isEmpty()) 
-                        }
+                            }
                         cfg.remove("general.oreBlocks");
                     }
                 }
