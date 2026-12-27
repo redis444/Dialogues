@@ -31,7 +31,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
 
     private final int[] vIdx = {0, 1, 2, 3};
     private final int[] lineSeeds = {0, 0, 0, 0};
-    private int evIdx = 0, sampleNotesLeft = 0, sampleSlot = 0;
+    private int evIdx = 0, banterTopicIdx = 0, sampleNotesLeft = 0, sampleSlot = 0;
     private long nextSampleMs = 0L;
 
     public DialoguesSimulatorScreen(Screen parent) { super(parent, Component.literal("Dialogue Simulator")); }
@@ -57,16 +57,17 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
 
     private String currentTrigger() { List<String> ev = getFilteredEvents(); return ev.get(Math.floorMod(evIdx, ev.size())); }
     private String keyForLine(int idx) { String t = currentTrigger(); return idx == 0 ? t : ("idle_chat".equals(t) ? "banter_step_" + (idx + 1) : REPLIES.getOrDefault(t, t)); }
-    private int seedForLine(int idx) { return "idle_chat".equals(currentTrigger()) ? lineSeeds[0] : lineSeeds[Math.min(3, idx)]; }
+    private int banterTopicsCount() { return Math.max(1, PhraseManager.getPool(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), "idle_chat").size()); }
+    private int seedForLine(int idx) { return "idle_chat".equals(currentTrigger()) ? Math.floorMod(banterTopicIdx, banterTopicsCount()) : lineSeeds[Math.min(3, idx)]; }
 
     @Override protected ResourceLocation getBackdropTexture() { ResourceLocation bg = ResourceLocation.fromNamespaceAndPath(DialoguesMod.MOD_ID, "textures/gui/stage_backdrop.png"); return com.rosegold.ui.theme.RoseGoldTheme.hasResourceCached(bg) ? bg : null; }
     @Override protected ResourceLocation getCharacterTexture(int slot) { ResourceLocation sp = ResourceLocation.fromNamespaceAndPath(DialoguesMod.MOD_ID, "textures/gui/poses/p" + (slot + 1) + ".png"); if (com.rosegold.ui.theme.RoseGoldTheme.hasResourceCached(sp)) return sp; ResourceLocation sh = ResourceLocation.fromNamespaceAndPath(DialoguesMod.MOD_ID, "textures/gui/poses/default.png"); return com.rosegold.ui.theme.RoseGoldTheme.hasResourceCached(sh) ? sh : null; }
-    @Override protected String getEventLabel() { String k = currentTrigger(), tk = "dialogues.config.trigger." + k; return I18n.exists(tk) ? I18n.get(tk) : k; }
+    @Override protected String getEventLabel() { String k = currentTrigger(), tk = "dialogues.config.trigger." + k; String base = I18n.exists(tk) ? I18n.get(tk) : k; return "idle_chat".equals(k) ? (base + " #" + (seedForLine(0) + 1)) : base; }
     @Override protected String getVoiceLabel(int slot) { List<String> v = getVoiceOptions(); String s = v.get(Math.floorMod(vIdx[slot], v.size())); return s.startsWith("OGG:") ? s.substring(4) : s; }
 
-    @Override protected void onCycleEvent(int dir) { super.onCycleEvent(dir); List<String> ev = getFilteredEvents(); evIdx = Math.floorMod(evIdx + dir, ev.size()); Arrays.fill(lineSeeds, 0); }
-    @Override protected boolean canCycleDialogueLine(int idx) { if ("idle_chat".equals(currentTrigger()) && idx > 0) return false; return PhraseManager.getPool(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), keyForLine(idx)).size() > 1; }
-    @Override protected void onCycleDialogueLine(int idx, int dir) { lineSeeds["idle_chat".equals(currentTrigger()) ? 0 : Math.min(3, idx)] += dir; }
+    @Override protected void onCycleEvent(int dir) { super.onCycleEvent(dir); List<String> ev = getFilteredEvents(); String cur = currentTrigger(); if ("idle_chat".equals(cur) && ev.size() == 1) { banterTopicIdx = Math.floorMod(banterTopicIdx + dir, banterTopicsCount()); return; } if ("idle_chat".equals(cur)) { int nextT = banterTopicIdx + dir; if (nextT >= 0 && nextT < banterTopicsCount()) { banterTopicIdx = nextT; return; } } evIdx = Math.floorMod(evIdx + dir, ev.size()); String nextEv = getFilteredEvents().get(evIdx); banterTopicIdx = ("idle_chat".equals(nextEv) && dir < 0) ? (banterTopicsCount() - 1) : 0; Arrays.fill(lineSeeds, 0); }
+    @Override protected boolean canCycleDialogueLine(int idx) { if ("idle_chat".equals(currentTrigger())) return false; return PhraseManager.getPool(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), keyForLine(idx)).size() > 1; }
+    @Override protected void onCycleDialogueLine(int idx, int dir) { if (!"idle_chat".equals(currentTrigger())) lineSeeds[Math.min(3, idx)] += dir; }
     @Override protected void onEditDialogueLine(int idx, String text) { PhraseManager.setCustomPhrase(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), keyForLine(idx), seedForLine(idx), text); }
     @Override protected void onResetDialogueLine(int idx) { PhraseManager.resetCustomPhrase(ClientDialogueHandler.getGameLang(Minecraft.getInstance()), keyForLine(idx), seedForLine(idx)); }
 

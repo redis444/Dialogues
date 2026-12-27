@@ -299,7 +299,7 @@ cachedOreMap = parseCustomMap(customOrePhrases.get());
                     }
                 }
                 if (rest.isEmpty()) continue;
-                if (rest.length() > 256) rest = rest.substring(0, 256);
+                if (rest.length() > 128) rest = rest.substring(0, 128);
                 List<String> list = map.computeIfAbsent(key, k -> new ArrayList<>());
                 if (list.size() < 32) {
                     list.add(rest);

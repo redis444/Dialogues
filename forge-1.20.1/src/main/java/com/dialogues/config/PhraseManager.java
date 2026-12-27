@@ -15,7 +15,7 @@ import java.util.*;
 public class PhraseManager {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final int MAX_LEN = 256, MAX_CAT = 64;
+    private static final int MAX_LEN = 128, MAX_CAT = 64;
     static volatile Map<String, Map<String, List<String>>> defaultPhrases = Map.of();
     private static volatile Map<String, Map<String, List<String>>> customOverrides = Map.of();
     private static volatile Map<String, Map<String, List<String>>> activePhrases = Map.of();
@@ -108,12 +108,12 @@ public class PhraseManager {
             if (lm != null) { lm.remove(cat); if (lm.isEmpty()) mut.remove(lang); }
         } else mut.computeIfAbsent(lang, k -> new HashMap<>()).put(cat, list);
         customOverrides = parseMap(mut);
-        loadCustomOverrides();
         try {
             Path p = customFile();
             if (customOverrides.isEmpty()) Files.deleteIfExists(p);
             else { Files.createDirectories(p.getParent()); Files.writeString(p, GSON.toJson(customOverrides), StandardCharsets.UTF_8); }
         } catch (Exception ignored) {}
+        loadCustomOverrides();
     }
 
     public static String pickPhrase(String lang, String cat, String pers, ResourceLocation targetId, int seed) {
