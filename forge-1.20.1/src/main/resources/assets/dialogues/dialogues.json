@@ -381,9 +381,9 @@
                                           "Finally, thought they\u0027d never stop."
                                       ],
                "ally_kill":  [
-                                 "No, wait, that was an ally!",
-                                 "Oh no, what have I done?!",
-                                 "My bad, I didn\u0027t mean to finish them!"
+                                 "Damn... didn\u0027t mean for that to happen.",
+                                 "Crap... my bad.",
+                                 "Aw man, I didn\u0027t mean to do that."
                              ],
                "raid_victory":  [
                                     "Raid defeated! We held our ground!",
@@ -828,9 +828,9 @@
                                           "Наконец-то, думал они не кончатся."
                                       ],
                "ally_kill":  [
-                                 "Нет, погоди, это же был союзник!",
-                                 "О нет, что я наделал?!",
-                                 "Виноват, я не хотел добивать!"
+                                 "Чёрт... не хотел, чтобы так вышло.",
+                                 "Блин... мой косяк.",
+                                 "Чёрт возьми, я не специально."
                              ],
                "raid_victory":  [
                                     "Набег отбит! Мы выстояли!",
