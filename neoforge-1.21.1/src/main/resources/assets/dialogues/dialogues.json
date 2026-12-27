@@ -377,7 +377,12 @@
                                     "Always better having someone watch my back.",
                                     "Nice to see a friendly face.",
                                     "Good to have an ally nearby."
-                                ]
+                                ],
+               "reply_totem_last":  [
+                                        "That was your very last totem, play safe now!",
+                                        "No more totems left — stay behind me!",
+                                        "You\u0027re out of totems, we need to fall back!"
+                                    ]
            },
     "ru":  {
                "hunger":  [
@@ -757,6 +762,11 @@
                                     "Приятно видеть своих рядом.",
                                     "Надёжнее, когда кто-то прикрывает спину.",
                                     "Неплохо иметь союзника поблизости."
-                                ]
+                                ],
+               "reply_totem_last":  [
+                                        "Это был твой последний тотем, играй осторожнее!",
+                                        "Тотемов больше нет — держись за моей спиной!",
+                                        "У тебя закончились тотемы, пора отступать!"
+                                    ]
            }
 }

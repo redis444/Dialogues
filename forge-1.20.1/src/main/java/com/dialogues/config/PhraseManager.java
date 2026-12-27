@@ -143,6 +143,15 @@ public class PhraseManager {
         if (idx >= 0 && idx < next.size()) { next.remove(idx); draftReactions = sanitizeReactions(next); }
     }
 
+    public static List<Integer> getBanterIndicesForTurns(String lang, int turns) {
+        List<Integer> res = new ArrayList<>();
+        int b = builtinBantersCount(lang), tot = totalBanterTopics(lang);
+        for (int i = 0; i < tot; i++) {
+            int tc = (i < b) ? 4 : activeBanters().get(i - b).lines().size();
+            if (tc == turns) res.add(i);
+        }
+        return res;
+    }
     public static int getBanterTurnCount(String lang, int idx) {
         int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang));
         return t < b ? 4 : activeBanters().get(t - b).lines().size();
