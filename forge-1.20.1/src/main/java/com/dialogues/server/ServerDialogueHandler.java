@@ -1021,7 +1021,7 @@ public class ServerDialogueHandler {
                 tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
                 return;
             }
-            if (event.getAmount() < 2.0f) return;
+            if (event.getAmount() < 2.0f || target.getHealth() - event.getAmount() <= 0.0f) return;
             ResourceLocation targetEntityId = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
             double distSq = attackerPlayer.distanceToSqr(target);
             boolean isRanged = dmgType.equals("arrow") || dmgType.equals("trident") || source.getDirectEntity() != attackerPlayer;

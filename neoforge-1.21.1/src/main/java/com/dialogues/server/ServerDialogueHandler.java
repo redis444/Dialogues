@@ -923,7 +923,7 @@ public class ServerDialogueHandler {
                 tryTriggerDialogue(attackerPlayer, "friendly_fire_attack");
                 return;
             }
-            if (event.getNewDamage() < 2.0f) return;
+            if (event.getNewDamage() < 2.0f || target.getHealth() - event.getNewDamage() <= 0.0f) return;
             ResourceLocation targetEntityId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
             double distSq = attackerPlayer.distanceToSqr(target);
             boolean isRanged = dmgType.equals("arrow") || dmgType.equals("trident") || source.getDirectEntity() != attackerPlayer;

@@ -102,7 +102,7 @@ public class DialoguesMod {
                     if (oldOres instanceof List<?> list) {
                         List<String> migrated = new ArrayList<>();
                         for (Object o : list) if (o instanceof String s && !s.isBlank()) migrated.add(s);
-                        if (!migrated.isEmpty()) DialoguesConfig.COMMON.valuableOres.set(migrated);
+                        if (!migrated.isEmpty()) 
                     }
                     cfg.remove("general.oreBlocks");
                 }

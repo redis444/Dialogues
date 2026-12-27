@@ -292,41 +292,25 @@
                                  "Wait... did you hear a hissing sound just now?",
                                  "I swear we walked past this exact tree ten minutes ago.",
                                  "Quick question: if a creeper explodes in a cave and nobody hears it, does it still ruin my day?",
-                                 "My inventory is 90% cobblestone and 10% pure hope.",
-                                 "Be honest, do you actually know where we\u0027re going?",
-                                 "I\u0027m starting to think the real treasure was the dirt blocks we mined along the way.",
-                                 "Hold on, let me catch my breath. My knees aren\u0027t built for this.",
-                                 "Notice how it gets suspiciously quiet right before something tries to eat us?"
+                                 "My inventory is 90% cobblestone and 10% pure hope."
                              ],
                "banter_step_2":  [
                                      "Don\u0027t even joke about that, I just fixed my armor.",
                                      "No, look, that\u0027s a completely different identical oak tree.",
                                      "Yes, and it somehow still breaks your chestplate.",
-                                     "Drop the cobblestone! You never use it anyway!",
-                                     "Of course I do! Roughly... that direction.",
-                                     "Speak for yourself, I\u0027m here for diamonds.",
-                                     "Take five seconds, I\u0027ll keep an eye on the shadows.",
-                                     "Yeah, check your shield and stay sharp."
+                                     "Drop the cobblestone! You never use it anyway!"
                                  ],
                "banter_step_3":  [
                                      "Fair point. Stay close so I don\u0027t have to pick up your loot.",
                                      "If we end up back at spawn, I\u0027m blaming you.",
                                      "Classic Minecraft physics. Just keep moving.",
-                                     "Hey, you never know when you need a skybridge!",
-                                     "That sounded super convincing, lead the way.",
-                                     "Deal, you find the vein and I\u0027ll guard the tunnel.",
-                                     "Alright, good to go. Let\u0027s keep moving.",
-                                     "Got it. Watching the flanks."
+                                     "Hey, you never know when you need a skybridge!"
                                  ],
                "banter_step_4":  [
                                      "Deal. Keep your eyes peeled.",
                                      "Let\u0027s just pretend this was a tactical detour.",
                                      "Onward! Before the sun goes down.",
-                                     "Fine, carry all the rocks you want.",
-                                     "Nothing can stop us now... probably.",
-                                     "Let\u0027s hope the cave agrees with that plan.",
-                                     "Right behind you.",
-                                     "Stay alert, we\u0027ve got this."
+                                     "Fine, carry all the rocks you want."
                                  ],
                "equip_item":  [
                                   "Fits nicely.",
@@ -688,41 +672,25 @@
                                  "Стоп... мне показалось или сейчас что-то зашипело?",
                                  "Клянусь, мы проходили мимо этого самого дуба десять минут назад.",
                                  "Слушай, а у тебя тоже инвентарь на 90% забит булыжником?",
-                                 "Скажи честно, ты ведь понятия не имеешь, куда мы идём?",
-                                 "Обожаю наши походы: три часа ходьбы и два куска гнилой плоти.",
-                                 "Давай на секунду тормознём, у меня уже ноги квадратные.",
-                                 "Заметил, как подозрительно тихо становится прямо перед засадой?",
-                                 "Если сейчас выпрыгнет крипер, я притворяюсь декорацией."
+                                 "Скажи честно, ты ведь понятия не имеешь, куда мы идём?"
                              ],
                "banter_step_2":  [
                                      "Не каркай, я только что броню починил!",
                                      "Да нет же, у того дуба ветка на два пикселя левее была.",
                                      "Выкинь ты этот булыжник, всё равно ни разу не пригодился!",
-                                     "Конечно имею! Нам... ну, примерно вон туда.",
-                                     "Не ной, зато свежим воздухом подышали.",
-                                     "Ладно, пять секунд передышки, я покараулю.",
-                                     "Ага, щит поближе держи и смотри по сторонам.",
-                                     "Отличный план, только взрываться будешь сам."
+                                     "Конечно имею! Нам... ну, примерно вон туда."
                                  ],
                "banter_step_3":  [
                                      "Ладно-ладно, держись рядом, чтобы мне твой лут не собирать.",
                                      "Если выйдем обратно на спавн, виноват будешь ты.",
                                      "Эй, а вдруг срочно понадобится мост через лаву?!",
-                                     "Звучит максимально надёжно. Веди, Сусанин.",
-                                     "Ладно, впереди точно должен быть нормальный лут.",
-                                     "Всё, отдышались. Погнали дальше.",
-                                     "Понял, прикрываю спину.",
-                                     "Договорились, идём аккуратно."
+                                     "Звучит максимально надёжно. Веди, Сусанин."
                                  ],
                "banter_step_4":  [
                                      "По рукам. Смотри в оба.",
                                      "Будем считать, что это был тактический крюк.",
                                      "Ну тащи свои камни, раз такой запасливый.",
-                                     "С таким навигатором мы точно не пропадём.",
-                                     "Пошли проверим, пока не стемнело.",
-                                     "Я прямо за тобой.",
-                                     "Никто мимо нас не проскочит.",
-                                     "Вперёд, приключения ждут!"
+                                     "С таким навигатором мы точно не пропадём."
                                  ],
                "equip_item":  [
                                   "Сидит отлично.",

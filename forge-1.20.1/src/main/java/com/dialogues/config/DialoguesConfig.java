@@ -106,14 +106,10 @@ public class DialoguesConfig {
         public final ForgeConfigSpec.IntValue replyDelayMaxMs;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
         public final ForgeConfigSpec.BooleanValue allowCustomVoicesOnServer;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> valuableOres;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> bossEntities;
 
         public final Map<String, ForgeConfigSpec.BooleanValue> triggerEnabled = new HashMap<>();
         public final Map<String, ForgeConfigSpec.DoubleValue> triggerChances = new HashMap<>();
         public final Map<String, ForgeConfigSpec.IntValue> triggerCooldowns = new HashMap<>();
-        private volatile Set<String> cachedValuableOres = Set.of();
-        private volatile Set<String> cachedBossEntities = Set.of();
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
@@ -128,8 +124,6 @@ public class DialoguesConfig {
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
             allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false);
-            valuableOres = builder.translation("dialogues.config.valuableOres").defineListAllowEmpty("valuableOres", List.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris"), o -> o instanceof String);
-            bossEntities = builder.translation("dialogues.config.bossEntities").defineListAllowEmpty("bossEntities", List.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian"), o -> o instanceof String);
             builder.pop();
 
             builder.translation("dialogues.config.category.trigger_enabled").push("trigger_enabled");
@@ -160,21 +154,15 @@ public class DialoguesConfig {
             builder.pop();
         }
 
-        public void refreshCaches() {
-            Set<String> ores = new HashSet<>();
-            for (String s : valuableOres.get()) if (s != null && !s.isBlank()) ores.add(s.trim().toLowerCase(Locale.ROOT));
-            cachedValuableOres = Collections.unmodifiableSet(ores);
-            Set<String> bosses = new HashSet<>();
-            for (String s : bossEntities.get()) if (s != null && !s.isBlank()) bosses.add(s.trim().toLowerCase(Locale.ROOT));
-            cachedBossEntities = Collections.unmodifiableSet(bosses);
-        }
+        private static final Set<String> DEFAULT_ORES = Set.of("minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:ancient_debris");
+        private static final Set<String> DEFAULT_BOSSES = Set.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian");
+        public void refreshCaches() {}
         public boolean isTriggerEnabled(String key) { var v = triggerEnabled.get(key); return v != null && v.get(); }
         public double getChance(String key) { var v = triggerChances.get(key); return v != null ? safeDouble(v, 1.0) : 1.0; }
         public long getCooldownMs(String key) { var v = triggerCooldowns.get(key); return v != null ? safeInt(v, 15000) : 15000L; }
-        public boolean isValuableOre(ResourceLocation id) { if (id == null) return false; if (cachedValuableOres.size() != valuableOres.get().size()) refreshCaches(); return cachedValuableOres.contains(id.toString().toLowerCase(Locale.ROOT)); }
-        public boolean isBossEntity(ResourceLocation id) { if (id == null) return false; if (cachedBossEntities.size() != bossEntities.get().size()) refreshCaches(); return cachedBossEntities.contains(id.toString().toLowerCase(Locale.ROOT)); }
+        public boolean isValuableOre(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_ORES.contains(s) || PhraseManager.hasCustomTarget("rare_ore", id); }
+        public boolean isBossEntity(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_BOSSES.contains(s) || PhraseManager.hasCustomTarget("boss_kill", id); }
     }
-
     public static class Client {
         public static final boolean TEXT_ANIMATOR_LOADED = ModList.get().isLoaded("textanimator");
         public final ForgeConfigSpec.BooleanValue enableInSingleplayer, enableInMultiplayer, allowNetworkCustomVoices, enableWorldSubtitles;
@@ -183,19 +171,7 @@ public class DialoguesConfig {
         public final ForgeConfigSpec.IntValue typingSpeedTicks, soundEveryNChars, stayDurationTicks, worldSubtitleDistance, ownSubtitleOffsetY;
         public final ForgeConfigSpec.ConfigValue<String> subtitleColor;
         public final ForgeConfigSpec.EnumValue<TextAnimationType> textAnimation;
-        public final ForgeConfigSpec.ConfigValue<List<? extends String>> customBiomePhrases, customEquipPhrases, customCraftPhrases, customOrePhrases, customKillPhrases, customHurtByPhrases, customPassiveAttackPhrases, customThoughtEntityPhrases, customThoughtItemPhrases;
-
         private volatile int cachedRgb = 0xFFFFFF;
-                private volatile Map<String, List<String>> cachedBiomeMap = Map.of();
-        private volatile Map<String, List<String>> cachedEquipMap = Map.of();
-        private volatile Map<String, List<String>> cachedCraftMap = Map.of();
-private volatile Map<String, List<String>> cachedOreMap = Map.of();
-        private volatile Map<String, List<String>> cachedKillMap = Map.of();
-        private volatile Map<String, List<String>> cachedHurtByMap = Map.of();
-        private volatile Map<String, List<String>> cachedPassiveMap = Map.of();
-        private volatile Map<String, List<String>> cachedThoughtEntityMap = Map.of();
-        private volatile Map<String, List<String>> cachedThoughtItemMap = Map.of();
-
         public Client(ForgeConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
             enableInSingleplayer = builder.translation("dialogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
@@ -222,17 +198,6 @@ private volatile Map<String, List<String>> cachedOreMap = Map.of();
             ownSubtitleOffsetY = builder.translation("dialogues.config.ownSubtitleOffsetY").defineInRange("ownSubtitleOffsetY", 0, -50, 100);
             builder.pop();
 
-            builder.translation("dialogues.config.category.custom_reactions").push("custom_reactions");
-                        customBiomePhrases = builder.translation("dialogues.config.customBiomePhrases").defineListAllowEmpty("customBiomePhrases", List.of(), o -> o instanceof String);
-            customEquipPhrases = builder.translation("dialogues.config.customEquipPhrases").defineListAllowEmpty("customEquipPhrases", List.of(), o -> o instanceof String);
-            customCraftPhrases = builder.translation("dialogues.config.customCraftPhrases").defineListAllowEmpty("customCraftPhrases", List.of(), o -> o instanceof String);
-customOrePhrases = builder.translation("dialogues.config.customOrePhrases").defineListAllowEmpty("customOrePhrases", List.of(), o -> o instanceof String);
-            customKillPhrases = builder.translation("dialogues.config.customKillPhrases").defineListAllowEmpty("customKillPhrases", List.of(), o -> o instanceof String);
-            customHurtByPhrases = builder.translation("dialogues.config.customHurtByPhrases").defineListAllowEmpty("customHurtByPhrases", List.of(), o -> o instanceof String);
-            customPassiveAttackPhrases = builder.translation("dialogues.config.customPassiveAttackPhrases").defineListAllowEmpty("customPassiveAttackPhrases", List.of(), o -> o instanceof String);
-            customThoughtEntityPhrases = builder.translation("dialogues.config.customThoughtEntityPhrases").defineListAllowEmpty("customThoughtEntityPhrases", List.of(), o -> o instanceof String);
-            customThoughtItemPhrases = builder.translation("dialogues.config.customThoughtItemPhrases").defineListAllowEmpty("customThoughtItemPhrases", List.of(), o -> o instanceof String);
-            builder.pop();
         }
 
         private static boolean isFilteredOutByMissingMod(String key) {
@@ -268,67 +233,9 @@ customOrePhrases = builder.translation("dialogues.config.customOrePhrases").defi
             } else {
                 cachedRgb = 0xFFFFFF;
             }
-                        cachedBiomeMap = parseCustomMap(customBiomePhrases.get());
-            cachedEquipMap = parseCustomMap(customEquipPhrases.get());
-            cachedCraftMap = parseCustomMap(customCraftPhrases.get());
-cachedOreMap = parseCustomMap(customOrePhrases.get());
-            cachedKillMap = parseCustomMap(customKillPhrases.get());
-            cachedHurtByMap = parseCustomMap(customHurtByPhrases.get());
-            cachedPassiveMap = parseCustomMap(customPassiveAttackPhrases.get());
-            cachedThoughtEntityMap = parseCustomMap(customThoughtEntityPhrases.get());
-            cachedThoughtItemMap = parseCustomMap(customThoughtItemPhrases.get());
         }
 
-        private static Map<String, List<String>> parseCustomMap(List<? extends String> rawList) {
-            if (rawList == null || rawList.isEmpty()) return Map.of();
-            Map<String, List<String>> map = new HashMap<>();
-            int totalAdded = 0;
-            Set<String> validPers = Set.of("default", "optimist", "cynic", "cautious", "reckless");
-            for (String entry : rawList) {
-                if (entry == null || totalAdded >= 256) continue;
-                int sep = entry.indexOf('|');
-                if (sep <= 0 || sep >= entry.length() - 1) continue;
-                String id = entry.substring(0, sep).trim().toLowerCase(Locale.ROOT);
-                if (ResourceLocation.tryParse(id) == null || !id.contains(":")) continue;
-                String rest = entry.substring(sep + 1).trim();
-                String key = id;
-                int sep2 = rest.indexOf('|');
-                if (sep2 > 0 && sep2 < rest.length() - 1) {
-                    String maybePers = rest.substring(0, sep2).trim().toLowerCase(Locale.ROOT);
-                    if (validPers.contains(maybePers)) {
-                        key = id + "|" + maybePers;
-                        rest = rest.substring(sep2 + 1).trim();
-                    }
-                }
-                if (rest.isEmpty()) continue;
-                if (rest.length() > 128) rest = rest.substring(0, 128);
-                List<String> list = map.computeIfAbsent(key, k -> new ArrayList<>());
-                if (list.size() < 32) {
-                    list.add(rest);
-                    totalAdded++;
-                }
-            }
-            return Collections.unmodifiableMap(map);
-        }
         public int getSubtitleRgb() { return cachedRgb; }
         public TextAnimationType getTextAnimation() { return (!TEXT_ANIMATOR_LOADED || textAnimation == null) ? TextAnimationType.NONE : textAnimation.get(); }
-                private static List<String> lookupCustom(Map<String, List<String>> map, ResourceLocation id, String pers) {
-            if (id == null) return List.of();
-            String base = id.toString().toLowerCase(Locale.ROOT);
-            if (pers != null && !pers.isEmpty()) {
-                List<String> byPers = map.get(base + "|" + pers.toLowerCase(Locale.ROOT));
-                if (byPers != null && !byPers.isEmpty()) return byPers;
             }
-            return map.getOrDefault(base, List.of());
-        }
-        public List<String> getCustomBiomePhrases(ResourceLocation id, String p) { return lookupCustom(cachedBiomeMap, id, p); }
-        public List<String> getCustomEquipPhrases(ResourceLocation id, String p) { return lookupCustom(cachedEquipMap, id, p); }
-        public List<String> getCustomCraftPhrases(ResourceLocation id, String p) { return lookupCustom(cachedCraftMap, id, p); }
-        public List<String> getCustomOrePhrases(ResourceLocation id, String p) { return lookupCustom(cachedOreMap, id, p); }
-        public List<String> getCustomKillPhrases(ResourceLocation id, String p) { return lookupCustom(cachedKillMap, id, p); }
-        public List<String> getCustomHurtByPhrases(ResourceLocation id, String p) { return lookupCustom(cachedHurtByMap, id, p); }
-        public List<String> getCustomPassiveAttackPhrases(ResourceLocation id, String p) { return lookupCustom(cachedPassiveMap, id, p); }
-        public List<String> getCustomThoughtEntityPhrases(ResourceLocation id, String p) { return lookupCustom(cachedThoughtEntityMap, id, p); }
-        public List<String> getCustomThoughtItemPhrases(ResourceLocation id, String p) { return lookupCustom(cachedThoughtItemMap, id, p); }
-    }
 }
