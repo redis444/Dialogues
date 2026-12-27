@@ -366,6 +366,7 @@ public class ServerDialogueHandler {
         int phraseIndex = ThreadLocalRandom.current().nextInt(10000);
         boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key);
         ResourceLocation marker = isBanterTurn ? BANTER_MARKER : null;
+        final int finalPhraseIndex = phraseIndex;
         Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
@@ -468,6 +469,7 @@ public class ServerDialogueHandler {
 
         boolean isBanterTurn = "idle_chat".equals(key) || "banter_step_2".equals(key) || "banter_step_3".equals(key);
         ResourceLocation marker = isBanterTurn ? BANTER_MARKER : null;
+        final int finalPhraseIndex = phraseIndex;
         Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
         List<ServerPlayer> nearbyAllies = null;
         String replyKey = DialoguesConfig.COMMON.enableMultiplayerReplies.get() ? REPLY_TRIGGERS.get(key) : null;
@@ -476,7 +478,7 @@ public class ServerDialogueHandler {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
             if (radiusSq >= p.distanceToSqr(sender)) {
                 String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();
