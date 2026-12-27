@@ -29,11 +29,11 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         Map.entry("hurt", "reply_hurt"), Map.entry("low_hp", "reply_low_hp"), Map.entry("call_help", "reply_help"),
         Map.entry("rare_ore", "reply_rare_ore"), Map.entry("boss_kill", "reply_boss_kill"),
         Map.entry("totem_used", "reply_totem"), Map.entry("totem_last", "reply_totem_last"),
-        Map.entry("handover_give", "reply_handover"), Map.entry("attack_passive", "reply_attack_passive"),
+        Map.entry("reply_handover"), Map.entry("attack_passive", "reply_attack_passive"),
         Map.entry("dimension_overworld", "reply_dimension_overworld"), Map.entry("raid_start", "reply_raid_start"),
         Map.entry("raid_victory", "reply_raid_victory"), Map.entry("equip_item", "reply_equip_item")
     );
-    private static final Set<String> MP_ONLY = Set.of("idle_chat", "ally_death", "ally_kill", "call_help", "friendly_fire_attack", "friendly_fire_hurt", "handover_give", "vial_revive", "vial_miss", "raid_start", "raid_victory", "raid_defeat");
+    private static final Set<String> MP_ONLY = Set.of("idle_chat", "ally_death", "ally_kill", "call_help", "friendly_fire_attack", "friendly_fire_hurt", "raid_start", "raid_victory", "raid_defeat");
     private static final Set<String> ID_EVENTS = Set.of(
         "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
         "thought_hostile", "thought_passive", "thought_boss", "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
