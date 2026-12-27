@@ -21,10 +21,6 @@ public class DialoguesConfig {
     public static final Client CLIENT;
 
     public enum VoiceType { AUTO, HARP, FLUTE, GUITAR, XYLOPHONE, BANJO, BASS }
-    public enum BanterTurns {
-        TWO(2), THREE(3), FOUR(4);
-        public final int count;
-        BanterTurns(int count) { this.count = count; }
         public static BanterTurns fromNumber(int n) { return n <= 2 ? TWO : (n >= 4 ? FOUR : THREE); }
     }
 
@@ -103,7 +99,6 @@ public class DialoguesConfig {
         public final ModConfigSpec.IntValue globalReplyCooldownMs;
         public final ModConfigSpec.BooleanValue treatAllPlayersAsAllies;
         public final ModConfigSpec.BooleanValue enableMultiplayerReplies;
-        public final ModConfigSpec.EnumValue<BanterTurns> maxBanterTurns;
         public final ModConfigSpec.IntValue replyDelayMinMs;
         public final ModConfigSpec.IntValue replyDelayMaxMs;
         public final ModConfigSpec.BooleanValue allowCustomVoicesOnServer;
@@ -120,7 +115,6 @@ public class DialoguesConfig {
             globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
             treatAllPlayersAsAllies = builder.translation("dialogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.translation("dialogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
-            maxBanterTurns = builder.translation("dialogues.config.maxBanterTurns").defineEnum("maxBanterTurns", BanterTurns.THREE);
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false);
