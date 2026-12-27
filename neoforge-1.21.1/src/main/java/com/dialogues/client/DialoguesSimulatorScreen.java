@@ -86,7 +86,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         else if (supportsCustomId()) { String cat = currentTrigger(); minecraft.setScreen(new AddCustomIdScreen(this, cat, () -> { this.lineSeeds[0] = totalPrimaryCount(cat) - 1; this.activeLineIndex = 0; })); }
     }
     @Override protected void onDeleteTopic() {
-        if (isBanter()) { PhraseManager.deleteCustomBanter(lang(), banterTopicIdx); banterTopicIdx = Math.max(0, banterTopicIdx - 1); activeLineIndex = -1; }
+        if (isBanter()) { int prev = Math.floorMod(banterTopicIdx, PhraseManager.totalBanterTopics(lang())); PhraseManager.deleteCustomBanter(lang(), prev); banterTopicIdx = Math.max(0, Math.min(prev - 1, PhraseManager.totalBanterTopics(lang()) - 1)); activeLineIndex = -1; }
         else if (canDeleteTopic()) { String cat = currentTrigger(); int baseSz = PhraseManager.getPool(lang(), cat).size(), tot = totalPrimaryCount(cat); PhraseManager.removeCustomReactionInCategory(cat, Math.floorMod(lineSeeds[0], tot) - baseSz); lineSeeds[0] = Math.max(0, lineSeeds[0] - 1); }
     }
     @Override protected void onCycleEvent(int dir) {
@@ -177,30 +177,45 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private static final class NewBanterScreen extends Screen {
         private final Screen parent; private final java.util.function.IntConsumer onCreated; private final AnimationEngine anim = new AnimationEngine();
         private EditBox nameBox; private final EditBox[] lineBoxes = new EditBox[4];
+        private int turnCount = 2;
         NewBanterScreen(Screen p, java.util.function.IntConsumer cb) { super(Component.literal("New Banter")); this.parent = p; this.onCreated = cb; }
         @Override protected void init() {
+            String prevName = nameBox != null ? nameBox.getValue() : "";
+            String[] prevLines = new String[4];
+            for (int i = 0; i < 4; i++) prevLines[i] = lineBoxes[i] != null ? lineBoxes[i].getValue() : "";
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
-            nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.literal("Topic Name (e.g. Creepers)...")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
-            for (int i = 0; i < 4; i++) { int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.literal("Turn " + (i + 1) + (i < 2 ? " (required)" : " (leave blank for " + i + "-turn banter)"))); lineBoxes[i] = eb; addRenderableWidget(eb); }
-            addRenderableWidget(new RoseButton(anim, "create", x, y + 130, 96, 20, Component.literal("Create"), true, b -> {
+            nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.literal("Banter Topic Name...")); nameBox.setValue(prevName); addRenderableWidget(nameBox);
+            for (int i = 0; i < turnCount; i++) {
+                int ly = y + 28 + i * 24;
+                EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1)));
+                eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128);
+                eb.setHint(Component.literal("Turn " + (i + 1) + "..."));
+                eb.setValue(prevLines[i]);
+                lineBoxes[i] = eb; addRenderableWidget(eb);
+            }
+            for (int i = turnCount; i < 4; i++) lineBoxes[i] = null;
+            int ctrlY = y + 28 + turnCount * 24 + 4;
+            if (turnCount < 4) addRenderableWidget(new RoseButton(anim, "add_t", x, ctrlY, 88, 16, Component.literal("+ Add Turn"), false, b -> { turnCount++; rebuildWidgets(); }));
+            if (turnCount > 2) addRenderableWidget(new RoseButton(anim, "rem_t", x + (turnCount < 4 ? 94 : 0), ctrlY, 96, 16, Component.literal("- Remove Turn"), false, b -> { turnCount--; rebuildWidgets(); }));
+            int footY = ctrlY + 26;
+            addRenderableWidget(new RoseButton(anim, "create", x, footY, 96, 20, Component.literal("Create"), true, b -> {
                 String nm = nameBox.getValue().trim(); List<String> ls = new ArrayList<>();
-                for (EditBox eb : lineBoxes) { String v = eb.getValue().trim(); if (!v.isEmpty()) ls.add(v); else break; }
-                if (!nm.isEmpty() && ls.size() >= 2) { int idx = PhraseManager.addCustomBanter(nm, ls); onCreated.accept(idx); onClose(); }
+                for (int i = 0; i < turnCount; i++) { String v = lineBoxes[i].getValue().trim(); if (!v.isEmpty()) ls.add(v); }
+                if (!nm.isEmpty() && ls.size() == turnCount) { int idx = PhraseManager.addCustomBanter(nm, ls); onCreated.accept(idx); onClose(); }
             }));
-            addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, y + 130, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
+            addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, footY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
         }
         @Override public void render(GuiGraphics g, int mx, int my, float pt) {
             anim.beginFrame(); RoseGoldTheme.drawBackdrop(g, width, height, 0f, 0f);
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
             g.drawString(font, title, x, 22, RoseGoldTheme.ACCENT_GOLD);
             RoseGoldTheme.drawCard(g, x, y, w, 18, nameBox != null && nameBox.isFocused() ? 1f : 0f, nameBox != null && nameBox.isFocused());
-            for (int i = 0; i < 4; i++) RoseGoldTheme.drawCard(g, x, y + 28 + i * 24, w, 18, lineBoxes[i] != null && lineBoxes[i].isFocused() ? 1f : 0f, lineBoxes[i] != null && lineBoxes[i].isFocused());
+            for (int i = 0; i < turnCount; i++) RoseGoldTheme.drawCard(g, x, y + 28 + i * 24, w, 18, lineBoxes[i] != null && lineBoxes[i].isFocused() ? 1f : 0f, lineBoxes[i] != null && lineBoxes[i].isFocused());
             super.render(g, mx, my, pt);
         }
         @Override public void removed() { anim.clear(); super.removed(); }
         @Override public void onClose() { if (minecraft != null) minecraft.setScreen(parent); }
     }
-
     private static final class AddCustomIdScreen extends Screen {
         private final Screen parent; private final String cat; private final Runnable onAdded; private final AnimationEngine anim = new AnimationEngine();
         private EditBox idBox, textBox;
