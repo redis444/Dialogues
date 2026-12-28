@@ -130,7 +130,7 @@ public class ServerDialogueHandler {
 
     private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>(); private static final Map<ResourceLocation, Long> WORLD_BANTER_LOCK_UNTIL = new ConcurrentHashMap<>();
     public static final ResourceLocation BANTER_MARKER = new ResourceLocation(DialoguesMod.MOD_ID, "banter");
-    private static volatile int LAST_BANTER_TOPIC = -1; lastBroadcastChatMode = null;
+    private static volatile int LAST_BANTER_TOPIC = -1;
     private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
     private record BanterSession(int id, net.minecraft.resources.ResourceKey<Level> dim, List<UUID> participants, UUID expectedSpeaker, int topicIdx, int nextTurn, int maxTurns, double maxDistSq, long expiresAtMs) {}
     private static final Map<UUID, BanterSession> ACTIVE_BANTERS = new ConcurrentHashMap<>();
