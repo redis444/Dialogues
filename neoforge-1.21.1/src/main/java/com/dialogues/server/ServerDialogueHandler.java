@@ -619,7 +619,6 @@ public class ServerDialogueHandler {
         return false;
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
     @SubscribeEvent(priority = EventPriority.HIGHEST) public static void onServerChat(ServerChatEvent e) { if (e.isCanceled() || !DialoguesConfig.COMMON.chatSpeechMode.get()) return; ServerPlayer s = e.getPlayer(); if (s == null) return; String r = e.getRawText(); if (r == null) return; String t = r.trim(); if (t.isEmpty() || t.startsWith("/") || t.startsWith("!") || t.startsWith(".") || t.startsWith("#")) return; e.setCanceled(true); if (!canTrigger(s, "chat_anti_spam", 300L)) return; String msg = t.length() > 128 ? t.substring(0, 128) : t; double rad = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0); double rSq = rad * rad; PlayerProfile pr = playerProfiles.getOrDefault(s.getUUID(), DEFAULT_PROFILE); var pkt = new ServerBroadcastPacket("__raw__", s.getUUID(), pr.voiceType, pr.voicePitch, msg, null, 0); for (ServerPlayer p : s.serverLevel().players()) { if (Math.abs(p.getX() - s.getX()) <= rad && Math.abs(p.getZ() - s.getZ()) <= rad && p.distanceToSqr(s) <= rSq) ModNetwork.sendToPlayer(p, pkt); } }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerHandOverInteract(PlayerInteractEvent.EntityInteract event) {
