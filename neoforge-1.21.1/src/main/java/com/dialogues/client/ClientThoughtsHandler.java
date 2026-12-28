@@ -174,7 +174,7 @@ public class ClientThoughtsHandler {
     public static void onItemTooltip(ItemTooltipEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || event.getEntity() != mc.player || event.getItemStack().isEmpty()) return;
-        if (!(mc.screen instanceof AbstractContainerScreen<?>)) return;
+        if (!(mc.screen instanceof AbstractContainerScreen<?>) || DialoguesConfig.COMMON.chatSpeechMode.get()) return;
         event.getToolTip().add(getCachedHintComponent(canUseThoughts(mc)));
     }
 
