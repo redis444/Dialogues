@@ -65,7 +65,7 @@ public class DialoguesMod {
                 }
             } catch (Throwable ignored) {}
             DialoguesConfig.COMMON.refreshCaches();
-            if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds();
+            if (!DialoguesConfig.COMMON.allowCustomVoicesOnServer.get()) com.dialogues.server.ServerDialogueHandler.clearAllCustomSounds(); com.dialogues.server.ServerDialogueHandler.syncChatSpeechMode(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer());
         } else if (spec == DialoguesConfig.CLIENT_SPEC) {
             DialoguesConfig.CLIENT.refreshCaches();
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {

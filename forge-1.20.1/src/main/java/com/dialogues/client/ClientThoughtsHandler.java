@@ -71,7 +71,7 @@ public class ClientThoughtsHandler {
 
     public static boolean canUseThoughts(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null) return false;
-        if (DialoguesConfig.COMMON.chatSpeechMode.get() || mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
+        if (ClientDialogueHandler.isChatSpeechModeActive() || mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
         long now = System.currentTimeMillis();
         if ((now - lastRequestMs) < 5000L) return false;
         if (!ClientDialogueHandler.activeDialogues.isEmpty()) return false;
@@ -174,7 +174,7 @@ public class ClientThoughtsHandler {
     public static void onItemTooltip(ItemTooltipEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || event.getEntity() != mc.player || event.getItemStack().isEmpty()) return;
-        if (!(mc.screen instanceof AbstractContainerScreen<?>) || DialoguesConfig.COMMON.chatSpeechMode.get()) return;
+        if (!(mc.screen instanceof AbstractContainerScreen<?>) || ClientDialogueHandler.isChatSpeechModeActive()) return;
         event.getToolTip().add(getCachedHintComponent(canUseThoughts(mc)));
     }
 

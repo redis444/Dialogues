@@ -197,7 +197,7 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(player, fallbackKey);
     }
 
-    public static void clearAllCustomSounds() { playerCustomSounds.clear(); }
+    public static void clearAllCustomSounds() { playerCustomSounds.clear(); } public static void syncChatSpeechMode(MinecraftServer srv) { boolean on = DialoguesConfig.COMMON.chatSpeechMode.get(); if (on) { ACTIVE_BANTERS.clear(); ACTIVE_BANTER_TOPIC.clear(); WORLD_BANTER_LOCK_UNTIL.clear(); } if (srv != null) { for (ServerPlayer sp : srv.getPlayerList().getPlayers()) ModNetwork.sendToPlayer(sp, new ServerBroadcastPacket("__chat_mode__", sp.getUUID(), "auto", 1.0f, on ? "1" : "0", null, 0)); } }
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
         if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
@@ -244,7 +244,7 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onPlayerLoginSyncSounds(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer joined)) return;
-        syncQuietEnvironment(joined, 3500L);
+        syncQuietEnvironment(joined, 3500L); ModNetwork.sendToPlayer(joined, new ServerBroadcastPacket("__chat_mode__", joined.getUUID(), "auto", 1.0f, DialoguesConfig.COMMON.chatSpeechMode.get() ? "1" : "0", null, 0));
         commitCooldown(joined, "solo_idle", 45000L);
         commitCooldown(joined, "idle_chat", 30000L);
         if (joined.getServer() != null) {
