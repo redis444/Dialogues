@@ -195,7 +195,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
 
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) { handleDialoguePacket(speakerId, speakerName, rawText, voiceType, voicePitch, priority, false); }
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance(); if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
             clearAll(mc);
             return;
@@ -293,7 +293,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     }
 
     public static ActiveDialogue getOwnDialogue() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance(); if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         return mc.player != null ? activeDialogues.get(mc.player.getUUID()) : null;
     }
 
@@ -304,7 +304,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     public static boolean hasActiveDialogue(UUID uuid) { pumpDialogues(Minecraft.getInstance()); return uuid != null && activeDialogues.containsKey(uuid); }
 
     public static boolean hasWorldDialogues() { pumpDialogues(Minecraft.getInstance());
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance(); if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         UUID self = mc.player != null ? mc.player.getUUID() : null;
         for (UUID id : activeDialogues.keySet()) {
             if (!id.equals(self)) return true;
@@ -325,12 +325,12 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     }
 
     public static void onBroadcastReceived(String key, UUID speakerId, String voiceType, float voicePitch, String personality, ResourceLocation targetId, int phraseIndex) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance(); if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         if (!isDialogueAllowedInCurrentMode(mc)) return;
         String lang = getGameLang(mc);
         String actualVoice = (voiceType != null && voiceType.contains("|")) ? voiceType.split("\\|")[0] : voiceType;
         String text;
-        if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; } if ("__raw__".equals(key)) {
+        if ("__raw__".equals(key)) {
             text = personality;
         } else {
             text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, "default", targetId, phraseIndex);
@@ -346,7 +346,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
     }
 
     public static void syncVoiceToServer() {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance(); if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         if (mc.player == null || mc.getConnection() == null) return;
         String vt = DialoguesConfig.CLIENT.voiceType.get().name().toLowerCase(Locale.ROOT);
         float vp = (float) DialoguesConfig.safeDouble(DialoguesConfig.CLIENT.voicePitch, 1.0);
@@ -369,7 +369,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
 
     @SubscribeEvent
     public static void onConfigReload(net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) {
-        Minecraft mc = Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance(); if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         if (!isDialogueAllowedInCurrentMode(mc)) clearAll(mc);
         if (event.getConfig().getType() == net.minecraftforge.fml.config.ModConfig.Type.CLIENT) {
             if (!DialoguesConfig.CLIENT.allowNetworkCustomVoices.get()) CustomVoiceSoundManager.clearRemoteVoices();

@@ -108,7 +108,7 @@ public class ServerDialogueHandler {
 
     private static final Map<UUID, Long> GROUP_BANTER_CD = new ConcurrentHashMap<>(); private static final Map<ResourceLocation, Long> WORLD_BANTER_LOCK_UNTIL = new ConcurrentHashMap<>();
     public static final ResourceLocation BANTER_MARKER = ResourceLocation.fromNamespaceAndPath(DialoguesMod.MOD_ID, "banter");
-    private static volatile int LAST_BANTER_TOPIC = -1;
+    private static volatile int LAST_BANTER_TOPIC = -1; lastBroadcastChatMode = null;
     private static final Map<UUID, Integer> ACTIVE_BANTER_TOPIC = new ConcurrentHashMap<>();
     private record BanterSession(int id, net.minecraft.resources.ResourceKey<Level> dim, List<UUID> participants, UUID expectedSpeaker, int topicIdx, int nextTurn, int maxTurns, double maxDistSq, long expiresAtMs) {}
     private static final Map<UUID, BanterSession> ACTIVE_BANTERS = new ConcurrentHashMap<>();
@@ -197,7 +197,7 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(player, fallbackKey);
     }
 
-    public static void clearAllCustomSounds() { playerCustomSounds.clear(); } public static void syncChatSpeechMode(MinecraftServer srv) { boolean on = DialoguesConfig.COMMON.chatSpeechMode.get(); if (on) { ACTIVE_BANTERS.clear(); ACTIVE_BANTER_TOPIC.clear(); WORLD_BANTER_LOCK_UNTIL.clear(); } if (srv != null) { for (ServerPlayer sp : srv.getPlayerList().getPlayers()) ModNetwork.sendToPlayer(sp, new ServerBroadcastPacket("__chat_mode__", sp.getUUID(), "auto", 1.0f, on ? "1" : "0", null, 0)); } }
+    private static volatile Boolean lastBroadcastChatMode = null; public static void clearAllCustomSounds() { playerCustomSounds.clear(); } public static void syncChatSpeechMode(MinecraftServer srv) { boolean on = DialoguesConfig.COMMON.chatSpeechMode.get(); lastBroadcastChatMode = on; if (on) { ACTIVE_BANTERS.clear(); ACTIVE_BANTER_TOPIC.clear(); WORLD_BANTER_LOCK_UNTIL.clear(); } if (srv != null) { for (ServerPlayer sp : srv.getPlayerList().getPlayers()) ModNetwork.sendToPlayer(sp, new ServerBroadcastPacket("__chat_mode__", sp.getUUID(), "auto", 1.0f, on ? "1" : "0", null, 0)); } }
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
         if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
@@ -814,7 +814,7 @@ public class ServerDialogueHandler {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         scheduleOnServerThread(server, 1000L, () -> {
             if (!server.isRunning() || serverSessionId != session) return;
-            if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; }
+            if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; } boolean curChatMode = DialoguesConfig.COMMON.chatSpeechMode.get(); if (lastBroadcastChatMode == null || lastBroadcastChatMode != curChatMode) syncChatSpeechMode(server);
             for (ServerLevel level : server.getAllLevels()) {
                 if (level.dimension().equals(Level.OVERWORLD)) {
                     String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
@@ -1073,6 +1073,6 @@ public class ServerDialogueHandler {
         ACTIVE_BANTER_TOPIC.clear(); ACTIVE_BANTERS.clear();
         WAS_IN_DARKNESS.clear(); LAST_CHECKED_POS.clear();
         WAS_STUCK.clear(); IGNORE_EQUIP_UNTIL.clear(); IGNORE_ENV_UNTIL.clear();
-        LAST_BANTER_TOPIC = -1;
+        LAST_BANTER_TOPIC = -1; lastBroadcastChatMode = null;
     }
 }
