@@ -71,7 +71,7 @@ public class ClientThoughtsHandler {
 
     public static boolean canUseThoughts(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null) return false;
-        if (mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get() || mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
         long now = System.currentTimeMillis();
         if ((now - lastRequestMs) < 5000L) return false;
         if (!ClientDialogueHandler.activeDialogues.isEmpty()) return false;

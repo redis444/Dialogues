@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -309,7 +310,7 @@ public class ServerDialogueHandler {
             }
             return;
         }
-        if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
         if (!THOUGHT_KEYS.contains(category)) return;
         if (!canTrigger(sender, "thought_manual", 5000L)) return;
 
@@ -367,7 +368,7 @@ public class ServerDialogueHandler {
     }
 
     public static void tryTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
-        if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender)) return;
         boolean isTotem = "totem_used".equals(key) || "totem_last".equals(key);
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
@@ -618,6 +619,8 @@ public class ServerDialogueHandler {
         return false;
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void onServerChat(ServerChatEvent e) { if (e.isCanceled() || !DialoguesConfig.COMMON.chatSpeechMode.get()) return; ServerPlayer s = e.getPlayer(); if (s == null) return; String r = e.getRawText(); if (r == null) return; String t = r.trim(); if (t.isEmpty() || t.startsWith("/") || t.startsWith("!") || t.startsWith(".") || t.startsWith("#")) return; e.setCanceled(true); if (!canTrigger(s, "chat_anti_spam", 300L)) return; String msg = t.length() > 128 ? t.substring(0, 128) : t; double rad = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0); double rSq = rad * rad; PlayerProfile pr = playerProfiles.getOrDefault(s.getUUID(), DEFAULT_PROFILE); var pkt = new ServerBroadcastPacket("__raw__", s.getUUID(), pr.voiceType, pr.voicePitch, msg, null, 0); for (ServerPlayer p : s.serverLevel().players()) { if (Math.abs(p.getX() - s.getX()) <= rad && Math.abs(p.getZ() - s.getZ()) <= rad && p.distanceToSqr(s) <= rSq) ModNetwork.sendToPlayer(p, pkt); } }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerHandOverInteract(PlayerInteractEvent.EntityInteract event) {
         if (!HANDOVER_MOD_LOADED || event.getLevel().isClientSide()) return;
