@@ -202,6 +202,9 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         }
         pumpDialogues(mc);
 
+        ActiveDialogue current = activeDialogues.get(speakerId);
+        if (current != null && current.priority > priority) return;
+
         if (priority >= 3) {
             SPEECH_QUEUE.clear();
             activeDialogues.clear();
@@ -235,7 +238,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 : DialoguesConfig.CLIENT.enableInSingleplayer.get();
     }
 
-    public static String getGameLang(Minecraft mc) { if (mc == null || mc.getLanguageManager() == null) return "en"; String l = mc.getLanguageManager().getSelected(); return (l != null && l.toLowerCase(Locale.ROOT).startsWith("ru")) ? "ru" : "en"; }
+    public static String getGameLang(Minecraft mc) { if (mc == null || mc.getLanguageManager() == null) return "en"; String l = mc.getLanguageManager().getSelected(); String c = l == null ? "" : l.toLowerCase(Locale.ROOT); return c.startsWith("ru") ? "ru" : c.startsWith("es") ? "es" : "en"; }
     public static void clearAll(Minecraft mc) { pausedAtMs = 0L;
         SPEECH_QUEUE.clear();
         activeDialogues.clear();
@@ -336,7 +339,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         } else {
             text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, "default", targetId, phraseIndex);
         }
-        int prio = (key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1;
+        int prio = "__raw__".equals(key) ? (phraseIndex == 3 ? 3 : 1) : ((key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1);
         String speakerName = "";
         if (mc.level != null && speakerId != null) {
             Player speaker = mc.level.getPlayerByUUID(speakerId);

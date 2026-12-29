@@ -187,7 +187,12 @@ public class DialoguesConfig {
             } else cachedRgb = 0xFFFFFF;
         }
 
-        public int getSubtitleRgb() { return cachedRgb; }
+        private String cachedHex;
+        public int getSubtitleRgb() {
+            String hex = subtitleColor.get();
+            if (!hex.equals(cachedHex)) { cachedHex = hex; refreshCaches(); }
+            return cachedRgb;
+        }
         public TextAnimationType getTextAnimation() { return (!TEXT_ANIMATOR_LOADED || textAnimation == null) ? TextAnimationType.NONE : textAnimation.get(); }
     }
 }

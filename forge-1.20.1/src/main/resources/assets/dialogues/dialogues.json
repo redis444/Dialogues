@@ -446,6 +446,453 @@
                                  "I forgot the word for... the thing you sit on."
                              ]
            },
+    "es":  {
+        "hunger": [
+            "Hora de cazar o recolectar.",
+            "Me est\u00e1 entrando hambre.",
+            "Me muero de hambre.",
+            "Me estoy quedando sin fuerzas de tanta hambre.",
+            "Necesito picar algo."
+        ],
+        "fall": [
+            "\u00a1Ay, mis piernas!",
+            "Menos mal que en este mundo no tengo huesos... aunque duele igual.",
+            "Uf, eso lo sent\u00ed hasta en los dientes."
+        ],
+        "fire": [
+            "\u00a1No quiero morir en llamas!",
+            "\u00a1Quema! \u00a1Quema! \u00a1Quema!",
+            "\u00a1Arde! \u00a1Arde! \u00a1Arde!"
+        ],
+        "explosion": [
+            "Me zumban los o\u00eddos.",
+            "\u00a1Bum!",
+            "Eso fue... demasiado ruidoso."
+        ],
+        "magic": [
+            "Maldita magia.",
+            "La magia solo trae problemas.",
+            "\u00a1Basta de magia!"
+        ],
+        "darkness": [
+            "Oscuro."
+        ],
+        "item_broken": [
+            "Bueno, esto ya no sirve.",
+            "Maldici\u00f3n.",
+            "Genial."
+        ],
+        "dimension_nether": [
+            "Hola, Nether.",
+            "El portal sigue haciendo un ruido infernal.",
+            "Lo de siempre."
+        ],
+        "dimension_end": [
+            "Vac\u00edo fr\u00edo por todas partes... concentraci\u00f3n."
+        ],
+        "poison": [
+            "No me siento bien...",
+            "Podr\u00eda ser peor.",
+            "Qu\u00e9 mal me siento..."
+        ],
+        "freeze": [
+            "Necesito una fogata, ya.",
+            "Que no me gane el fr\u00edo.",
+            "La congelaci\u00f3n no es ninguna broma."
+        ],
+        "warden_darkness": [
+            "Hay algo aqu\u00ed abajo conmigo...",
+            "Se me sale el coraz\u00f3n... silencio."
+        ],
+        "heat": [
+            "\u00bfAhora soy un cactus?",
+            "\u00bfQu\u00e9 fue eso?",
+            "Qu\u00e9 calor..."
+        ],
+        "thirst": [
+            "\u00bfD\u00f3nde est\u00e1 mi agua?",
+            "Agua...",
+            "Siento que se me cierra la garganta."
+        ],
+        "weather_thunder": [
+            "\u00a1Ese trueno hizo temblar el suelo!"
+        ],
+        "fishing": [
+            "\u00a1Atrap\u00e9 uno!",
+            "\u00a1Han picado!",
+            "\u00a1Buena captura!"
+        ],
+        "loot_chest": [
+            "A ver qu\u00e9 hay dentro.",
+            "Hora de revisar el bot\u00edn.",
+            "Bien, \u00bfqu\u00e9 hay aqu\u00ed?"
+        ],
+        "sniper_hit": [
+            "Buen tiro desde lejos.",
+            "En el blanco.",
+            "\u00a1S\u00ed!"
+        ],
+        "stuck": [
+            "Rayos..."
+        ],
+        "eat_bad": [
+            "Qu\u00e9 asco.",
+            "\u00bfEsto est\u00e1 en mal estado?"
+        ],
+        "warm_up": [
+            "Ya estoy mejor.",
+            "Por fin algo de calor.",
+            "Qu\u00e9 bien volver a entrar en calor."
+        ],
+        "cool_down": [
+            "Mucho m\u00e1s fresco.",
+            "Por fin se me pas\u00f3 el calor.",
+            "Menos mal."
+        ],
+        "tame": [
+            "\u00a1Ahora somos amigos!",
+            "Vamos, compa\u00f1ero.",
+            "No fue tan dif\u00edcil."
+        ],
+        "vial_revive": [
+            "\u00a1Bienvenido de vuelta a la vida!",
+            "\u00a1Arriba, que a\u00fan no hemos terminado!",
+            "\u00a1No te me vuelvas a morir!"
+        ],
+        "vial_miss": [
+            "Bueno, vaya desperdicio...",
+            "No hab\u00eda nadie. Muy bien por m\u00ed.",
+            "Uy, desperdici\u00e9 un frasco en perfecto estado."
+        ],
+        "scuba_dive": [
+            "El equipo de buceo aguanta bien.",
+            "\u00a1Menos mal que traje mi casco de buceo!",
+            "Aqu\u00ed abajo respiro sin problemas."
+        ],
+        "raid_defeat_solo": [
+            "No... no pude protegerlos.",
+            "No pude contenerlos por mi cuenta."
+        ],
+        "raid_victory_solo": [
+            "\u00a1La aldea est\u00e1 a salvo! \u00a1Lo logr\u00e9!",
+            "Ese era el \u00faltimo. \u00a1Qui\u00e9n dir\u00eda, todo un h\u00e9roe de la aldea!"
+        ],
+        "raid_start_solo": [
+            "\u00a1Saqueadores! Empieza un asalto, \u00a1tengo que proteger la aldea!",
+            "\u00bfEse cuerno? \u00a1Hora de defender a los aldeanos!"
+        ],
+        "reply_attack_passive": [
+            "\u00a1Oye! \u00a1Deja en paz a la pobre criatura!",
+            "\u00bfQu\u00e9 te hizo esa criatura inocente?",
+            "Calma, no hace falta meterse con criaturas pac\u00edficas."
+        ],
+        "dimension_overworld": [
+            "\u00a1Por fin de vuelta en el mundo normal!",
+            "\u00a1Hogar, dulce hogar! Qu\u00e9 bien volver.",
+            "\u00a1Al fin en el mundo normal!"
+        ],
+        "attack_passive": [
+            "\u00a1Uy, no quer\u00eda golpear a la pobre criatura!",
+            "Perd\u00f3n, amiguito, se me fue la mano.",
+            "\u00bfPor qu\u00e9 acabo de golpear a una criatura inofensiva?"
+        ],
+        "reply_dimension_overworld": [
+            "\u00a1Bienvenido de vuelta a la superficie!",
+            "\u00a1Qu\u00e9 bien verte de vuelta en una pieza!",
+            "\u00a1Qu\u00e9 bien tenerte otra vez en el mundo normal!"
+        ],
+        "thought_weapon": [
+            "Afilada y fiable.",
+            "Buena para mantener a raya las amenazas.",
+            "A punto para pelear."
+        ],
+        "thought_item": [
+            "Interesante... puede ser \u00fatil.",
+            "Un objeto como cualquier otro.",
+            "Me pregunto para qu\u00e9 me puede servir."
+        ],
+        "thought_passive": [
+            "Parece inofensivo.",
+            "Va a lo suyo.",
+            "Una criatura pac\u00edfica."
+        ],
+        "thought_boss": [
+            "Eso irradia puro peligro...",
+            "M\u00e1s me vale ir con buena preparaci\u00f3n.",
+            "No es una pelea para tomarse a la ligera."
+        ],
+        "thought_hostile": [
+            "No parece amistoso...",
+            "Mejor guardo las distancias.",
+            "Problemas a punto de ocurrir."
+        ],
+        "thought_tool": [
+            "Una herramienta pr\u00e1ctica para el camino.",
+            "Hecha para el trabajo duro.",
+            "Nunca salgas de casa sin ella."
+        ],
+        "thought_armor": [
+            "Buena protecci\u00f3n.",
+            "Deber\u00eda aguantar algunos golpes fuertes.",
+            "Siempre conviene ir a cubierto."
+        ],
+        "thought_food": [
+            "Tiene buena pinta para comer.",
+            "Puede salvarme cuando apriete el hambre.",
+            "Vale la pena llevarlo en la mochila."
+        ],
+        "thought_ally": [
+            "Qu\u00e9 bien tener refuerzos.",
+            "Siempre es mejor que alguien me cubra la espalda.",
+            "Qu\u00e9 gusto ver una cara amiga.",
+            "Qu\u00e9 bien tener un aliado cerca."
+        ],
+        "reply_low_hp": [
+            "\u00a1Ponte detr\u00e1s de m\u00ed ahora mismo!",
+            "\u00a1Busca cobertura y c\u00farate!",
+            "\u00a1No te arriesgues, qu\u00e9date atr\u00e1s!"
+        ],
+        "death": [
+            "No puede ser... as\u00ed no...",
+            "Todo se apaga...",
+            "No pude aguantar..."
+        ],
+        "boss_kill": [
+            "\u00a1Por fin termin\u00f3! \u00a1Qu\u00e9 pelea!",
+            "\u00a1De verdad lo derrib\u00e9!",
+            "\u00a1Qu\u00e9 intenso, menos mal que sobreviv\u00ed!",
+            "\u00a1Qu\u00e9 victoria!"
+        ],
+        "low_hp": [
+            "\u00a1Apenas me mantengo en pie!",
+            "\u00a1Un golpe m\u00e1s y se acab\u00f3!",
+            "\u00a1Tengo que curarme ya!",
+            "\u00a1Me queda peligrosamente poca salud!"
+        ],
+        "reply_hurt": [
+            "\u00a1Atr\u00e1s un momento, yo te cubro!",
+            "\u00a1Sigue movi\u00e9ndote, que no te acorralen!",
+            "\u00a1Cuidado con el flanco!"
+        ],
+        "victory": [
+            "Una amenaza menos.",
+            "La zona parece despejada por ahora.",
+            "Resuelto limpiamente.",
+            "Amenaza neutralizada."
+        ],
+        "respawn": [
+            "De nuevo en pie.",
+            "Bien, segunda ronda. A concentrarse.",
+            "Qu\u00e9 bien volver en una pieza."
+        ],
+        "hurt": [
+            "\u00a1Ay! \u00a1Eso doli\u00f3 de verdad!",
+            "\u00a1Cuidado, algo me acaba de golpear!",
+            "\u00a1Me est\u00e1n dando por aqu\u00ed!",
+            "\u00a1Eso me tom\u00f3 por sorpresa!"
+        ],
+        "totem_used": [
+            "\u00a1Vaya, ese t\u00f3tem me acaba de salvar la vida!",
+            "\u00a1Por poco! \u00a1Menos mal que ten\u00eda un t\u00f3tem!",
+            "\u00a1Eso estuvo demasiado cerca!"
+        ],
+        "reply_boss_kill": [
+            "\u00a1Qu\u00e9 locura, buen trabajo!",
+            "Menos mal que esa cosa por fin cay\u00f3.",
+            "Qu\u00e9 pelea, de verdad lo logramos."
+        ],
+        "reply_totem": [
+            "\u00a1Cuidado! \u00a1No tientes a la suerte!",
+            "\u00a1Estuvo cerca, mucho ojo!",
+            "\u00a1Qu\u00e9 bien que ibas con preparaci\u00f3n!"
+        ],
+        "reply_totem_last": [
+            "\u00a1Qu\u00e9date detr\u00e1s de m\u00ed, no m\u00e1s riesgos!",
+            "\u00a1Con calma, ya no te quedan t\u00f3tems!",
+            "\u00a1Retir\u00e9monos mientras podamos!"
+        ],
+        "attack": [
+            "\u00a1All\u00e1 voy!",
+            "\u00a1Toma esto!",
+            "\u00a1Tengo un hueco claro!",
+            "\u00a1Me lanzo al ataque!"
+        ],
+        "totem_last": [
+            "\u00a1Ese era mi \u00faltimo t\u00f3tem!",
+            "\u00a1Se acabaron las segundas oportunidades, no me quedan t\u00f3tems!",
+            "\u00a1Se gast\u00f3 el \u00faltimo t\u00f3tem, toca jugar a lo seguro!"
+        ],
+        "biome_enter": [
+            "Nuevos alrededores, mejor mantener la atenci\u00f3n.",
+            "Qu\u00e9 lugar tan interesante.",
+            "Territorio nuevo por delante."
+        ],
+        "night_fall": [
+            "El sol se pone, mejor no bajar la guardia.",
+            "Cae la noche, toca estar alerta.",
+            "Empieza a oscurecer."
+        ],
+        "equip_item": [
+            "Me siento mucho m\u00e1s a salvo con esto.",
+            "A punto para lo que venga.",
+            "Esto s\u00ed que es una buena mejora."
+        ],
+        "craft_item": [
+            "Reci\u00e9n fabricado.",
+            "Ya est\u00e1 hecho y a punto para usarse.",
+            "Nada como fabricar tu propio equipo."
+        ],
+        "eat": [
+            "Necesitaba un bocado para seguir.",
+            "Mucho mejor despu\u00e9s de comer.",
+            "Justo a tiempo, me estaba quedando sin energ\u00eda."
+        ],
+        "reply_equip_item": [
+            "Buena mejora.",
+            "Buen equipo."
+        ],
+        "drink": [
+            "\u00a1Refrescante! Justo lo que necesitaba.",
+            "Qu\u00e9 bien sienta.",
+            "Con sed saciada y en marcha."
+        ],
+        "weather_rain": [
+            "Parece que me toca lluvia.",
+            "Genial, justo lo que faltaba, un d\u00eda mojado.",
+            "Empieza a llover."
+        ],
+        "rare_ore": [
+            "\u00a1Vaya, mira eso!",
+            "\u00a1Premio gordo! \u00a1Mineral raro!",
+            "\u00a1Qu\u00e9 hallazgo tan raro!"
+        ],
+        "anvil_use": [
+            "Como nuevo.",
+            "Con el arreglo, a punto otra vez.",
+            "Esa reparaci\u00f3n vali\u00f3 la pena."
+        ],
+        "friendly_fire_attack": [
+            "\u00a1Uy, culpa m\u00eda! \u00a1Cuidado!",
+            "\u00a1Perd\u00f3n! \u00a1No quer\u00eda darte!",
+            "\u00a1Ups, ap\u00e1rtate de mi golpe!"
+        ],
+        "raid_defeat": [
+            "No pudimos contenerlos...",
+            "Nos superaron... no logramos defender la aldea.",
+            "Ese asalto fue demasiado..."
+        ],
+        "handover_give": [
+            "Toma, quiz\u00e1 lo necesites.",
+            "\u00a1Atrapa! Te lo paso.",
+            "Aqu\u00ed tienes, dale buen uso."
+        ],
+        "reply_handover": [
+            "Gracias, me hac\u00eda falta.",
+            "\u00a1Genial, gracias!",
+            "Gracias, eso ayuda."
+        ],
+        "solo_idle": [
+            "Manteniendo la concentraci\u00f3n.",
+            "Tengo que estar alerta.",
+            "Me pregunto cu\u00e1nto m\u00e1s estar\u00e9 aqu\u00ed fuera.",
+            "A ver si no pierdo la noci\u00f3n del tiempo."
+        ],
+        "reply_help": [
+            "\u00a1Aguanta, voy para all\u00e1!",
+            "\u00a1Resiste, voy a apoyarte!",
+            "\u00a1Sigue movi\u00e9ndote, enseguida llego!"
+        ],
+        "ally_death": [
+            "\u00a1No! \u00a1Acabamos de perder a alguien del grupo!",
+            "\u00a1Aguanta, intentar\u00e9 proteger tus cosas!",
+            "\u00a1Te vengaremos, tranquilo!"
+        ],
+        "raid_start": [
+            "\u00a1Se acerca un asalto! \u00a1A defender!",
+            "\u00a1Son\u00f3 el cuerno, preparaos para el asalto!",
+            "\u00a1Ah\u00ed vienen, mantened la l\u00ednea!"
+        ],
+        "reply_raid_start": [
+            "Vamos all\u00e1, mucho ojo.",
+            "Te cubro, acabemos con ellos.",
+            "Bien, all\u00e1 vamos."
+        ],
+        "call_help": [
+            "\u00a1Necesito refuerzos aqu\u00ed ya!",
+            "\u00a1Me vendr\u00eda muy bien una mano!",
+            "\u00a1Ayuda, no doy abasto!"
+        ],
+        "reply_raid_victory": [
+            "Qu\u00e9 intenso, menos mal que termin\u00f3.",
+            "Bien, de verdad sobrevivimos.",
+            "Por fin, cre\u00ed que no iban a parar nunca."
+        ],
+        "ally_kill": [
+            "Rayos... no quer\u00eda que pasara eso.",
+            "Uf... culpa m\u00eda.",
+            "Ay, no era mi intenci\u00f3n."
+        ],
+        "raid_victory": [
+            "\u00a1Asalto derrotado! \u00a1Resistimos!",
+            "\u00a1Ese era el \u00faltimo, gran defensa!",
+            "\u00a1Lo logramos! \u00a1La zona vuelve a estar a salvo!"
+        ],
+        "friendly_fire_hurt": [
+            "\u00a1Oye! \u00a1Mira ad\u00f3nde apuntas!",
+            "\u00a1Ay! \u00a1Que soy de los tuyos!",
+            "\u00a1Cuidado, casi me arrancas la cabeza!"
+        ],
+        "banter_step_4": [
+            "Genial, ahora se me peg\u00f3 a m\u00ed tambi\u00e9n.",
+            "Ap\u00fantame para probar la gravedad.",
+            "El tiempo es solo una sugerencia.",
+            "Despi\u00e9rtame si de verdad pasa algo.",
+            "",
+            "",
+            "",
+            ""
+        ],
+        "banter_step_2": [
+            "As\u00ed que eso era aquel zumbido raro.",
+            "Caminar por el techo sin duda confundir\u00eda a los monstruos.",
+            "El m\u00edo dej\u00f3 de funcionar hace tres horas.",
+            "Eso se llama una microsiesta t\u00e1ctica.",
+            "Siete. No, espera, cuatro, seguro.",
+            "Significa que est\u00e1s oficialmente en modo de espera.",
+            "Igual yo, ya estaba asintiendo como si lo entendiera.",
+            "\u00bfUna silla?"
+        ],
+        "dawn_break": [
+            "\u00a1Sobreviv\u00ed a otra noche!",
+            "Por fin amaneci\u00f3.",
+            "Empieza un nuevo d\u00eda."
+        ],
+        "banter_step_3": [
+            "Sigue, la verdad es que era pegadiza.",
+            "Me ofrezco a dise\u00f1ar la cocina al rev\u00e9s.",
+            "Al menos vamos con retraso de forma constante.",
+            "Eficiencia en su m\u00e1xima expresi\u00f3n.",
+            "",
+            "",
+            "Tres cerebros aqu\u00ed y ni una sola idea entre todos.",
+            "\u00a1S\u00ed! Mi cerebro se qued\u00f3 cargando un segundo."
+        ],
+        "reply_rare_ore": [
+            "\u00a1Buen hallazgo! \u00a1Ojo por si hay m\u00e1s!",
+            "\u00a1Genial, gu\u00e1rdalo bien!",
+            "\u00a1Qu\u00e9 suerte, vali\u00f3 la pena!"
+        ],
+        "idle_chat": [
+            "Acabo de notar que llevo una hora tarareando las mismas tres notas.",
+            "Alg\u00fan d\u00eda deber\u00edamos construir una casa totalmente al rev\u00e9s.",
+            "Juro que hoy mi reloj interno va hacia atr\u00e1s.",
+            "Creo que acabo de parpadear durante tres segundos enteros.",
+            "R\u00e1pido, elige un n\u00famero del uno al diez.",
+            "Mi cerebro acaba de poner m\u00fasica de ascensor sin motivo.",
+            "Iba a decir algo muy inteligente y se me fue.",
+            "Se me olvid\u00f3 c\u00f3mo se llama... eso donde uno se sienta."
+        ]
+    },
     "ru":  {
                "hunger":  [
                               "Пора поохотиться или насобирать чего-нибудь.",

@@ -70,10 +70,6 @@ public class DialoguesMod {
 
     private void onConfigLoad(final ModConfigEvent.Loading event) {
         handleConfigSync(event.getConfig());
-        try (Stream<Path> s = Files.list(FMLPaths.CONFIGDIR.get())) {
-            s.filter(p -> p.getFileName().toString().startsWith("dialogues-") && p.getFileName().toString().endsWith(".bak"))
-             .forEach(p -> { try { Files.deleteIfExists(p); } catch (Exception ignored) {} });
-        } catch (Exception ignored) {}
     }
 
     private void onConfigReload(final ModConfigEvent.Reloading event) {

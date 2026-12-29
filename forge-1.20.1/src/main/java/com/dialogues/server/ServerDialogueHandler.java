@@ -149,7 +149,7 @@ public class ServerDialogueHandler {
 
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
-    private static final Set<String> VALID_LANGS = Set.of("en", "ru");
+    private static final Set<String> VALID_LANGS = Set.of("en", "ru", "es");
 
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
@@ -238,6 +238,7 @@ public class ServerDialogueHandler {
         if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
         boolean valid = com.dialogues.util.OggValidation.isValidOggHeader(oggData);
+        if (valid ? java.util.Arrays.equals(oggData, playerCustomSounds.get(id)) : !playerCustomSounds.containsKey(id)) return;
         byte[] payload = valid ? oggData : new byte[0];
         if (valid) playerCustomSounds.put(id, payload);
         else playerCustomSounds.remove(id);
@@ -379,7 +380,7 @@ public class ServerDialogueHandler {
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
                 String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key.trim()) ? 3 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
             }
         }
@@ -403,6 +404,16 @@ public class ServerDialogueHandler {
             }
         }
         return true;
+    }
+
+    @SubscribeEvent
+    public static void onTargetBlockHit(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (!(event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow) || arrow.level().isClientSide()) return;
+        if (!(arrow.getOwner() instanceof ServerPlayer shooter)) return;
+        if (!(event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult hit)) return;
+        if (!arrow.level().getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.TARGET)) return;
+        if (shooter.distanceToSqr(hit.getLocation()) < 256.0) return;
+        tryTriggerDialogue(shooter, "sniper_hit");
     }
 
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
@@ -441,6 +452,7 @@ public class ServerDialogueHandler {
             if (!isCritical && !isOffCooldown(sender, globalChannel, globalCd)) return;
 
             commitCooldown(sender, baseConfigKey, personalCd);
+            if (isCritical || isCombat) playerCooldowns.computeIfAbsent(sender.getUUID(), k -> new ConcurrentHashMap<>()).merge("solo_idle", System.currentTimeMillis() + 30000L, Math::max);
             if (isReply) commitCooldown(sender, "global_reply", globalReplyCd);
             if (!isCritical) commitCooldown(sender, globalChannel, globalCd);
             if (isCombat) {
@@ -490,7 +502,7 @@ public class ServerDialogueHandler {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
             if (radiusSq >= p.distanceToSqr(sender)) {
                 String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key) ? 3 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();

@@ -44,9 +44,13 @@ public class PhraseManager {
         return Collections.unmodifiableMap(res);
     }
 
+    private static void keepCopy(Path p, String suffix) {
+        try { if (Files.isRegularFile(p)) Files.copy(p, p.resolveSibling(p.getFileName() + suffix), StandardCopyOption.REPLACE_EXISTING); } catch (Exception ignored) {}
+    }
+
     private static <T> T readJson(Path p, Type type, T def) {
         if (!Files.isRegularFile(p)) return def;
-        try { T v = GSON.fromJson(Files.readString(p, StandardCharsets.UTF_8), type); return v != null ? v : def; } catch (Exception e) { return def; }
+        try { T v = GSON.fromJson(Files.readString(p, StandardCharsets.UTF_8), type); return v != null ? v : def; } catch (Exception e) { keepCopy(p, ".broken"); return def; }
     }
 
     public static synchronized void loadDefaults() {
@@ -56,8 +60,78 @@ public class PhraseManager {
         loadCustomOverrides();
     }
 
+    public static final class Edits {
+        Map<String, String> replace = new LinkedHashMap<>();
+        List<String> add = new ArrayList<>(), remove = new ArrayList<>();
+    }
+
+    private static Path editsFile() { return dir().resolve("custom_edits.json"); }
+    private static boolean isBanterCat(String cat) { return cat.equals("idle_chat") || cat.startsWith("banter_step_"); }
+    private static List<String> anchors(Map<String, List<String>> defs, String cat) { return defs.getOrDefault(cat.startsWith("banter_step_") ? "idle_chat" : cat, List.of()); }
+
+    private static Map<String, Map<String, Edits>> toEdits(Map<String, Map<String, List<String>>> full) {
+        Map<String, Map<String, Edits>> res = new LinkedHashMap<>();
+        for (var le : full.entrySet()) {
+            var defs = defaultPhrases.getOrDefault(le.getKey(), Map.of());
+            for (var ce : le.getValue().entrySet()) {
+                String cat = ce.getKey();
+                List<String> user = ce.getValue(), def = defs.getOrDefault(cat, List.of()), anchor = anchors(defs, cat);
+                Edits e = new Edits();
+                for (int i = 0; i < user.size(); i++) {
+                    if (i >= def.size()) { if (!isBanterCat(cat)) e.add.add(user.get(i)); }
+                    else if (!user.get(i).equals(def.get(i)) && i < anchor.size()) e.replace.put(anchor.get(i), user.get(i));
+                }
+                if (!isBanterCat(cat)) for (int i = user.size(); i < def.size(); i++) e.remove.add(def.get(i));
+                if (!e.replace.isEmpty() || !e.add.isEmpty() || !e.remove.isEmpty() || (le.getKey().equals("es") && full.getOrDefault("en", Map.of()).containsKey(cat))) res.computeIfAbsent(le.getKey(), k -> new LinkedHashMap<>()).put(cat, e);
+            }
+        }
+        return res;
+    }
+
+    private static Map<String, Map<String, List<String>>> fromEdits(Map<String, Map<String, Edits>> edits) {
+        Map<String, Map<String, List<String>>> res = new HashMap<>();
+        for (var le : edits.entrySet()) {
+            if (le.getValue() == null) continue;
+            var defs = defaultPhrases.getOrDefault(le.getKey(), Map.of());
+            for (var ce : le.getValue().entrySet()) {
+                String cat = ce.getKey();
+                Edits e = ce.getValue();
+                if (e == null) continue;
+                List<String> out = new ArrayList<>(defs.getOrDefault(cat, List.of())), anchor = anchors(defs, cat);
+                if (e.replace != null) for (var r : e.replace.entrySet()) {
+                    int i = anchor.indexOf(r.getKey());
+                    if (i >= 0 && i < out.size()) out.set(i, r.getValue());
+                    else if (!isBanterCat(cat)) out.add(r.getValue());
+                }
+                if (e.remove != null) out.removeAll(e.remove);
+                if (e.add != null) out.addAll(e.add);
+                res.computeIfAbsent(le.getKey(), k -> new HashMap<>()).put(cat, out);
+            }
+        }
+        return res;
+    }
+
+    private static void loadOverrides() {
+        Type fullType = new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType();
+        if (Files.isRegularFile(editsFile())) {
+            Type editsType = new TypeToken<Map<String, Map<String, Edits>>>() {}.getType();
+            customOverrides = parseMap(fromEdits(readJson(editsFile(), editsType, Map.of())));
+        } else {
+            Map<String, Map<String, List<String>>> legacy = readJson(customFile(), fullType, Map.of());
+            customOverrides = parseMap(legacy);
+            if (!customOverrides.isEmpty()) writeJson(editsFile(), toEdits(parseMap(legacy)), false);
+        }
+    }
+
+    private static List<String> baseList(String lang, String cat, List<String> def) {
+        var src = draftOverrides != null ? draftOverrides : customOverrides;
+        List<String> own = src.getOrDefault(lang, Map.of()).get(cat);
+        if (own == null && lang.equals("es")) own = src.getOrDefault("en", Map.of()).get(cat);
+        return own != null ? own : def;
+    }
+
     public static synchronized void loadCustomOverrides() {
-        customOverrides = parseMap(readJson(customFile(), new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType(), Map.of()));
+        loadOverrides();
         savedBanters = sanitizeBanters(readJson(bantersFile(), new TypeToken<List<CustomBanter>>() {}.getType(), List.of()));
         savedReactions = sanitizeReactions(readJson(reactionsFile(), new TypeToken<List<CustomReaction>>() {}.getType(), List.of()));
         draftOverrides = null; draftBanters = null; draftReactions = null;
@@ -94,8 +168,9 @@ public class PhraseManager {
         var banters = activeBanters();
         Map<String, Map<String, List<String>>> next = new HashMap<>();
         String[] bKeys = {"idle_chat", "banter_step_2", "banter_step_3", "banter_step_4"};
-        for (String l : Set.of("en", "ru")) {
+        for (String l : Set.of("en", "ru", "es")) {
             Map<String, List<String>> m = new HashMap<>(defaultPhrases.getOrDefault(l, Map.of()));
+            if (l.equals("es")) m.putAll(src.getOrDefault("en", Map.of()));
             m.putAll(src.getOrDefault(l, Map.of()));
             if (!banters.isEmpty()) {
                 for (int s = 0; s < 4; s++) {
@@ -202,7 +277,7 @@ public class PhraseManager {
     public static synchronized void addCustomPhrase(String lang, String cat, String text) {
         String c = clean(text, MAX_LEN); if (c.isEmpty()) return;
         List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
-        List<String> list = new ArrayList<>((draftOverrides != null ? draftOverrides : customOverrides).getOrDefault(lang, Map.of()).getOrDefault(cat, def));
+        List<String> list = new ArrayList<>(baseList(lang, cat, def));
         if (list.size() < MAX_CAT) { list.add(c); saveCat(lang, cat, list); }
     }
     public static boolean isAddedPhrase(String lang, String cat, int idx) {
@@ -228,17 +303,18 @@ public class PhraseManager {
             draftBanters = sanitizeBanters(next); rebuildActive(); return;
         }
         List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
-        List<String> list = new ArrayList<>((draftOverrides != null ? draftOverrides : customOverrides).getOrDefault(lang, Map.of()).getOrDefault(cat, def));
+        List<String> list = new ArrayList<>(baseList(lang, cat, def));
         if (list.isEmpty()) list.add(c); else list.set(Math.floorMod(idx, list.size()), c);
         saveCat(lang, cat, list);
     }
 
     public static synchronized void resetCustomPhrase(String lang, String cat, int idx) {
         List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
-        List<String> list = new ArrayList<>((draftOverrides != null ? draftOverrides : customOverrides).getOrDefault(lang, Map.of()).getOrDefault(cat, def));
+        List<String> list = new ArrayList<>(baseList(lang, cat, def));
         if (list.isEmpty()) return;
         int i = Math.floorMod(idx, list.size()); if (i < def.size()) list.set(i, def.get(i)); else list.remove(i);
-        saveCat(lang, cat, list.equals(def) ? List.of() : list);
+        boolean overEnglish = lang.equals("es") && (draftOverrides != null ? draftOverrides : customOverrides).getOrDefault("en", Map.of()).containsKey(cat);
+        saveCat(lang, cat, list.equals(def) && !overEnglish ? List.of() : list);
     }
 
     private static void saveCat(String lang, String cat, List<String> list) {
@@ -251,13 +327,13 @@ public class PhraseManager {
     }
 
     public static synchronized void commitDraft() {
-        if (draftOverrides != null) { customOverrides = draftOverrides; draftOverrides = null; writeJson(customFile(), customOverrides, customOverrides.isEmpty()); }
+        if (draftOverrides != null) { customOverrides = draftOverrides; draftOverrides = null; writeJson(editsFile(), toEdits(customOverrides), false); }
         if (draftBanters != null) { savedBanters = draftBanters; draftBanters = null; writeJson(bantersFile(), savedBanters, savedBanters.isEmpty()); }
         if (draftReactions != null) { savedReactions = draftReactions; draftReactions = null; writeJson(reactionsFile(), savedReactions, savedReactions.isEmpty()); }
         rebuildActive();
     }
 
-    private static void writeJson(Path p, Object obj, boolean del) { try { if (del) Files.deleteIfExists(p); else { Files.createDirectories(p.getParent()); Files.writeString(p, GSON.toJson(obj), StandardCharsets.UTF_8); } } catch (Exception ignored) {} }
+    private static void writeJson(Path p, Object obj, boolean del) { try { keepCopy(p, ".prev"); if (del) Files.deleteIfExists(p); else { Files.createDirectories(p.getParent()); Files.writeString(p, GSON.toJson(obj), StandardCharsets.UTF_8); } } catch (Exception ignored) {} }
     public static synchronized void discardDraft() { if (draftOverrides != null || draftBanters != null || draftReactions != null) { draftOverrides = null; draftBanters = null; draftReactions = null; rebuildActive(); } }
 
     public static String pickPhrase(String lang, String cat, String pers, ResourceLocation targetId, int seed) {
