@@ -44,7 +44,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private int evIdx = 0, banterCursor = 0, sampleNotesLeft = 0, sampleSlot = 0;
     private long nextSampleMs = 0L;
 
-    public DialoguesSimulatorScreen(Screen parent) { super(parent, Component.literal("Dialogue Simulator")); }
+    public DialoguesSimulatorScreen(Screen parent) { super(parent, Component.translatable("dialogues.gui.simulator.title")); }
     private int lastPCount = 1;
     private String lang() { return ClientDialogueHandler.getGameLang(Minecraft.getInstance()); }
     private boolean isBanter() { return "idle_chat".equals(currentTrigger()); }
@@ -90,12 +90,12 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         String k = currentTrigger(), tk = "dialogues.config.trigger." + k, base = I18n.exists(tk) ? I18n.get(tk) : k;
         if (!isBanter()) return base;
         int g = currentGlobalBanterIdx();
-        return g < 0 ? (base + " (0 for " + participantCount + "P)") : PhraseManager.getBanterTopicName(lang(), base, g);
+        return g < 0 ? (I18n.get("dialogues.gui.simulator.banter_empty", base, participantCount)) : PhraseManager.getBanterTopicName(lang(), base, g);
     }
     @Override protected String getVoiceLabel(int slot) { List<String> v = getVoiceOptions(); String s = v.get(Math.floorMod(vIdx[slot], v.size())); return s.startsWith("OGG:") ? s.substring(4) : s; }
 
     @Override protected boolean canCreateTopic() { return true; }
-    @Override protected String getTopicButtonLabel() { return isBanter() ? "Add Banter" : "+ Add Line"; }
+    @Override protected String getTopicButtonLabel() { return I18n.get(isBanter() ? "dialogues.gui.simulator.add_banter" : "dialogues.gui.simulator.add_line"); }
     @Override protected boolean canDeleteTopic() {
         if (isBanter()) { int g = currentGlobalBanterIdx(); return g >= 0 && PhraseManager.isCustomBanterTopic(lang(), g); }
         int idx = Math.max(0, activeLineIndex);
@@ -212,13 +212,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private static final class NewBanterScreen extends Screen {
         private final Screen parent; private final int turns; private final Runnable onCreated; private final AnimationEngine anim = new AnimationEngine();
         private EditBox nameBox; private final EditBox[] lineBoxes = new EditBox[4];
-        NewBanterScreen(Screen p, int turns, Runnable cb) { super(Component.literal("Add " + turns + "-Player Banter")); this.parent = p; this.turns = Math.max(2, Math.min(4, turns)); this.onCreated = cb; }
+        NewBanterScreen(Screen p, int turns, Runnable cb) { super(Component.translatable("dialogues.gui.banter.title", Math.max(2, Math.min(4, turns)))); this.parent = p; this.turns = Math.max(2, Math.min(4, turns)); this.onCreated = cb; }
         @Override protected void init() {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
-            nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.literal("Banter Topic Name...")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
-            for (int i = 0; i < turns; i++) { int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.literal("P" + (i + 1) + " line...")); lineBoxes[i] = eb; addRenderableWidget(eb); }
+            nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.translatable("dialogues.gui.banter.name_hint")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
+            for (int i = 0; i < turns; i++) { int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.translatable("dialogues.gui.banter.line_hint", i + 1)); lineBoxes[i] = eb; addRenderableWidget(eb); }
             int footY = y + 28 + turns * 24 + 6;
-            addRenderableWidget(new RoseButton(anim, "create", x, footY, 96, 20, Component.literal("Create"), true, b -> {
+            addRenderableWidget(new RoseButton(anim, "create", x, footY, 96, 20, Component.translatable("dialogues.gui.create"), true, b -> {
                 String nm = nameBox.getValue().trim(); List<String> ls = new ArrayList<>();
                 for (int i = 0; i < turns; i++) { String v = lineBoxes[i].getValue().trim(); if (!v.isEmpty()) ls.add(v); }
                 if (!nm.isEmpty() && ls.size() == turns) { PhraseManager.addCustomBanter(nm, ls); onCreated.run(); onClose(); }
@@ -240,7 +240,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private static final class AddLineScreen extends Screen {
         private final Screen parent; private final String cat; private final boolean allowId; private final java.util.function.Consumer<Boolean> onAdded; private final AnimationEngine anim = new AnimationEngine();
         private EditBox textBox, idBox; private String errorMsg = "";
-        AddLineScreen(Screen p, String cat, boolean allowId, java.util.function.Consumer<Boolean> cb) { super(Component.literal("Add Dialogue Line")); this.parent = p; this.cat = cat; this.allowId = allowId; this.onAdded = cb; }
+        AddLineScreen(Screen p, String cat, boolean allowId, java.util.function.Consumer<Boolean> cb) { super(Component.translatable("dialogues.gui.add_line.title")); this.parent = p; this.cat = cat; this.allowId = allowId; this.onAdded = cb; }
 
         private String exampleForCat() {
             return switch (cat) {
@@ -262,36 +262,36 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             if ("biome_enter".equals(cat)) {
                 var lvl = Minecraft.getInstance().level;
                 if (lvl != null && lvl.registryAccess().registry(Registries.BIOME).map(r -> r.containsKey(rl)).orElse(false)) return null;
-                return "Unknown biome ID!";
+                return I18n.get("dialogues.gui.error.unknown_biome");
             }
-            if ("rare_ore".equals(cat)) return (BuiltInRegistries.BLOCK.containsKey(rl) && BuiltInRegistries.BLOCK.get(rl) != Blocks.AIR) ? null : "Unknown block ID!";
+            if ("rare_ore".equals(cat)) return (BuiltInRegistries.BLOCK.containsKey(rl) && BuiltInRegistries.BLOCK.get(rl) != Blocks.AIR) ? null : I18n.get("dialogues.gui.error.unknown_block");
             if (cat.equals("boss_kill") || cat.equals("attack") || cat.equals("hurt") || cat.equals("attack_passive") || cat.startsWith("thought_hostile") || cat.startsWith("thought_passive") || cat.startsWith("thought_boss")) {
-                if (!BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return "Unknown entity ID!";
+                if (!BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return I18n.get("dialogues.gui.error.unknown_entity");
                 EntityType<?> et = BuiltInRegistries.ENTITY_TYPE.get(rl);
-                return (et == EntityType.PLAYER || et.getCategory() == MobCategory.MISC) ? "Must be a living mob/entity!" : null;
+                return (et == EntityType.PLAYER || et.getCategory() == MobCategory.MISC) ? I18n.get("dialogues.gui.error.living_entity") : null;
             }
-            if (!BuiltInRegistries.ITEM.containsKey(rl) || BuiltInRegistries.ITEM.get(rl) == Items.AIR) return "Unknown item ID!";
+            if (!BuiltInRegistries.ITEM.containsKey(rl) || BuiltInRegistries.ITEM.get(rl) == Items.AIR) return I18n.get("dialogues.gui.error.unknown_item");
             Item it = BuiltInRegistries.ITEM.get(rl);
             return switch (cat) {
-                case "equip_item" -> (it instanceof Equipable || it instanceof ArmorItem || it instanceof ShieldItem || it instanceof ElytraItem) ? null : "Must be armor, shield or elytra!";
-                case "thought_armor" -> (it instanceof ArmorItem) ? null : "Must be an armor item!";
-                case "thought_weapon" -> (it instanceof SwordItem || it instanceof BowItem || it instanceof CrossbowItem || it instanceof TridentItem || it instanceof AxeItem) ? null : "Must be a weapon item!";
-                case "thought_food" -> (it.components().has(net.minecraft.core.component.DataComponents.FOOD)) ? null : "Must be a food item!";
-                case "thought_tool" -> (it instanceof DiggerItem || it instanceof ShearsItem || it instanceof FlintAndSteelItem || it instanceof FishingRodItem) ? null : "Must be a tool item!";
+                case "equip_item" -> (it instanceof Equipable || it instanceof ArmorItem || it instanceof ShieldItem || it instanceof ElytraItem) ? null : I18n.get("dialogues.gui.error.equip_item");
+                case "thought_armor" -> (it instanceof ArmorItem) ? null : I18n.get("dialogues.gui.error.armor_item");
+                case "thought_weapon" -> (it instanceof SwordItem || it instanceof BowItem || it instanceof CrossbowItem || it instanceof TridentItem || it instanceof AxeItem) ? null : I18n.get("dialogues.gui.error.weapon_item");
+                case "thought_food" -> (it.components().has(net.minecraft.core.component.DataComponents.FOOD)) ? null : I18n.get("dialogues.gui.error.food_item");
+                case "thought_tool" -> (it instanceof DiggerItem || it instanceof ShearsItem || it instanceof FlintAndSteelItem || it instanceof FishingRodItem) ? null : I18n.get("dialogues.gui.error.tool_item");
                 default -> null;
             };
         }
 
         @Override protected void init() {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 46;
-            textBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Phrase")); textBox.setBordered(false); textBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); textBox.setMaxLength(128); textBox.setHint(Component.literal("Dialogue line (max 128 chars)...")); addRenderableWidget(textBox); setInitialFocus(textBox);
+            textBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Phrase")); textBox.setBordered(false); textBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); textBox.setMaxLength(128); textBox.setHint(Component.translatable("dialogues.gui.add_line.text_hint")); addRenderableWidget(textBox); setInitialFocus(textBox);
             if (allowId) {
-                idBox = new EditBox(font, x + 6, y + 33, w - 12, 12, Component.literal("ID")); idBox.setBordered(false); idBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); idBox.setMaxLength(80); idBox.setHint(Component.literal("Optional Target ID (e.g. " + exampleForCat() + ")")); addRenderableWidget(idBox);
+                idBox = new EditBox(font, x + 6, y + 33, w - 12, 12, Component.literal("ID")); idBox.setBordered(false); idBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); idBox.setMaxLength(80); idBox.setHint(Component.translatable("dialogues.gui.add_line.id_hint", exampleForCat())); addRenderableWidget(idBox);
             }
             int btnY = allowId ? (y + 66) : (y + 34);
-            addRenderableWidget(new RoseButton(anim, "add", x, btnY, 96, 20, Component.literal("Add"), true, b -> {
+            addRenderableWidget(new RoseButton(anim, "add", x, btnY, 96, 20, Component.translatable("dialogues.gui.add"), true, b -> {
                 String txt = textBox.getValue().trim();
-                if (txt.isEmpty()) { errorMsg = "Enter a dialogue line!"; return; }
+                if (txt.isEmpty()) { errorMsg = I18n.get("dialogues.gui.error.empty_line"); return; }
                 String id = (allowId && idBox != null) ? idBox.getValue().trim().toLowerCase(Locale.ROOT) : "";
                 if (id.isEmpty()) {
                     String lang = ClientDialogueHandler.getGameLang(Minecraft.getInstance());
@@ -299,7 +299,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                     onAdded.accept(false); onClose(); return;
                 }
                 ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : null;
-                if (rl == null) { errorMsg = "Invalid format (use modid:id)"; return; }
+                if (rl == null) { errorMsg = I18n.get("dialogues.gui.error.invalid_id"); return; }
                 String err = validateTargetId(rl);
                 if (err != null) { errorMsg = err; return; }
                 PhraseManager.addCustomReaction(cat, id, txt);

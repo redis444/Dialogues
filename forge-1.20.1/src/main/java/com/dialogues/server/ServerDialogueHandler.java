@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -232,7 +233,7 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(player, fallbackKey);
     }
 
-    public static void clearAllCustomSounds() { playerCustomSounds.clear(); }
+    private static volatile Boolean lastBroadcastChatMode = null; public static void clearAllCustomSounds() { playerCustomSounds.clear(); } public static void syncChatSpeechMode(MinecraftServer srv) { boolean on = DialoguesConfig.COMMON.chatSpeechMode.get(); lastBroadcastChatMode = on; if (on) { ACTIVE_BANTERS.clear(); ACTIVE_BANTER_TOPIC.clear(); WORLD_BANTER_LOCK_UNTIL.clear(); } if (srv != null) { for (ServerPlayer sp : srv.getPlayerList().getPlayers()) ModNetwork.sendToPlayer(sp, new ServerBroadcastPacket("__chat_mode__", sp.getUUID(), "auto", 1.0f, on ? "1" : "0", null, 0)); } }
     public static void updatePlayerCustomSound(ServerPlayer sender, byte[] oggData) {
         if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
@@ -285,7 +286,7 @@ public class ServerDialogueHandler {
     @SubscribeEvent
     public static void onPlayerLoginSyncSounds(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer joined)) return;
-        syncQuietEnvironment(joined, 3500L);
+        syncQuietEnvironment(joined, 3500L); ModNetwork.sendToPlayer(joined, new ServerBroadcastPacket("__chat_mode__", joined.getUUID(), "auto", 1.0f, DialoguesConfig.COMMON.chatSpeechMode.get() ? "1" : "0", null, 0));
         commitCooldown(joined, "solo_idle", 45000L);
         commitCooldown(joined, "idle_chat", 30000L);
         if (joined.getServer() != null) {
@@ -351,7 +352,7 @@ public class ServerDialogueHandler {
             }
             return;
         }
-        if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
         if (!THOUGHT_KEYS.contains(category)) return;
         if (!canTrigger(sender, "thought_manual", 5000L)) return;
 
@@ -409,7 +410,7 @@ public class ServerDialogueHandler {
     }
 
     public static void tryTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
-        if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender)) return;
         boolean isTotem = "totem_used".equals(key) || "totem_last".equals(key);
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
@@ -674,6 +675,7 @@ public class ServerDialogueHandler {
         return false;
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST) public static void onServerChat(ServerChatEvent e) { if (e.isCanceled() || !DialoguesConfig.COMMON.chatSpeechMode.get()) return; ServerPlayer s = e.getPlayer(); if (s == null) return; String r = e.getRawText(); if (r == null) return; String t = r.trim(); if (t.isEmpty() || t.startsWith("/")) return; e.setCanceled(true); if (!canTrigger(s, "chat_anti_spam", 300L)) return; String msg = t.length() > 128 ? t.substring(0, 128) : t; double rad = DialoguesConfig.safeDouble(DialoguesConfig.COMMON.hearRadius, 24.0); double rSq = rad * rad; PlayerProfile pr = playerProfiles.getOrDefault(s.getUUID(), DEFAULT_PROFILE); var pkt = new ServerBroadcastPacket("__raw__", s.getUUID(), pr.voiceType, pr.voicePitch, msg, null, 0); for (ServerPlayer p : s.serverLevel().players()) { if (Math.abs(p.getX() - s.getX()) <= rad && Math.abs(p.getZ() - s.getZ()) <= rad && p.distanceToSqr(s) <= rSq) ModNetwork.sendToPlayer(p, pkt); } }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPlayerHandOverInteract(PlayerInteractEvent.EntityInteract event) {
         if (!HANDOVER_MOD_LOADED || event.getLevel().isClientSide()) return;
@@ -910,7 +912,7 @@ public class ServerDialogueHandler {
         if (server == null || !server.isRunning() || serverSessionId != session) return;
         scheduleOnServerThread(server, 1000L, () -> {
             if (!server.isRunning() || serverSessionId != session) return;
-            if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; }
+            if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; } boolean curChatMode = DialoguesConfig.COMMON.chatSpeechMode.get(); if (lastBroadcastChatMode == null || lastBroadcastChatMode != curChatMode) syncChatSpeechMode(server);
             for (ServerLevel level : server.getAllLevels()) {
                 if (level.dimension().equals(Level.OVERWORLD)) {
                     String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
@@ -1183,7 +1185,7 @@ public class ServerDialogueHandler {
         ACTIVE_BANTER_TOPIC.clear(); ACTIVE_BANTERS.clear();
         WAS_IN_DARKNESS.clear(); LAST_CHECKED_POS.clear();
         WAS_STUCK.clear(); IGNORE_EQUIP_UNTIL.clear(); IGNORE_ENV_UNTIL.clear();
-        LAST_BANTER_TOPIC = -1;
+        LAST_BANTER_TOPIC = -1; lastBroadcastChatMode = null;
         synchronized (recentVialImpacts) { recentVialImpacts.clear(); }
     }
 }

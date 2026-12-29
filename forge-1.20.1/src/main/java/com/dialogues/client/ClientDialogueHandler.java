@@ -34,7 +34,7 @@ public class ClientDialogueHandler {
     private static final Random RNG = new Random();
     private record QueuedSpeech(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {}
     private static final Queue<QueuedSpeech> SPEECH_QUEUE = new ConcurrentLinkedQueue<>();
-    public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>();
+    public static final Map<UUID, ActiveDialogue> activeDialogues = new ConcurrentHashMap<>(); public static volatile boolean serverChatSpeechMode = false; public static boolean isChatSpeechModeActive() { Minecraft mc = Minecraft.getInstance(); if (mc != null && !mc.hasSingleplayerServer()) return serverChatSpeechMode; return DialoguesConfig.COMMON.chatSpeechMode.get(); }
 
     public static class ActiveDialogue {
         public final UUID speakerId;
@@ -326,6 +326,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
 
     public static void onBroadcastReceived(String key, UUID speakerId, String voiceType, float voicePitch, String personality, ResourceLocation targetId, int phraseIndex) {
         Minecraft mc = Minecraft.getInstance();
+        if ("__chat_mode__".equals(key)) { serverChatSpeechMode = "1".equals(personality); if (serverChatSpeechMode) clearAll(mc); return; }
         if (!isDialogueAllowedInCurrentMode(mc)) return;
         String lang = getGameLang(mc);
         String actualVoice = (voiceType != null && voiceType.contains("|")) ? voiceType.split("\\|")[0] : voiceType;
@@ -361,7 +362,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
 
     @SubscribeEvent
     public static void onClientLogout(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
-        clearAll(Minecraft.getInstance());
+        serverChatSpeechMode = false; clearAll(Minecraft.getInstance());
         lastSig = ""; pendingSig = ""; CustomVoiceSoundManager.clearAll();
         WorldDialogueRenderer.clearCache(); ClientThoughtsHandler.resetState();
         

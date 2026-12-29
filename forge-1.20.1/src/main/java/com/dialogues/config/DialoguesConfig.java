@@ -72,7 +72,7 @@ public class DialoguesConfig {
 
     public static class Common {
         public final ForgeConfigSpec.IntValue hearRadius, globalCombatCooldownMs, globalPeaceCooldownMs, globalReplyCooldownMs, replyDelayMinMs, replyDelayMaxMs;
-        public final ForgeConfigSpec.BooleanValue treatAllPlayersAsAllies, enableMultiplayerReplies, allowCustomVoicesOnServer;
+        public final ForgeConfigSpec.BooleanValue treatAllPlayersAsAllies, enableMultiplayerReplies, allowCustomVoicesOnServer, chatSpeechMode;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
         public final Map<String, ForgeConfigSpec.BooleanValue> triggerEnabled = new HashMap<>();
         public final Map<String, ForgeConfigSpec.DoubleValue> triggerChances = new HashMap<>();
@@ -89,7 +89,7 @@ public class DialoguesConfig {
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
             replyDelayMaxMs = builder.translation("dialogues.config.replyDelayMaxMs").defineInRange("replyDelayMaxMs", 3500, 500, 15000);
             allowUnderwaterSpeechWithoutScuba = builder.translation("dialogues.config.general.allowUnderwaterSpeechWithoutScuba").define("allowUnderwaterSpeechWithoutScuba", false);
-            allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false);
+            allowCustomVoicesOnServer = builder.translation("dialogues.config.general.allowCustomVoicesOnServer").define("allowCustomVoicesOnServer", false); chatSpeechMode = builder.translation("dialogues.config.general.chatSpeechMode").define("chatSpeechMode", false);
             builder.pop();
             builder.translation("dialogues.config.category.trigger_enabled").push("trigger_enabled");
             for (String key : getActiveTriggers()) triggerEnabled.put(key, builder.translation("dialogues.config.trigger." + key).define(key, true));

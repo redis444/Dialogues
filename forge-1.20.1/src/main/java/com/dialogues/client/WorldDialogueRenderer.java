@@ -216,7 +216,7 @@ public class WorldDialogueRenderer {
             }
         }
 
-        if (hasThoughtTarget && mc.screen == null) {
+        if (hasThoughtTarget && mc.screen == null && !ClientDialogueHandler.isChatSpeechModeActive()) {
             net.minecraft.world.entity.Entity looked = ClientThoughtsHandler.getLookedAtEntity(mc);
             if (looked != null) {
                 boolean allowed = ClientThoughtsHandler.canUseThoughts(mc);
