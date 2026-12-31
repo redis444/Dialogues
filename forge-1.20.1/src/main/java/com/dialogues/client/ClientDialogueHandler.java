@@ -81,7 +81,7 @@ public class ClientDialogueHandler {
 
         public void advance(long nowMs) {
             if (Minecraft.getInstance().isPaused()) {
-                if (pausedAtMs == 0L) pausedAtMs = nowMs;
+                if (pausedAtMs == 0L) pausedAtMs = nowMs; lastUpdateMs = nowMs;
                 return;
             }
             long dt = Math.max(0L, nowMs - lastUpdateMs);
@@ -168,7 +168,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
-        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.lastUpdateMs += delta; }
+        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.lastUpdateMs = nowMs; }
         Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
         while (it.hasNext()) {
             ActiveDialogue dlg = it.next().getValue();
@@ -209,13 +209,14 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         }
         pumpDialogues(mc);
 
+        if (mc.isPaused()) return;
         ActiveDialogue current = activeDialogues.get(speakerId);
         if (current != null && current.priority > priority) return;
 
         if (priority >= 3) {
             SPEECH_QUEUE.removeIf(q -> q.speakerId().equals(speakerId));
             activeDialogues.remove(speakerId);
-        } else if ((current != null && current.isTyping(System.currentTimeMillis())) || !SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
+        } else if (current != null || !SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
             if (SPEECH_QUEUE.size() < 4) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority, notifyBanter));
             }

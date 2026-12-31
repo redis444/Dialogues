@@ -1,4 +1,5 @@
 {
+  "dialogues.gui.banter.remove": "Delete",
   "dialogues.config.trigger.structure_enter": "Entering a structure",
   "dialogues.gui.error.unknown_structure": "Unknown structure ID!",
   "dialogues.gui.add_line.first_off": "[ ] Only on first encounter",
@@ -97,7 +98,7 @@
     "dialogues.config.category.general":  "General",
     "dialogues.config.category.trigger_enabled":  "Trigger Enabled",
     "dialogues.config.category.trigger_chances":  "Trigger Chances",
-    "dialogues.config.category.trigger_cooldowns":  "Trigger Cooldowns (s)",
+    "dialogues.config.category.trigger_cooldowns":  "Trigger Cooldowns",
     "dialogues.config.category.voice":  "Voice",
     "dialogues.config.category.subtitles":  "Subtitles",
     "dialogues.config.trigger.banter_step_2":  "Banter Step 2",

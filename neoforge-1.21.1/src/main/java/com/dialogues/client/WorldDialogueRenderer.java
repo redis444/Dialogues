@@ -93,9 +93,9 @@ public class WorldDialogueRenderer {
         if (mc.gameMode != null && !mc.gameMode.canHurtPlayer()) {
             barHeight = 25;
         }
-        if (mc.options.hideGui) barHeight = lastHudBarHeight; else lastHudBarHeight = barHeight;
         int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
-        return barHeight + 36 + itemNameShift + cachedOffsetY;
+        if (!mc.options.hideGui) lastHudBarHeight = barHeight + 36 + itemNameShift;
+        return (mc.options.hideGui ? lastHudBarHeight : barHeight + 36 + itemNameShift) + cachedOffsetY;
     }
 
     @SubscribeEvent
@@ -214,7 +214,7 @@ public class WorldDialogueRenderer {
         }
     }
 
-    private static int lastHudBarHeight = 49;
+    private static int lastHudBarHeight = 93;
 
     private static void drawSubtitles(GuiGraphics guiGraphics, Minecraft mc) {
         if (mc.level == null) return;

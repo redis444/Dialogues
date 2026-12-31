@@ -1,4 +1,5 @@
 {
+  "dialogues.gui.banter.remove": "Eliminar",
   "dialogues.config.trigger.structure_enter": "Entrar en una estructura",
   "dialogues.gui.error.unknown_structure": "\u00a1ID de estructura desconocido!",
   "dialogues.gui.add_line.first_off": "[ ] Solo en el primer encuentro",
@@ -97,7 +98,7 @@
   "dialogues.config.category.general": "General",
   "dialogues.config.category.trigger_enabled": "Eventos activados",
   "dialogues.config.category.trigger_chances": "Probabilidad de eventos",
-  "dialogues.config.category.trigger_cooldowns": "Enfriamiento de eventos (s)",
+  "dialogues.config.category.trigger_cooldowns": "Enfriamiento de eventos",
   "dialogues.config.category.voice": "Voz",
   "dialogues.config.category.subtitles": "Subt\u00edtulos",
   "dialogues.config.trigger.banter_step_2": "Conversaci\u00f3n, paso 2",

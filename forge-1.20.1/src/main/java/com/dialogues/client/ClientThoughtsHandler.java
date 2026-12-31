@@ -88,14 +88,20 @@ public class ClientThoughtsHandler {
         return !cachedHostileNear;
     }
 
+    private static int lastHintId = -1;
+    private static long lastHintMs = 0L;
+
     public static Entity getLookedAtEntity(Minecraft mc) { return getLookedAtEntity(mc, false); }
     public static Entity getLookedAtEntity(Minecraft mc, boolean forcePick) {
         if (mc == null || mc.player == null) return null;
-        if ((forcePick || mc.hitResult == null) && mc.gameRenderer != null) mc.gameRenderer.pick(1.0F);
-        if (!(mc.hitResult instanceof EntityHitResult ehr)) return null;
-        Entity target = ehr.getEntity();
+        if ((mc.hitResult == null || (forcePick && !(mc.hitResult instanceof EntityHitResult))) && mc.gameRenderer != null) mc.gameRenderer.pick(1.0F);
+        Entity target = mc.hitResult instanceof EntityHitResult ehr ? ehr.getEntity() : (forcePick && mc.level != null && System.currentTimeMillis() - lastHintMs < 300L ? mc.level.getEntity(lastHintId) : null);
         if (target == null || !target.isAlive() || target == mc.player) return null;
         if (target.distanceToSqr(mc.player) > 25.0) return null;
+        if (!forcePick) {
+            lastHintId = target.getId();
+            lastHintMs = System.currentTimeMillis();
+        }
         return target;
     }
 
