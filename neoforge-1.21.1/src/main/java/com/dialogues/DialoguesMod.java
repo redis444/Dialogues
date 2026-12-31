@@ -34,7 +34,7 @@ public class DialoguesMod {
                 if (Files.isRegularFile(oldFile) && !Files.exists(newFile)) {
                     String content = Files.readString(oldFile, StandardCharsets.UTF_8).replace("roselogues", "dialogues");
                     Files.writeString(newFile, content, StandardCharsets.UTF_8);
-                    Files.deleteIfExists(oldFile);
+                    java.nio.file.Files.move(oldFile, oldFile.resolveSibling(oldFile.getFileName() + ".bak"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
             }
 
