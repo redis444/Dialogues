@@ -158,7 +158,7 @@ public class ServerDialogueHandler {
             "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo", "raid_defeat", "raid_defeat_solo"
     );
 
-    public static final Set<String> CRITICAL_KEYS = Set.of(
+    public static final Set<String> URGENT_KEYS = Set.of("hurt", "fall", "fire", "explosion", "magic", "poison", "friendly_fire_hurt", "warden_darkness"), CRITICAL_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "ally_death", "ally_kill",
             "vial_revive", "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo", "raid_defeat", "raid_defeat_solo"
     );
@@ -380,7 +380,7 @@ public class ServerDialogueHandler {
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
                 if (p.getTags().contains("dialogues_mute")) continue; String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key.trim()) ? 3 : 1); });
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key.trim()) ? 3 : URGENT_KEYS.contains(key.trim()) ? 2 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
             }
         }
@@ -512,7 +512,7 @@ public class ServerDialogueHandler {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
             if (radiusSq >= p.distanceToSqr(sender)) {
                 if (p.getTags().contains("dialogues_mute")) continue; String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key) ? 3 : 1); });
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key) ? 3 : URGENT_KEYS.contains(key) ? 2 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();

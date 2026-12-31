@@ -211,9 +211,10 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
 
         if (mc.isPaused()) return;
         ActiveDialogue current = activeDialogues.get(speakerId);
-        if (current != null && current.priority > priority) return;
+        boolean chat = isChatSpeechModeActive();
+        if (!chat && current != null && current.priority >= 3 && priority < 3) return;
 
-        if (priority >= 3) {
+        if (priority >= 2 || chat) {
             SPEECH_QUEUE.removeIf(q -> q.speakerId().equals(speakerId));
             activeDialogues.remove(speakerId);
         } else if (current != null || !SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
@@ -347,7 +348,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         } else {
             text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, "default", targetId, phraseIndex);
         }
-        int prio = "__raw__".equals(key) ? (phraseIndex == 3 ? 3 : 1) : ((key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1);
+        int prio = "__raw__".equals(key) ? ((phraseIndex > 1 ? phraseIndex : 1)) : ((key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1);
         String speakerName = "";
         if (mc.level != null && speakerId != null) {
             Player speaker = mc.level.getPlayerByUUID(speakerId);
