@@ -51,11 +51,6 @@ public final class DiscoveryTracker {
     private static boolean scanFirst(ServerPlayer p, CompoundTag persisted, List<ResourceLocation> inside) {
         CompoundTag seen = persisted.getCompound("dialogues_seen");
         persisted.put("dialogues_seen", seen);
-        long posLong = p.blockPosition().asLong();
-        boolean samePos = persisted.contains("dialogues_scan_pos") && persisted.getLong("dialogues_scan_pos") == posLong;
-        boolean hasFirst = DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines();
-        if (samePos && !hasFirst) return;
-        persisted.putLong("dialogues_scan_pos", posLong);
         var level = p.serverLevel();
         for (ResourceLocation id : inside) if (fire(p, seen, id)) return true;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(10.0), m -> m.isAlive() && !m.isInvisible())) {
