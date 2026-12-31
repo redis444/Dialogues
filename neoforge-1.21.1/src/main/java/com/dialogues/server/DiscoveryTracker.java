@@ -21,6 +21,11 @@ public final class DiscoveryTracker {
         CompoundTag data = p.getPersistentData();
         CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
         data.put(Player.PERSISTED_NBT_TAG, persisted);
+        long posLong = p.blockPosition().asLong();
+        boolean samePos = persisted.contains("dialogues_scan_pos") && persisted.getLong("dialogues_scan_pos") == posLong;
+        boolean hasFirst = DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines();
+        if (samePos && !hasFirst) return;
+        persisted.putLong("dialogues_scan_pos", posLong);
         var level = p.serverLevel();
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         List<ResourceLocation> inside = new ArrayList<>();
@@ -33,7 +38,7 @@ public final class DiscoveryTracker {
         long time = level.getGameTime();
         boolean entered = !now.isEmpty() && (!now.equals(persisted.getString("dialogues_structure")) || time - persisted.getLong("dialogues_structure_time") > 1200L);
         if (!now.isEmpty()) persisted.putLong("dialogues_structure_time", time);
-        if (DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines() && scanFirst(p, persisted, inside)) {
+        if (hasFirst && scanFirst(p, persisted, inside)) {
             persisted.putString("dialogues_structure", now);
             return;
         }
@@ -46,10 +51,16 @@ public final class DiscoveryTracker {
     private static boolean scanFirst(ServerPlayer p, CompoundTag persisted, List<ResourceLocation> inside) {
         CompoundTag seen = persisted.getCompound("dialogues_seen");
         persisted.put("dialogues_seen", seen);
+        long posLong = p.blockPosition().asLong();
+        boolean samePos = persisted.contains("dialogues_scan_pos") && persisted.getLong("dialogues_scan_pos") == posLong;
+        boolean hasFirst = DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines();
+        if (samePos && !hasFirst) return;
+        persisted.putLong("dialogues_scan_pos", posLong);
         var level = p.serverLevel();
         for (ResourceLocation id : inside) if (fire(p, seen, id)) return true;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(10.0), m -> m.isAlive() && !m.isInvisible())) {
-            if (p.hasLineOfSight(mob) && fire(p, seen, BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()))) return true;
+            ResourceLocation mobId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+            if (mobId != null && !seen.getBoolean(mobId.toString()) && PhraseManager.firstLine(mobId.toString()) != null && p.hasLineOfSight(mob) && fire(p, seen, mobId)) return true;
         }
         var inventory = p.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
