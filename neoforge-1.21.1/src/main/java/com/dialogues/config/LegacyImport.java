@@ -40,6 +40,7 @@ public final class LegacyImport {
     public static void run() {
         try {
             Path cfg = FMLPaths.CONFIGDIR.get(), legacy = cfg.resolve("dialogues").resolve("legacy"), manual = legacy.resolve("import");
+            cooldownsToSeconds(cfg.resolve("dialogues-common.toml"));
             Files.createDirectories(manual);
             Map<String, Map<String, List<String>>> defaults = defaults();
             Path done = legacy.resolve("imported.txt");
@@ -60,6 +61,26 @@ public final class LegacyImport {
         } catch (Exception e) {
             LogUtils.getLogger().error("Dialogues!: legacy phrase import failed", e);
         }
+    }
+
+    private static void cooldownsToSeconds(Path file) throws Exception {
+        if (!Files.isRegularFile(file)) return;
+        String section = "";
+        boolean changed = false;
+        List<String> out = new ArrayList<>();
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            if (line.trim().startsWith("[")) section = line.trim();
+            int eq = line.indexOf('=');
+            if (eq > 0 && (section.contains("trigger_cooldowns") || line.substring(0, eq).trim().endsWith("CooldownMs"))) {
+                String value = line.substring(eq + 1).trim();
+                if (value.matches("[0-9]{4,9}")) {
+                    line = line.substring(0, eq + 1) + " " + (Long.parseLong(value) / 1000);
+                    changed = true;
+                }
+            }
+            out.add(line);
+        }
+        if (changed) Files.write(file, out, StandardCharsets.UTF_8);
     }
 
     private static List<Path> list(Path dir, boolean any) throws Exception {

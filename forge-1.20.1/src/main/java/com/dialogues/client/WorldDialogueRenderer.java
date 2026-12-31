@@ -95,6 +95,7 @@ public class WorldDialogueRenderer {
         if (mc.gameMode != null && !mc.gameMode.canHurtPlayer()) {
             barHeight = 25;
         }
+        if (mc.options.hideGui) barHeight = lastHudBarHeight; else lastHudBarHeight = barHeight;
         int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
         return barHeight + 36 + itemNameShift + cachedOffsetY;
     }
@@ -216,6 +217,8 @@ public class WorldDialogueRenderer {
             com.mojang.blaze3d.systems.RenderSystem.restoreProjectionMatrix();
         }
     }
+
+    private static int lastHudBarHeight = 49;
 
     private static void drawSubtitles(GuiGraphics guiGraphics, Minecraft mc) {
         if (mc.level == null) return;

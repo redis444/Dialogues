@@ -213,10 +213,10 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         if (current != null && current.priority > priority) return;
 
         if (priority >= 3) {
-            SPEECH_QUEUE.clear();
-            activeDialogues.clear();
-        } else if (!SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
-            if (SPEECH_QUEUE.size() < 6) {
+            SPEECH_QUEUE.removeIf(q -> q.speakerId().equals(speakerId));
+            activeDialogues.remove(speakerId);
+        } else if ((current != null && current.isTyping(System.currentTimeMillis())) || !SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
+            if (SPEECH_QUEUE.size() < 4) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority, notifyBanter));
             }
             return;

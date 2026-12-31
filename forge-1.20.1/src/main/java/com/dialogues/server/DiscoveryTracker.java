@@ -30,10 +30,17 @@ public final class DiscoveryTracker {
         }
         inside.sort(Comparator.comparing(ResourceLocation::toString));
         String now = inside.isEmpty() ? "" : inside.get(0).toString();
-        boolean entered = !now.equals(persisted.getString("dialogues_structure"));
-        persisted.putString("dialogues_structure", now);
-        if (DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines() && scanFirst(p, persisted, inside)) return;
-        if (entered && !inside.isEmpty()) ServerDialogueHandler.tryTriggerDialogue(p, "structure_enter", inside.get(0));
+        long time = level.getGameTime();
+        boolean entered = !now.isEmpty() && (!now.equals(persisted.getString("dialogues_structure")) || time - persisted.getLong("dialogues_structure_time") > 1200L);
+        if (!now.isEmpty()) persisted.putLong("dialogues_structure_time", time);
+        if (DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines() && scanFirst(p, persisted, inside)) {
+            persisted.putString("dialogues_structure", now);
+            return;
+        }
+        if (entered && ServerDialogueHandler.canEnter(p, "structure_enter")) {
+            persisted.putString("dialogues_structure", now);
+            ServerDialogueHandler.tryTriggerDialogue(p, "structure_enter", inside.get(0));
+        }
     }
 
     private static boolean scanFirst(ServerPlayer p, CompoundTag persisted, List<ResourceLocation> inside) {

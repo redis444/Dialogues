@@ -71,7 +71,7 @@ public class ClientThoughtsHandler {
 
     public static boolean canUseThoughts(Minecraft mc) {
         if (mc == null || mc.player == null || mc.level == null) return false;
-        if (ClientDialogueHandler.isChatSpeechModeActive() || mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false;
+        if (ClientDialogueHandler.isChatSpeechModeActive() || mc.player.isCreative() || mc.player.isSpectator() || !mc.player.isAlive()) return false; if (!com.dialogues.server.ServerDialogueHandler.canSpeakUnderwater(mc.player)) return false;
         long now = System.currentTimeMillis();
         if ((now - lastRequestMs) < 5000L) return false;
         if (!ClientDialogueHandler.activeDialogues.isEmpty()) return false;

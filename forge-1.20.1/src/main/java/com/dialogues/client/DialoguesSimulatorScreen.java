@@ -197,7 +197,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         int subRgb = 0xFF000000 | (DialoguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF);
         List<DialogueLine> list = new ArrayList<>();
         if (isBanter() && currentGlobalBanterIdx() < 0) return list;
-        int turns = isBanter() ? participantCount : Math.min(2, participantCount);
+        int turns = isBanter() ? PhraseManager.getBanterTurnCount(l, currentGlobalBanterIdx()) : Math.min(2, participantCount);
         for (int i = 0; i < turns; i++) {
             String key = keyForLine(i), text, badge = null;
             if (i == 0 && supportsCustomId()) {
@@ -205,7 +205,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 if (s >= baseSz) { var cr = PhraseManager.getReactionsForCategory(key).get(s - baseSz); badge = "[" + cr.targetId() + "]"; text = cr.text(); }
                 else text = PhraseManager.pickPhrase(l, key, "default", null, s);
             } else text = PhraseManager.pickPhrase(l, key, "default", null, seedForLine(i));
-            list.add(new DialogueLine(i, (text == null || text.isBlank()) ? "[" + key + "]" : text, subRgb, badge));
+            list.add(new DialogueLine(i % Math.max(1, participantCount), (text == null || text.isBlank()) ? "[" + key + "]" : text, subRgb, badge));
         }
         return list;
     }
@@ -217,12 +217,12 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         @Override protected void init() {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
             nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.translatable("dialogues.gui.banter.name_hint")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
-            for (int i = 0; i < turns; i++) { int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.translatable("dialogues.gui.banter.line_hint", i + 1)); lineBoxes[i] = eb; addRenderableWidget(eb); }
-            int footY = y + 28 + turns * 24 + 6;
+            for (int i = 0; i < 4; i++) { int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.translatable("dialogues.gui.banter.line_hint", (i % turns) + 1)); lineBoxes[i] = eb; addRenderableWidget(eb); }
+            int footY = y + 28 + 4 * 24 + 6;
             addRenderableWidget(new RoseButton(anim, "create", x, footY, 96, 20, Component.translatable("dialogues.gui.create"), true, b -> {
                 String nm = nameBox.getValue().trim(); List<String> ls = new ArrayList<>();
-                for (int i = 0; i < turns; i++) { String v = lineBoxes[i].getValue().trim(); if (!v.isEmpty()) ls.add(v); }
-                if (!nm.isEmpty() && ls.size() == turns) { PhraseManager.addCustomBanter(nm, ls); onCreated.run(); onClose(); }
+                for (int i = 0; i < 4; i++) { String v = lineBoxes[i].getValue().trim(); if (!v.isEmpty()) ls.add(v); }
+                if (!nm.isEmpty() && ls.size() >= 2) { PhraseManager.addCustomBanter(nm, ls, turns); onCreated.run(); onClose(); }
             }));
             addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, footY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
         }
@@ -231,7 +231,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
             g.drawString(font, title, x, 22, RoseGoldTheme.ACCENT_GOLD);
             RoseGoldTheme.drawCard(g, x, y, w, 18, nameBox != null && nameBox.isFocused() ? 1f : 0f, nameBox != null && nameBox.isFocused());
-            for (int i = 0; i < turns; i++) RoseGoldTheme.drawCard(g, x, y + 28 + i * 24, w, 18, lineBoxes[i] != null && lineBoxes[i].isFocused() ? 1f : 0f, lineBoxes[i] != null && lineBoxes[i].isFocused());
+            for (int i = 0; i < 4; i++) RoseGoldTheme.drawCard(g, x, y + 28 + i * 24, w, 18, lineBoxes[i] != null && lineBoxes[i].isFocused() ? 1f : 0f, lineBoxes[i] != null && lineBoxes[i].isFocused());
             super.render(g, mx, my, pt);
         }
         @Override public void removed() { anim.clear(); super.removed(); }

@@ -86,9 +86,9 @@ public class DialoguesConfig {
             mutedDimensions = builder.translation("dialogues.config.mutedDimensions").defineListAllowEmpty("mutedDimensions", java.util.List.of(), o -> o instanceof String);
             mutedNearbyEntities = builder.translation("dialogues.config.mutedNearbyEntities").defineListAllowEmpty("mutedNearbyEntities", java.util.List.of(), o -> o instanceof String);
             hearRadius = builder.translation("dialogues.config.hearRadius").defineInRange("hearRadius", 24, 1, 64);
-            globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12000, 0, 120000);
-            globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28000, 0, 120000);
-            globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
+            globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12, 0, 120);
+            globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28, 0, 120);
+            globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3, 0, 120);
             treatAllPlayersAsAllies = builder.translation("dialogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.translation("dialogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
@@ -115,11 +115,11 @@ public class DialoguesConfig {
             builder.translation("dialogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
             for (String key : getActiveTriggers()) {
                 int def = switch (key) {
-                    case "solo_idle" -> 180000; case "idle_chat" -> 150000;
-                    case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
-                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30000; default -> 60000;
+                    case "solo_idle" -> 180; case "idle_chat" -> 150;
+                    case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5;
+                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30; default -> 60;
                 };
-                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, def, 0, 300000));
+                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, def, 0, 300));
             }
             builder.pop();
         }
@@ -129,7 +129,7 @@ public class DialoguesConfig {
         public void refreshCaches() {}
         public boolean isTriggerEnabled(String key) { var v = triggerEnabled.get(key); return v != null && v.get(); }
         public double getChance(String key) { var v = triggerChances.get(key); return v != null ? safeDouble(v, 1.0) : 1.0; }
-        public long getCooldownMs(String key) { var v = triggerCooldowns.get(key); return v != null ? safeInt(v, 15000) : 15000L; }
+        public long getCooldownMs(String key) { var v = triggerCooldowns.get(key); return v != null ? safeInt(v, 15) * 1000L : 15000L; }
         public boolean isValuableOre(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_ORES.contains(s) || PhraseManager.hasCustomTarget("rare_ore", id); }
         public boolean isBossEntity(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_BOSSES.contains(s) || PhraseManager.hasCustomTarget("boss_kill", id); }
     }

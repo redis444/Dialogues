@@ -374,6 +374,10 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(shooter, "sniper_hit");
     }
 
+    static boolean canEnter(ServerPlayer p, String key) {
+        return !DialoguesConfig.COMMON.isTriggerEnabled(key) || isOffCooldown(p, key, DialoguesConfig.COMMON.getCooldownMs(key)) && isOffCooldown(p, "global_peace", DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28) * 1000L);
+    }
+
     static boolean firstReady(ServerPlayer p) {
         if (!canSpeakUnderwater(p) || !isOffCooldown(p, "first_time", 5000L)) return false;
         commitCooldown(p, "first_time", 5000L);
@@ -402,7 +406,7 @@ public class ServerDialogueHandler {
             if (!isOffCooldown(sender, baseConfigKey, personalCd)) return;
 
             boolean isReply = baseConfigKey.startsWith("reply_");
-            long globalReplyCd = DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalReplyCooldownMs, 3000);
+            long globalReplyCd = (DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalReplyCooldownMs, 3) * 1000);
             if (isReply && !isOffCooldown(sender, "global_reply", globalReplyCd)) return;
 
             double chance = DialoguesConfig.COMMON.getChance(baseConfigKey);
@@ -410,7 +414,7 @@ public class ServerDialogueHandler {
 
             boolean isCombat = COMBAT_KEYS.contains(baseConfigKey);
             String globalChannel = isCombat ? "global_combat" : "global_peace";
-            long globalCd = isCombat ? DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalCombatCooldownMs, 12000) : DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28000);
+            long globalCd = isCombat ? (DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalCombatCooldownMs, 12) * 1000) : (DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28) * 1000);
             boolean isCritical = CRITICAL_KEYS.contains(baseConfigKey);
 
             if (!isCritical && !isOffCooldown(sender, globalChannel, globalCd)) return;
@@ -479,12 +483,15 @@ public class ServerDialogueHandler {
 
         if ("idle_chat".equals(key)) {
             int topicTurns = com.dialogues.config.PhraseManager.getBanterTurnCount("en", phraseIndex);
-            int maxTurns = Math.min(nearbyAllies.size() + 1, topicTurns);
+            int seats = com.dialogues.config.PhraseManager.getBanterPlayers("en", phraseIndex);
+            int group = Math.min(nearbyAllies.size() + 1, seats);
+            int maxTurns = group < seats ? Math.min(group, topicTurns) : topicTurns;
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
                 long untilBanter = System.currentTimeMillis() + 45000L;
                 for (ServerPlayer ally : nearbyAllies) {
+                    if (participants.size() >= group) break;
                     participants.add(ally.getUUID());
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
@@ -496,6 +503,14 @@ public class ServerDialogueHandler {
             scheduleDelayedDialogue(sender.getServer(), level.dimension(), responder.getUUID(), sender.getUUID(), replyKey, targetId, radiusSq);
         }
     }
+    private static ServerPlayer pickTurn(List<ServerPlayer> candidates, List<UUID> participants, int turnNumber) {
+        for (int offset = 0; offset < participants.size(); offset++) {
+            UUID wanted = participants.get((turnNumber - 1 + offset) % participants.size());
+            for (ServerPlayer candidate : candidates) if (candidate.getUUID().equals(wanted)) return candidate;
+        }
+        return candidates.get(0);
+    }
+
     private static void scheduleBanterTurn(MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimKey, List<UUID> participants,
                                            UUID lastSpeakerUuid, int topicIdx, int turnNumber, int maxTurns, double maxDistSq, long delayMs) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
@@ -516,7 +531,7 @@ public class ServerDialogueHandler {
             }
             if (candidates.isEmpty()) return;
 
-            ServerPlayer nextSpeaker = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+            ServerPlayer nextSpeaker = pickTurn(candidates, participants, turnNumber);
             AABB box = new AABB(nextSpeaker.getX() - 10, nextSpeaker.getY() - 5, nextSpeaker.getZ() - 10,
                     nextSpeaker.getX() + 10, nextSpeaker.getY() + 5, nextSpeaker.getZ() + 10);
             Monster threat = level.getNearestEntity(Monster.class, TargetingConditions.forNonCombat().ignoreLineOfSight(),
@@ -775,7 +790,7 @@ public class ServerDialogueHandler {
                         java.util.Deque<ResourceLocation> hist = RECENT_BIOMES.computeIfAbsent(pid, k -> new java.util.ArrayDeque<>(4));
                         if (hist.isEmpty()) {
                             hist.addLast(curBiome);
-                        } else if (!hist.contains(curBiome)) {
+                        } else if (!hist.contains(curBiome) && canEnter(p, "biome_enter")) {
                             if (hist.size() >= 4) hist.removeFirst();
                             hist.addLast(curBiome);
                             tryTriggerDialogue(p, "biome_enter", curBiome);

@@ -11,7 +11,16 @@ import java.nio.file.*;
 import java.util.*;
 
 public class PhraseManager {
-    public record CustomBanter(String name, List<String> lines) {}
+    public record CustomBanter(String name, List<String> lines, int players) {
+        public CustomBanter(String name, List<String> lines) { this(name, lines, 0); }
+    }
+
+    private static int playersOf(CustomBanter b) { return Math.max(2, Math.min(4, b.players() > 0 ? b.players() : b.lines().size())); }
+
+    public static int getBanterPlayers(String lang, int idx) {
+        int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang));
+        return t < b ? builtinTurns(lang, t) : playersOf(activeBanters().get(t - b));
+    }
     public record CustomReaction(String category, String targetId, String text, boolean firstOnly) {
         public CustomReaction(String category, String targetId, String text) { this(category, targetId, text, false); }
     }
@@ -176,7 +185,7 @@ public class PhraseManager {
             List<String> ls = new ArrayList<>(4);
             for (int i = 0; i < Math.min(4, b.lines().size()); i++) { String c = clean(b.lines().get(i), MAX_LEN); if (!c.isEmpty()) ls.add(c); }
             if (ls.size() < 2) continue;
-            out.add(new CustomBanter(clean(b.name(), 40), Collections.unmodifiableList(ls)));
+            out.add(new CustomBanter(clean(b.name(), 40), Collections.unmodifiableList(ls), b.players()));
             if (out.size() >= 32) break;
         }
         return Collections.unmodifiableList(out);
@@ -221,11 +230,11 @@ public class PhraseManager {
     public static boolean isCustomBanterTopic(String lang, int idx) { return Math.floorMod(idx, totalBanterTopics(lang)) >= builtinBantersCount(lang); }
     public static String getBanterTopicName(String lang, String base, int idx) { int b = builtinBantersCount(lang), t = Math.floorMod(idx, totalBanterTopics(lang)); if (t >= b) return activeBanters().get(t - b).name(); int turns = builtinTurns(lang, t), localNum = 1; for (int i = 0; i < t; i++) if (builtinTurns(lang, i) == turns) localNum++; return base + " #" + localNum; }
 
-    public static synchronized int addCustomBanter(String name, List<String> lines) {
+    public static synchronized int addCustomBanter(String name, List<String> lines, int players) {
         List<CustomBanter> next = new ArrayList<>(activeBanters());
         List<String> ls = new ArrayList<>(4);
         for (int i = 0; i < Math.min(4, lines.size()); i++) { String c = clean(lines.get(i), MAX_LEN); if (!c.isEmpty()) ls.add(c); }
-        next.add(new CustomBanter(clean(name, 40), Collections.unmodifiableList(ls)));
+        next.add(new CustomBanter(clean(name, 40), Collections.unmodifiableList(ls), players));
         draftBanters = sanitizeBanters(next); rebuildActive();
         return builtinBantersCount("en") + draftBanters.size() - 1;
     }
@@ -270,7 +279,7 @@ public class PhraseManager {
         List<Integer> res = new ArrayList<>();
         int b = builtinBantersCount(lang), tot = totalBanterTopics(lang);
         for (int i = 0; i < tot; i++) {
-            int tc = (i < b) ? builtinTurns(lang, i) : activeBanters().get(i - b).lines().size();
+            int tc = (i < b) ? builtinTurns(lang, i) : playersOf(activeBanters().get(i - b));
             if (tc == turns) res.add(i);
         }
         return res;
@@ -340,7 +349,7 @@ public class PhraseManager {
             int ci = Math.floorMod(idx, totalBanterTopics(lang)) - b;
             List<CustomBanter> next = new ArrayList<>(activeBanters()); CustomBanter old = next.get(ci);
             List<String> ls = new ArrayList<>(old.lines()); if (step < ls.size()) ls.set(step, c);
-            next.set(ci, new CustomBanter(old.name(), Collections.unmodifiableList(ls)));
+            next.set(ci, new CustomBanter(old.name(), Collections.unmodifiableList(ls), old.players()));
             draftBanters = sanitizeBanters(next); rebuildActive(); return;
         }
         List<String> def = defaultPhrases.getOrDefault(lang, Map.of()).getOrDefault(cat, List.of());
