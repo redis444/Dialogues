@@ -35,7 +35,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     );
     private static final Set<String> MP_ONLY = Set.of("idle_chat", "ally_death", "ally_kill", "call_help", "friendly_fire_attack", "friendly_fire_hurt", "raid_start", "raid_victory", "raid_defeat");
     private static final Set<String> ID_EVENTS = Set.of(
-        "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
+        "structure_enter", "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
         "thought_hostile", "thought_passive", "thought_boss", "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
     );
 
@@ -60,12 +60,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         if (participantCount >= 3) return List.of("idle_chat");
         List<String> list = new ArrayList<>();
         boolean has2Banter = !PhraseManager.getBanterIndicesForTurns(lang(), 2).isEmpty();
-        for (String key : DialoguesConfig.getActiveTriggers()) {
+        for (String key : java.util.stream.Stream.concat(DialoguesConfig.getActiveTriggers().stream(), java.util.stream.Stream.of("thought_hostile", "thought_passive", "thought_boss", "thought_ally", "thought_weapon", "thought_armor", "thought_tool", "thought_food", "thought_item")).toList()) {
+            if (participantCount == 1 && "thought_ally".equals(key)) continue;
             if (key.startsWith("reply_") || key.startsWith("banter_step_")) continue;
             if (participantCount == 1 && MP_ONLY.contains(key)) continue;
             if (participantCount == 2) {
                 if ("idle_chat".equals(key) && !has2Banter) continue;
-                if (!"idle_chat".equals(key) && !REPLIES.containsKey(key) && !"vial_revive".equals(key) && !"vial_miss".equals(key)) continue;
+                if (!"idle_chat".equals(key) && !"thought_ally".equals(key) && !REPLIES.containsKey(key) && !"vial_revive".equals(key) && !"vial_miss".equals(key)) continue;
             }
             list.add(key);
         }
@@ -196,7 +197,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         int subRgb = 0xFF000000 | (DialoguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF);
         List<DialogueLine> list = new ArrayList<>();
         if (isBanter() && currentGlobalBanterIdx() < 0) return list;
-        int turns = isBanter() ? participantCount : Math.min(2, participantCount);
+        int turns = isBanter() ? PhraseManager.getBanterTurnCount(l, currentGlobalBanterIdx()) : (REPLIES.containsKey(currentTrigger()) ? Math.min(2, participantCount) : 1);
         for (int i = 0; i < turns; i++) {
             String key = keyForLine(i), text, badge = null;
             if (i == 0 && supportsCustomId()) {
@@ -204,7 +205,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 if (s >= baseSz) { var cr = PhraseManager.getReactionsForCategory(key).get(s - baseSz); badge = "[" + cr.targetId() + "]"; text = cr.text(); }
                 else text = PhraseManager.pickPhrase(l, key, "default", null, s);
             } else text = PhraseManager.pickPhrase(l, key, "default", null, seedForLine(i));
-            list.add(new DialogueLine(i, (text == null || text.isBlank()) ? "[" + key + "]" : text, subRgb, badge));
+            list.add(new DialogueLine(i % Math.max(1, participantCount), (text == null || text.isBlank()) ? "[" + key + "]" : text, subRgb, badge));
         }
         return list;
     }
@@ -212,16 +213,19 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private static final class NewBanterScreen extends Screen {
         private final Screen parent; private final int turns; private final Runnable onCreated; private final AnimationEngine anim = new AnimationEngine();
         private EditBox nameBox; private final EditBox[] lineBoxes = new EditBox[4];
+        private final String[] kept = {"", "", "", ""}; private String keptName = ""; private int count = 2;
         NewBanterScreen(Screen p, int turns, Runnable cb) { super(Component.translatable("dialogues.gui.banter.title", Math.max(2, Math.min(4, turns)))); this.parent = p; this.turns = Math.max(2, Math.min(4, turns)); this.onCreated = cb; }
         @Override protected void init() {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
-            nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setHint(Component.translatable("dialogues.gui.banter.name_hint")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
-            for (int i = 0; i < turns; i++) { int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.translatable("dialogues.gui.banter.line_hint", i + 1)); lineBoxes[i] = eb; addRenderableWidget(eb); }
-            int footY = y + 28 + turns * 24 + 6;
+            nameBox = new EditBox(font, x + 6, y + 5, w - 12, 12, Component.literal("Name")); nameBox.setBordered(false); nameBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); nameBox.setMaxLength(40); nameBox.setValue(keptName); nameBox.setResponder(s -> keptName = s); nameBox.setHint(Component.translatable("dialogues.gui.banter.name_hint")); addRenderableWidget(nameBox); setInitialFocus(nameBox);
+            for (int i = 0; i < count; i++) { int idx = i; int ly = y + 28 + i * 24; EditBox eb = new EditBox(font, x + 6, ly + 5, w - 12, 12, Component.literal("L" + (i + 1))); eb.setBordered(false); eb.setTextColor(RoseGoldTheme.TEXT_PRIMARY); eb.setMaxLength(128); eb.setHint(Component.translatable("dialogues.gui.banter.line_hint", (i % turns) + 1)); eb.setValue(kept[idx]); eb.setResponder(s -> kept[idx] = s); lineBoxes[i] = eb; addRenderableWidget(eb); }
+            int footY = y + 28 + count * 24 + 6;
+            if (count < 4) addRenderableWidget(new RoseButton(anim, "more", x + 100, footY, 80, 20, Component.translatable("dialogues.gui.add"), false, b -> { count++; rebuildWidgets(); }));
+            if (count > 2) addRenderableWidget(new RoseButton(anim, "less", x + 184, footY, 80, 20, Component.translatable("dialogues.gui.banter.remove"), false, b -> { count--; kept[count] = ""; rebuildWidgets(); }));
             addRenderableWidget(new RoseButton(anim, "create", x, footY, 96, 20, Component.translatable("dialogues.gui.create"), true, b -> {
                 String nm = nameBox.getValue().trim(); List<String> ls = new ArrayList<>();
-                for (int i = 0; i < turns; i++) { String v = lineBoxes[i].getValue().trim(); if (!v.isEmpty()) ls.add(v); }
-                if (!nm.isEmpty() && ls.size() == turns) { PhraseManager.addCustomBanter(nm, ls); onCreated.run(); onClose(); }
+                for (int i = 0; i < count; i++) { String v = lineBoxes[i].getValue().trim(); if (!v.isEmpty()) ls.add(v); }
+                if (!nm.isEmpty() && ls.size() >= 2) { PhraseManager.addCustomBanter(nm, ls, turns); onCreated.run(); onClose(); }
             }));
             addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, footY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));
         }
@@ -231,7 +235,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             int w = Math.min(360, width - 36), x = (width - w) / 2, y = 42;
             g.drawString(font, title, x, 22, RoseGoldTheme.ACCENT_GOLD);
             RoseGoldTheme.drawCard(g, x, y, w, 18, nameBox != null && nameBox.isFocused() ? 1f : 0f, nameBox != null && nameBox.isFocused());
-            for (int i = 0; i < turns; i++) RoseGoldTheme.drawCard(g, x, y + 28 + i * 24, w, 18, lineBoxes[i] != null && lineBoxes[i].isFocused() ? 1f : 0f, lineBoxes[i] != null && lineBoxes[i].isFocused());
+            for (int i = 0; i < count; i++) RoseGoldTheme.drawCard(g, x, y + 28 + i * 24, w, 18, lineBoxes[i] != null && lineBoxes[i].isFocused() ? 1f : 0f, lineBoxes[i] != null && lineBoxes[i].isFocused());
             super.render(g, mx, my, pt);
         }
         @Override public void removed() { anim.clear(); super.removed(); }
@@ -239,7 +243,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
     private static final class AddLineScreen extends Screen {
         private final Screen parent; private final String cat; private final boolean allowId; private final java.util.function.Consumer<Boolean> onAdded; private final AnimationEngine anim = new AnimationEngine();
-        private EditBox textBox, idBox; private String errorMsg = "";
+        private EditBox textBox, idBox; private String errorMsg = ""; private boolean firstOnly = false; private RoseButton firstToggle;
         AddLineScreen(Screen p, String cat, boolean allowId, java.util.function.Consumer<Boolean> cb) { super(Component.translatable("dialogues.gui.add_line.title")); this.parent = p; this.cat = cat; this.allowId = allowId; this.onAdded = cb; }
 
         private String exampleForCat() {
@@ -253,12 +257,18 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 case "thought_food" -> "minecraft:golden_apple";
                 case "thought_tool" -> "minecraft:diamond_pickaxe";
                 case "craft_item", "anvil_use", "thought_item" -> "minecraft:totem_of_undying";
+                case "structure_enter" -> "minecraft:village_plains";
                 case "biome_enter" -> "minecraft:cherry_grove";
                 default -> "minecraft:stone";
             };
         }
 
         private String validateTargetId(ResourceLocation rl) {
+            if ("structure_enter".equals(cat)) {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                if (server == null || server.registryAccess().registry(Registries.STRUCTURE).map(r -> r.containsKey(rl)).orElse(false)) return null;
+                return I18n.get("dialogues.gui.error.unknown_structure");
+            }
             if ("biome_enter".equals(cat)) {
                 var lvl = Minecraft.getInstance().level;
                 if (lvl != null && lvl.registryAccess().registry(Registries.BIOME).map(r -> r.containsKey(rl)).orElse(false)) return null;
@@ -288,11 +298,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             if (allowId) {
                 idBox = new EditBox(font, x + 6, y + 33, w - 12, 12, Component.literal("ID")); idBox.setBordered(false); idBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); idBox.setMaxLength(80); idBox.setHint(Component.translatable("dialogues.gui.add_line.id_hint", exampleForCat())); addRenderableWidget(idBox);
             }
-            int btnY = allowId ? (y + 66) : (y + 34);
+            if (allowId) addRenderableWidget(firstToggle = new RoseButton(anim, "first", x, y + 58, w, 20, Component.translatable("dialogues.gui.add_line.first_off"), false, b -> { firstOnly = !firstOnly; firstToggle.setMessage(Component.translatable(firstOnly ? "dialogues.gui.add_line.first_on" : "dialogues.gui.add_line.first_off")); }));
+            int btnY = allowId ? (y + 88) : (y + 34);
             addRenderableWidget(new RoseButton(anim, "add", x, btnY, 96, 20, Component.translatable("dialogues.gui.add"), true, b -> {
                 String txt = textBox.getValue().trim();
                 if (txt.isEmpty()) { errorMsg = I18n.get("dialogues.gui.error.empty_line"); return; }
                 String id = (allowId && idBox != null) ? idBox.getValue().trim().toLowerCase(Locale.ROOT) : "";
+                if (firstOnly && id.isEmpty()) { errorMsg = I18n.get("dialogues.gui.error.first_needs_id"); return; }
                 if (id.isEmpty()) {
                     String lang = ClientDialogueHandler.getGameLang(Minecraft.getInstance());
                     PhraseManager.addCustomPhrase(lang, cat, txt);
@@ -300,9 +312,9 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 }
                 ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : null;
                 if (rl == null) { errorMsg = I18n.get("dialogues.gui.error.invalid_id"); return; }
-                String err = validateTargetId(rl);
+                String err = firstOnly && !"structure_enter".equals(cat) ? null : validateTargetId(rl);
                 if (err != null) { errorMsg = err; return; }
-                PhraseManager.addCustomReaction(cat, id, txt);
+                PhraseManager.addCustomReaction(cat, id, txt, firstOnly);
                 onAdded.accept(true); onClose();
             }));
             addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, btnY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));

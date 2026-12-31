@@ -23,7 +23,7 @@ public class DialoguesMod {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         migrateLegacyRoseloguesConfig();
-        PhraseManager.loadDefaults();
+        PhraseManager.loadDefaults(); com.dialogues.config.LegacyImport.run();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DialoguesConfig.COMMON_SPEC, "dialogues-common.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, DialoguesConfig.CLIENT_SPEC, "dialogues-client.toml");
 
@@ -83,7 +83,7 @@ public class DialoguesMod {
                 if (java.nio.file.Files.isRegularFile(oldFile) && !java.nio.file.Files.exists(newFile)) {
                     String content = java.nio.file.Files.readString(oldFile, java.nio.charset.StandardCharsets.UTF_8);
                     content = content.replace("roselogues", "dialogues");
-                    java.nio.file.Files.writeString(newFile, content, java.nio.charset.StandardCharsets.UTF_8); java.nio.file.Files.deleteIfExists(oldFile);
+                    java.nio.file.Files.writeString(newFile, content, java.nio.charset.StandardCharsets.UTF_8); java.nio.file.Files.move(oldFile, oldFile.resolveSibling(oldFile.getFileName() + ".bak"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
             }
 

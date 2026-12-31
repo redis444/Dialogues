@@ -149,7 +149,7 @@ public class ServerDialogueHandler {
 
 
     private static final Set<String> VALID_VOICES = Set.of("auto", "harp", "flute", "guitar", "xylophone", "banjo", "bass");
-    private static final Set<String> VALID_LANGS = Set.of("en", "ru");
+    private static final Set<String> VALID_LANGS = Set.of("en", "ru", "es");
 
     private static final Set<String> COMBAT_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
@@ -158,7 +158,7 @@ public class ServerDialogueHandler {
             "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo", "raid_defeat", "raid_defeat_solo"
     );
 
-    public static final Set<String> CRITICAL_KEYS = Set.of(
+    public static final Set<String> URGENT_KEYS = Set.of("hurt", "fall", "fire", "explosion", "magic", "poison", "friendly_fire_hurt", "warden_darkness"), CRITICAL_KEYS = Set.of(
             "totem_last", "totem_used", "low_hp", "call_help", "ally_death", "ally_kill",
             "vial_revive", "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo", "raid_defeat", "raid_defeat_solo"
     );
@@ -238,6 +238,7 @@ public class ServerDialogueHandler {
         if (sender == null || !DialoguesConfig.COMMON.allowCustomVoicesOnServer.get() || !canTrigger(sender, "custom_sound_sync", 5000L)) return;
         UUID id = sender.getUUID();
         boolean valid = com.dialogues.util.OggValidation.isValidOggHeader(oggData);
+        if (valid ? java.util.Arrays.equals(oggData, playerCustomSounds.get(id)) : !playerCustomSounds.containsKey(id)) return;
         byte[] payload = valid ? oggData : new byte[0];
         if (valid) playerCustomSounds.put(id, payload);
         else playerCustomSounds.remove(id);
@@ -352,7 +353,7 @@ public class ServerDialogueHandler {
             }
             return;
         }
-        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender) || DialogueMute.isMuted(sender)) return;
         if (!THOUGHT_KEYS.contains(category)) return;
         if (!canTrigger(sender, "thought_manual", 5000L)) return;
 
@@ -378,8 +379,8 @@ public class ServerDialogueHandler {
         Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
-                String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                if (p.getTags().contains("dialogues_mute")) continue; String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key.trim()) ? 3 : URGENT_KEYS.contains(key.trim()) ? 2 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
             }
         }
@@ -405,12 +406,32 @@ public class ServerDialogueHandler {
         return true;
     }
 
+    @SubscribeEvent
+    public static void onTargetBlockHit(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (!(event.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow) || arrow.level().isClientSide()) return;
+        if (!(arrow.getOwner() instanceof ServerPlayer shooter)) return;
+        if (!(event.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult hit)) return;
+        if (!arrow.level().getBlockState(hit.getBlockPos()).is(net.minecraft.world.level.block.Blocks.TARGET)) return;
+        if (shooter.distanceToSqr(hit.getLocation()) < 256.0) return;
+        tryTriggerDialogue(shooter, "sniper_hit");
+    }
+
+    static boolean canEnter(ServerPlayer p, String key) {
+        return !DialoguesConfig.COMMON.isTriggerEnabled(key) || isOffCooldown(p, key, DialoguesConfig.COMMON.getCooldownMs(key)) && isOffCooldown(p, "global_peace", DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28) * 1000L);
+    }
+
+    static boolean firstReady(ServerPlayer p) {
+        if (!canSpeakUnderwater(p) || !isOffCooldown(p, "first_time", 5000L)) return false;
+        commitCooldown(p, "first_time", 5000L);
+        return true;
+    }
+
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
         tryTriggerDialogue(sender, key, null);
     }
 
     public static void tryTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
-        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender) || DialogueMute.isMuted(sender)) return;
         boolean isTotem = "totem_used".equals(key) || "totem_last".equals(key);
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
@@ -427,7 +448,7 @@ public class ServerDialogueHandler {
             if (!isOffCooldown(sender, baseConfigKey, personalCd)) return;
 
             boolean isReply = baseConfigKey.startsWith("reply_");
-            long globalReplyCd = DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalReplyCooldownMs, 3000);
+            long globalReplyCd = (DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalReplyCooldownMs, 3) * 1000);
             if (isReply && !isOffCooldown(sender, "global_reply", globalReplyCd)) return;
 
             double chance = DialoguesConfig.COMMON.getChance(baseConfigKey);
@@ -435,12 +456,13 @@ public class ServerDialogueHandler {
 
             boolean isCombat = COMBAT_KEYS.contains(baseConfigKey);
             String globalChannel = isCombat ? "global_combat" : "global_peace";
-            long globalCd = isCombat ? DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalCombatCooldownMs, 12000) : DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28000);
+            long globalCd = isCombat ? (DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalCombatCooldownMs, 12) * 1000) : (DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28) * 1000);
             boolean isCritical = CRITICAL_KEYS.contains(baseConfigKey);
 
             if (!isCritical && !isOffCooldown(sender, globalChannel, globalCd)) return;
 
             commitCooldown(sender, baseConfigKey, personalCd);
+            if (isCritical || isCombat) playerCooldowns.computeIfAbsent(sender.getUUID(), k -> new ConcurrentHashMap<>()).merge("solo_idle", System.currentTimeMillis() + 30000L, Math::max);
             if (isReply) commitCooldown(sender, "global_reply", globalReplyCd);
             if (!isCritical) commitCooldown(sender, globalChannel, globalCd);
             if (isCombat) {
@@ -489,8 +511,8 @@ public class ServerDialogueHandler {
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
             if (radiusSq >= p.distanceToSqr(sender)) {
-                String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
-                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, 0); });
+                if (p.getTags().contains("dialogues_mute")) continue; String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
+                ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key) ? 3 : URGENT_KEYS.contains(key) ? 2 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
                     if (nearbyAllies == null) nearbyAllies = new ArrayList<>();
@@ -503,12 +525,15 @@ public class ServerDialogueHandler {
 
         if ("idle_chat".equals(key)) {
             int topicTurns = com.dialogues.config.PhraseManager.getBanterTurnCount("en", phraseIndex);
-            int maxTurns = Math.min(nearbyAllies.size() + 1, topicTurns);
+            int seats = com.dialogues.config.PhraseManager.getBanterPlayers("en", phraseIndex);
+            int group = Math.min(nearbyAllies.size() + 1, seats);
+            int maxTurns = group < seats ? Math.min(group, topicTurns) : topicTurns;
             if (maxTurns >= 2) {
                 List<UUID> participants = new ArrayList<>();
                 participants.add(sender.getUUID());
                 long untilBanter = System.currentTimeMillis() + 45000L;
                 for (ServerPlayer ally : nearbyAllies) {
+                    if (participants.size() >= group) break;
                     participants.add(ally.getUUID());
                     ACTIVE_BANTER_TOPIC.put(ally.getUUID(), phraseIndex);
                     GROUP_BANTER_CD.put(ally.getUUID(), untilBanter); commitCooldown(ally, "idle_chat", DialoguesConfig.COMMON.getCooldownMs("idle_chat"));
@@ -520,6 +545,14 @@ public class ServerDialogueHandler {
             scheduleDelayedDialogue(sender.getServer(), level.dimension(), responder.getUUID(), sender.getUUID(), replyKey, targetId, radiusSq);
         }
     }
+    private static ServerPlayer pickTurn(List<ServerPlayer> candidates, List<UUID> participants, int turnNumber) {
+        for (int offset = 0; offset < participants.size(); offset++) {
+            UUID wanted = participants.get((turnNumber - 1 + offset) % participants.size());
+            for (ServerPlayer candidate : candidates) if (candidate.getUUID().equals(wanted)) return candidate;
+        }
+        return candidates.get(0);
+    }
+
     private static void scheduleBanterTurn(MinecraftServer server, net.minecraft.resources.ResourceKey<Level> dimKey, List<UUID> participants,
                                            UUID lastSpeakerUuid, int topicIdx, int turnNumber, int maxTurns, double maxDistSq, long delayMs) {
         if (server == null || turnNumber > maxTurns || participants.size() < 2) return;
@@ -540,7 +573,7 @@ public class ServerDialogueHandler {
             }
             if (candidates.isEmpty()) return;
 
-            ServerPlayer nextSpeaker = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+            ServerPlayer nextSpeaker = pickTurn(candidates, participants, turnNumber);
             AABB box = new AABB(nextSpeaker.getX() - 10, nextSpeaker.getY() - 5, nextSpeaker.getZ() - 10,
                     nextSpeaker.getX() + 10, nextSpeaker.getY() + 5, nextSpeaker.getZ() + 10);
             Monster threat = level.getNearestEntity(Monster.class, TargetingConditions.forNonCombat().ignoreLineOfSight(),
@@ -855,7 +888,7 @@ public class ServerDialogueHandler {
                         java.util.Deque<ResourceLocation> hist = RECENT_BIOMES.computeIfAbsent(pid, k -> new java.util.ArrayDeque<>(4));
                         if (hist.isEmpty()) {
                             hist.addLast(curBiome);
-                        } else if (!hist.contains(curBiome)) {
+                        } else if (!hist.contains(curBiome) && canEnter(p, "biome_enter")) {
                             if (hist.size() >= 4) hist.removeFirst();
                             hist.addLast(curBiome);
                             tryTriggerDialogue(p, "biome_enter", curBiome);
@@ -914,6 +947,7 @@ public class ServerDialogueHandler {
             if (!server.isRunning() || serverSessionId != session) return;
             if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; } boolean curChatMode = DialoguesConfig.COMMON.chatSpeechMode.get(); if (lastBroadcastChatMode == null || lastBroadcastChatMode != curChatMode) syncChatSpeechMode(server);
             for (ServerLevel level : server.getAllLevels()) {
+                for (ServerPlayer dp : level.players()) DiscoveryTracker.scan(dp);
                 if (level.dimension().equals(Level.OVERWORLD)) {
                     String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
                     String prev = weatherStateByDim.put(level.dimension().location(), state);

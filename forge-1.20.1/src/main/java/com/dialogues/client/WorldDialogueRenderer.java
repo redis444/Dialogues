@@ -96,7 +96,8 @@ public class WorldDialogueRenderer {
             barHeight = 25;
         }
         int itemNameShift = (nowMs - lastItemNameRenderMs <= 150L) ? 18 : 0;
-        return barHeight + 36 + itemNameShift + cachedOffsetY;
+        if (!mc.options.hideGui) lastHudBarHeight = barHeight + 36 + itemNameShift;
+        return (mc.options.hideGui ? lastHudBarHeight : barHeight + 36 + itemNameShift) + cachedOffsetY;
     }
 
     @SubscribeEvent
@@ -107,6 +108,7 @@ public class WorldDialogueRenderer {
     }
     @SubscribeEvent
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) { drawWithHiddenHud(); return; }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         hasActiveProjections = false;
         if (projectedPositions.size() > 64) projectedPositions.clear();
@@ -190,14 +192,41 @@ public class WorldDialogueRenderer {
     @SubscribeEvent
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
         if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) return;
+        drawSubtitles(event.getGuiGraphics(), Minecraft.getInstance());
+    }
 
+    private static void drawWithHiddenHud() {
         Minecraft mc = Minecraft.getInstance();
+        if (!mc.options.hideGui || !com.dialogues.config.DialoguesConfig.CLIENT.subtitlesWithHiddenHud.get() || mc.screen != null || mc.level == null) return;
+        com.mojang.blaze3d.platform.Window window = mc.getWindow();
+        com.mojang.blaze3d.systems.RenderSystem.clear(256, Minecraft.ON_OSX);
+        com.mojang.blaze3d.systems.RenderSystem.backupProjectionMatrix();
+        com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(new org.joml.Matrix4f().setOrtho(0.0f, (float) (window.getWidth() / window.getGuiScale()), (float) (window.getHeight() / window.getGuiScale()), 0.0f, 1000.0f, 21000.0f), com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+        com.mojang.blaze3d.vertex.PoseStack modelView = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+        modelView.pushPose();
+        modelView.setIdentity();
+        modelView.translate(0.0f, 0.0f, -11000.0f);
+        com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+        try {
+            GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+            drawSubtitles(graphics, mc);
+            graphics.flush();
+        } finally {
+            modelView.popPose();
+            com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+            com.mojang.blaze3d.systems.RenderSystem.restoreProjectionMatrix();
+        }
+    }
+
+    private static int lastHudBarHeight = 93;
+
+    private static void drawSubtitles(GuiGraphics guiGraphics, Minecraft mc) {
         if (mc.level == null) return;
+        if (ClientDialogueHandler.isMuted(mc)) { ClientDialogueHandler.clearAll(mc); return; }
 
         List<FormattedCharSequence> ownLines = ClientDialogueHandler.getOwnWrappedLines(mc);
         if (ownLines.isEmpty() && !hasActiveProjections && !hasThoughtTarget) return;
 
-        GuiGraphics guiGraphics = event.getGuiGraphics();
         Font font = mc.font;
         long nowMs = System.currentTimeMillis();
         int baseRgb = DialoguesConfig.CLIENT.getSubtitleRgb() & 0xFFFFFF;

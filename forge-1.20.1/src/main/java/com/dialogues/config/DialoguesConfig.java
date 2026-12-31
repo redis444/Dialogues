@@ -37,7 +37,7 @@ public class DialoguesConfig {
         "dimension_nether", "dimension_end", "dimension_overworld",
         "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
         "raid_defeat", "raid_defeat_solo", "handover_give",
-        "biome_enter", "equip_item", "craft_item", "anvil_use", "reply_equip_item",
+        "biome_enter", "structure_enter", "equip_item", "craft_item", "anvil_use", "reply_equip_item",
         "idle_chat", "solo_idle",
         "reply_attack_passive", "reply_boss_kill", "reply_dimension_overworld",
         "reply_handover", "reply_help", "reply_hurt", "reply_low_hp",
@@ -71,6 +71,8 @@ public class DialoguesConfig {
     }
 
     public static class Common {
+        public final ForgeConfigSpec.BooleanValue firstDiscovery;
+        public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> mutedDimensions, mutedNearbyEntities;
         public final ForgeConfigSpec.IntValue hearRadius, globalCombatCooldownMs, globalPeaceCooldownMs, globalReplyCooldownMs, replyDelayMinMs, replyDelayMaxMs;
         public final ForgeConfigSpec.BooleanValue treatAllPlayersAsAllies, enableMultiplayerReplies, allowCustomVoicesOnServer, chatSpeechMode;
         public final ForgeConfigSpec.BooleanValue allowUnderwaterSpeechWithoutScuba;
@@ -80,10 +82,13 @@ public class DialoguesConfig {
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
+            firstDiscovery = builder.translation("dialogues.config.firstDiscovery").define("firstDiscovery", true);
+            mutedDimensions = builder.translation("dialogues.config.mutedDimensions").defineListAllowEmpty("mutedDimensions", java.util.List.of(), o -> o instanceof String);
+            mutedNearbyEntities = builder.translation("dialogues.config.mutedNearbyEntities").defineListAllowEmpty("mutedNearbyEntities", java.util.List.of(), o -> o instanceof String);
             hearRadius = builder.translation("dialogues.config.hearRadius").defineInRange("hearRadius", 24, 1, 64);
-            globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12000, 0, 120000);
-            globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28000, 0, 120000);
-            globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3000, 0, 120000);
+            globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12, 0, 120);
+            globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28, 0, 120);
+            globalReplyCooldownMs = builder.translation("dialogues.config.globalReplyCooldownMs").defineInRange("globalReplyCooldownMs", 3, 0, 120);
             treatAllPlayersAsAllies = builder.translation("dialogues.config.treatAllPlayersAsAllies").define("treatAllPlayersAsAllies", true);
             enableMultiplayerReplies = builder.translation("dialogues.config.enableMultiplayerReplies").define("enableMultiplayerReplies", true);
             replyDelayMinMs = builder.translation("dialogues.config.replyDelayMinMs").defineInRange("replyDelayMinMs", 1500, 500, 10000);
@@ -110,11 +115,11 @@ public class DialoguesConfig {
             builder.translation("dialogues.config.category.trigger_cooldowns").push("trigger_cooldowns");
             for (String key : getActiveTriggers()) {
                 int def = switch (key) {
-                    case "solo_idle" -> 180000; case "idle_chat" -> 150000;
-                    case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5000;
-                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30000; default -> 60000;
+                    case "solo_idle" -> 180; case "idle_chat" -> 150;
+                    case "totem_last", "totem_used", "ally_death", "ally_kill", "boss_kill" -> 5;
+                    case "low_hp", "call_help", "warden_darkness", "fall" -> 30; default -> 60;
                 };
-                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, def, 0, 300000));
+                triggerCooldowns.put(key, builder.translation("dialogues.config.trigger." + key).defineInRange(key, def, 0, 300));
             }
             builder.pop();
         }
@@ -124,12 +129,13 @@ public class DialoguesConfig {
         public void refreshCaches() {}
         public boolean isTriggerEnabled(String key) { var v = triggerEnabled.get(key); return v != null && v.get(); }
         public double getChance(String key) { var v = triggerChances.get(key); return v != null ? safeDouble(v, 1.0) : 1.0; }
-        public long getCooldownMs(String key) { var v = triggerCooldowns.get(key); return v != null ? safeInt(v, 15000) : 15000L; }
+        public long getCooldownMs(String key) { var v = triggerCooldowns.get(key); return v != null ? safeInt(v, 15) * 1000L : 15000L; }
         public boolean isValuableOre(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_ORES.contains(s) || PhraseManager.hasCustomTarget("rare_ore", id); }
         public boolean isBossEntity(ResourceLocation id) { if (id == null) return false; String s = id.toString().toLowerCase(Locale.ROOT); return DEFAULT_BOSSES.contains(s) || PhraseManager.hasCustomTarget("boss_kill", id); }
     }
 
     public static class Client {
+        public final ForgeConfigSpec.BooleanValue muteInCutscenes, subtitlesWithHiddenHud;
         public static final boolean TEXT_ANIMATOR_LOADED = ModList.get().isLoaded("textanimator");
         public final ForgeConfigSpec.BooleanValue enableInSingleplayer, enableInMultiplayer, allowNetworkCustomVoices, enableWorldSubtitles;
         public final ForgeConfigSpec.EnumValue<VoiceType> voiceType;
@@ -141,6 +147,8 @@ public class DialoguesConfig {
 
         public Client(ForgeConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
+            muteInCutscenes = builder.translation("dialogues.config.muteInCutscenes").define("muteInCutscenes", true);
+            subtitlesWithHiddenHud = builder.translation("dialogues.config.subtitlesWithHiddenHud").define("subtitlesWithHiddenHud", true);
             enableInSingleplayer = builder.translation("dialogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
             enableInMultiplayer = builder.translation("dialogues.config.enableInMultiplayer").define("enableInMultiplayer", true);
             builder.pop();
@@ -187,7 +195,12 @@ public class DialoguesConfig {
             } else cachedRgb = 0xFFFFFF;
         }
 
-        public int getSubtitleRgb() { return cachedRgb; }
+        private String cachedHex;
+        public int getSubtitleRgb() {
+            String hex = subtitleColor.get();
+            if (!hex.equals(cachedHex)) { cachedHex = hex; refreshCaches(); }
+            return cachedRgb;
+        }
         public TextAnimationType getTextAnimation() { return (!TEXT_ANIMATOR_LOADED || textAnimation == null) ? TextAnimationType.NONE : textAnimation.get(); }
     }
 }

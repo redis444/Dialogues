@@ -81,7 +81,7 @@ public class ClientDialogueHandler {
 
         public void advance(long nowMs) {
             if (Minecraft.getInstance().isPaused()) {
-                if (pausedAtMs == 0L) pausedAtMs = nowMs;
+                if (pausedAtMs == 0L) pausedAtMs = nowMs; lastUpdateMs = nowMs;
                 return;
             }
             long dt = Math.max(0L, nowMs - lastUpdateMs);
@@ -164,11 +164,11 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
     private static String lastSig = ""; private static String pendingSig = ""; private static long pendingSigAtMs = 0L; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + getGameLang(mc) + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(pendingSig)) { pendingSig = s; pendingSigAtMs = System.currentTimeMillis() + 600L; } if (!pendingSig.equals(lastSig) && System.currentTimeMillis() >= pendingSigAtMs) { lastSig = pendingSig; syncVoiceToServer(); } }
-        if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+        if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc) || isMuted(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
-        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.lastUpdateMs += delta; }
+        long nowMs = System.currentTimeMillis(); if (mc.isPaused()) { if (pausedAtMs == 0L) pausedAtMs = nowMs; return; } if (pausedAtMs != 0L) { long delta = nowMs - pausedAtMs; pausedAtMs = 0L; for (ActiveDialogue dlg : activeDialogues.values()) dlg.lastUpdateMs = nowMs; }
         Iterator<Map.Entry<UUID, ActiveDialogue>> it = activeDialogues.entrySet().iterator();
         while (it.hasNext()) {
             ActiveDialogue dlg = it.next().getValue();
@@ -193,20 +193,32 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         }
     }
 
+    public static boolean isMuted(Minecraft mc) {
+        if (mc.player == null) return false;
+        var client = com.dialogues.config.DialoguesConfig.CLIENT;
+        if (client.muteInCutscenes.get() && mc.getCameraEntity() != null && mc.getCameraEntity() != mc.player) return true;
+        return false;
+    }
+
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) { handleDialoguePacket(speakerId, speakerName, rawText, voiceType, voicePitch, priority, false); }
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {
         Minecraft mc = Minecraft.getInstance();
-        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc) || isMuted(mc)) {
             clearAll(mc);
             return;
         }
         pumpDialogues(mc);
 
-        if (priority >= 3) {
-            SPEECH_QUEUE.clear();
-            activeDialogues.clear();
-        } else if (!SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
-            if (SPEECH_QUEUE.size() < 6) {
+        if (mc.isPaused()) return;
+        ActiveDialogue current = activeDialogues.get(speakerId);
+        boolean chat = isChatSpeechModeActive();
+        if (!chat && current != null && current.priority >= 3 && priority < 3) return;
+
+        if (priority >= 2 || chat) {
+            SPEECH_QUEUE.removeIf(q -> q.speakerId().equals(speakerId));
+            activeDialogues.remove(speakerId);
+        } else if (current != null || !SPEECH_QUEUE.isEmpty() || (!activeDialogues.isEmpty() && !activeDialogues.containsKey(speakerId))) {
+            if (SPEECH_QUEUE.size() < 4) {
                 SPEECH_QUEUE.offer(new QueuedSpeech(speakerId, speakerName, rawText, voiceType, voicePitch, priority, notifyBanter));
             }
             return;
@@ -235,7 +247,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
                 : DialoguesConfig.CLIENT.enableInSingleplayer.get();
     }
 
-    public static String getGameLang(Minecraft mc) { if (mc == null || mc.getLanguageManager() == null) return "en"; String l = mc.getLanguageManager().getSelected(); return (l != null && l.toLowerCase(Locale.ROOT).startsWith("ru")) ? "ru" : "en"; }
+    public static String getGameLang(Minecraft mc) { if (mc == null || mc.getLanguageManager() == null) return "en"; String l = mc.getLanguageManager().getSelected(); String c = l == null ? "" : l.toLowerCase(Locale.ROOT); return c.startsWith("ru") ? "ru" : c.startsWith("es") ? "es" : "en"; }
     public static void clearAll(Minecraft mc) { pausedAtMs = 0L;
         SPEECH_QUEUE.clear();
         activeDialogues.clear();
@@ -336,7 +348,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         } else {
             text = com.dialogues.config.PhraseManager.pickPhrase(lang, key, "default", targetId, phraseIndex);
         }
-        int prio = (key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1;
+        int prio = "__raw__".equals(key) ? ((phraseIndex > 1 ? phraseIndex : 1)) : ((key != null && com.dialogues.server.ServerDialogueHandler.CRITICAL_KEYS.contains(key)) ? 3 : 1);
         String speakerName = "";
         if (mc.level != null && speakerId != null) {
             Player speaker = mc.level.getPlayerByUUID(speakerId);
