@@ -35,7 +35,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     );
     private static final Set<String> MP_ONLY = Set.of("idle_chat", "ally_death", "ally_kill", "call_help", "friendly_fire_attack", "friendly_fire_hurt", "raid_start", "raid_victory", "raid_defeat");
     private static final Set<String> ID_EVENTS = Set.of(
-        "discover_item", "discover_mob", "discover_structure", "discover_biome", "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
+        "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
         "thought_hostile", "thought_passive", "thought_boss", "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
     );
 
@@ -239,7 +239,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
     private static final class AddLineScreen extends Screen {
         private final Screen parent; private final String cat; private final boolean allowId; private final java.util.function.Consumer<Boolean> onAdded; private final AnimationEngine anim = new AnimationEngine();
-        private EditBox textBox, idBox; private String errorMsg = "";
+        private EditBox textBox, idBox; private String errorMsg = ""; private boolean firstOnly = false; private RoseButton firstToggle;
         AddLineScreen(Screen p, String cat, boolean allowId, java.util.function.Consumer<Boolean> cb) { super(Component.translatable("dialogues.gui.add_line.title")); this.parent = p; this.cat = cat; this.allowId = allowId; this.onAdded = cb; }
 
         private String exampleForCat() {
@@ -259,14 +259,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         }
 
         private String validateTargetId(ResourceLocation rl) {
-            if ("discover_structure".equals(cat)) return null;
-            if ("biome_enter".equals(cat) || "discover_biome".equals(cat)) {
+            if ("biome_enter".equals(cat)) {
                 var lvl = Minecraft.getInstance().level;
                 if (lvl != null && lvl.registryAccess().registry(Registries.BIOME).map(r -> r.containsKey(rl)).orElse(false)) return null;
                 return I18n.get("dialogues.gui.error.unknown_biome");
             }
             if ("rare_ore".equals(cat)) return (BuiltInRegistries.BLOCK.containsKey(rl) && BuiltInRegistries.BLOCK.get(rl) != Blocks.AIR) ? null : I18n.get("dialogues.gui.error.unknown_block");
-            if (cat.equals("discover_mob") || cat.equals("boss_kill") || cat.equals("attack") || cat.equals("hurt") || cat.equals("attack_passive") || cat.startsWith("thought_hostile") || cat.startsWith("thought_passive") || cat.startsWith("thought_boss")) {
+            if (cat.equals("boss_kill") || cat.equals("attack") || cat.equals("hurt") || cat.equals("attack_passive") || cat.startsWith("thought_hostile") || cat.startsWith("thought_passive") || cat.startsWith("thought_boss")) {
                 if (!BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return I18n.get("dialogues.gui.error.unknown_entity");
                 EntityType<?> et = BuiltInRegistries.ENTITY_TYPE.get(rl);
                 return (et == EntityType.PLAYER || et.getCategory() == MobCategory.MISC) ? I18n.get("dialogues.gui.error.living_entity") : null;
@@ -289,11 +288,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
             if (allowId) {
                 idBox = new EditBox(font, x + 6, y + 33, w - 12, 12, Component.literal("ID")); idBox.setBordered(false); idBox.setTextColor(RoseGoldTheme.TEXT_PRIMARY); idBox.setMaxLength(80); idBox.setHint(Component.translatable("dialogues.gui.add_line.id_hint", exampleForCat())); addRenderableWidget(idBox);
             }
-            int btnY = allowId ? (y + 66) : (y + 34);
+            if (allowId) addRenderableWidget(firstToggle = new RoseButton(anim, "first", x, y + 58, w, 20, Component.translatable("dialogues.gui.add_line.first_off"), false, b -> { firstOnly = !firstOnly; firstToggle.setMessage(Component.translatable(firstOnly ? "dialogues.gui.add_line.first_on" : "dialogues.gui.add_line.first_off")); }));
+            int btnY = allowId ? (y + 88) : (y + 34);
             addRenderableWidget(new RoseButton(anim, "add", x, btnY, 96, 20, Component.translatable("dialogues.gui.add"), true, b -> {
                 String txt = textBox.getValue().trim();
                 if (txt.isEmpty()) { errorMsg = I18n.get("dialogues.gui.error.empty_line"); return; }
                 String id = (allowId && idBox != null) ? idBox.getValue().trim().toLowerCase(Locale.ROOT) : "";
+                if (firstOnly && id.isEmpty()) { errorMsg = I18n.get("dialogues.gui.error.first_needs_id"); return; }
                 if (id.isEmpty()) {
                     String lang = ClientDialogueHandler.getGameLang(Minecraft.getInstance());
                     PhraseManager.addCustomPhrase(lang, cat, txt);
@@ -301,9 +302,9 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 }
                 ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : null;
                 if (rl == null) { errorMsg = I18n.get("dialogues.gui.error.invalid_id"); return; }
-                String err = validateTargetId(rl);
+                String err = firstOnly ? null : validateTargetId(rl);
                 if (err != null) { errorMsg = err; return; }
-                PhraseManager.addCustomReaction(cat, id, txt);
+                PhraseManager.addCustomReaction(cat, id, txt, firstOnly);
                 onAdded.accept(true); onClose();
             }));
             addRenderableWidget(new RoseButton(anim, "cancel", x + w - 80, btnY, 80, 20, Component.translatable("rosegold.config.back"), false, b -> onClose()));

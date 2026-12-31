@@ -197,9 +197,6 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         if (mc.player == null) return false;
         var client = com.dialogues.config.DialoguesConfig.CLIENT;
         if (client.muteInCutscenes.get() && mc.getCameraEntity() != null && mc.getCameraEntity() != mc.player) return true;
-        if (mc.screen == null) return false;
-        String screen = mc.screen.getClass().getName();
-        for (String prefix : client.muteScreens.get()) if (!prefix.isBlank() && screen.startsWith(prefix.trim())) return true;
         return false;
     }
 

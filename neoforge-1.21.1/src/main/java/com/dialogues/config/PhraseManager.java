@@ -12,7 +12,9 @@ import java.util.*;
 
 public class PhraseManager {
     public record CustomBanter(String name, List<String> lines) {}
-    public record CustomReaction(String category, String targetId, String text) {}
+    public record CustomReaction(String category, String targetId, String text, boolean firstOnly) {
+        public CustomReaction(String category, String targetId, String text) { this(category, targetId, text, false); }
+    }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final int MAX_LEN = 128, MAX_CAT = 64;
@@ -185,7 +187,7 @@ public class PhraseManager {
         for (CustomReaction r : raw) {
             if (r == null) continue;
             String cat = clean(r.category(), 40), tid = clean(r.targetId(), 80).toLowerCase(Locale.ROOT), txt = clean(r.text(), MAX_LEN);
-            if (!cat.isEmpty() && tid.contains(":") && ResourceLocation.tryParse(tid) != null && !txt.isEmpty()) out.add(new CustomReaction(cat, tid, txt));
+            if (!cat.isEmpty() && tid.contains(":") && ResourceLocation.tryParse(tid) != null && !txt.isEmpty()) out.add(new CustomReaction(cat, tid, txt, r.firstOnly()));
             if (out.size() >= 2048) break;
         }
         return Collections.unmodifiableList(out);
@@ -235,9 +237,20 @@ public class PhraseManager {
         draftBanters = sanitizeBanters(next); rebuildActive();
     }
 
-    public static synchronized void addCustomReaction(String cat, String id, String text) {
+    public static boolean hasFirstLines() {
+        for (CustomReaction r : activeReactions()) if (r.firstOnly()) return true;
+        return false;
+    }
+
+    public static String firstLine(String id) {
+        List<String> found = new ArrayList<>();
+        for (CustomReaction r : activeReactions()) if (r.firstOnly() && r.targetId().equals(id)) found.add(r.text());
+        return found.isEmpty() ? null : found.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(found.size()));
+    }
+
+    public static synchronized void addCustomReaction(String cat, String id, String text, boolean firstOnly) {
         List<CustomReaction> next = new ArrayList<>(activeReactions());
-        next.add(new CustomReaction(clean(cat, 40), clean(id, 80).toLowerCase(Locale.ROOT), clean(text, MAX_LEN)));
+        next.add(new CustomReaction(clean(cat, 40), clean(id, 80).toLowerCase(Locale.ROOT), clean(text, MAX_LEN), firstOnly));
         draftReactions = sanitizeReactions(next);
     }
 
@@ -277,7 +290,7 @@ public class PhraseManager {
         int seen = 0;
         for (int i = 0; i < all.size(); i++) {
             if (all.get(i).category().equals(cat)) {
-                if (seen == catIdx) { all.set(i, new CustomReaction(cat, all.get(i).targetId(), c)); draftReactions = sanitizeReactions(all); return; }
+                if (seen == catIdx) { all.set(i, new CustomReaction(cat, all.get(i).targetId(), c, all.get(i).firstOnly())); draftReactions = sanitizeReactions(all); return; }
                 seen++;
             }
         }
@@ -295,7 +308,7 @@ public class PhraseManager {
     public static boolean hasCustomTarget(String cat, ResourceLocation id) {
         if (id == null) return false;
         String s = id.toString().toLowerCase(Locale.ROOT);
-        for (CustomReaction r : activeReactions()) if (r.category().equals(cat) && r.targetId().equals(s)) return true;
+        for (CustomReaction r : activeReactions()) if (r.category().equals(cat) && r.targetId().equals(s) && !r.firstOnly()) return true;
         return false;
     }
 
@@ -368,10 +381,10 @@ public class PhraseManager {
         if (targetId != null) {
             String tid = targetId.toString().toLowerCase(Locale.ROOT);
             List<String> matched = new ArrayList<>();
-            for (CustomReaction r : activeReactions()) if (r.category().equals(cat) && r.targetId().equals(tid)) matched.add(r.text());
+            for (CustomReaction r : activeReactions()) if (r.category().equals(cat) && r.targetId().equals(tid) && !r.firstOnly()) matched.add(r.text());
             if (matched.isEmpty()) {
                 List<String> group = cat.startsWith("thought_") ? List.of("thought_item", "thought_hostile") : (cat.equals("victory") || cat.equals("boss_kill")) ? List.of("attack") : cat.equals("anvil_use") ? List.of("craft_item") : List.of();
-                for (CustomReaction r : activeReactions()) if (group.contains(r.category()) && r.targetId().equals(tid)) matched.add(r.text());
+                for (CustomReaction r : activeReactions()) if (group.contains(r.category()) && r.targetId().equals(tid) && !r.firstOnly()) matched.add(r.text());
             }
             if (!matched.isEmpty()) return matched.get(Math.floorMod(seed, matched.size()));
         }

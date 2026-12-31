@@ -416,8 +416,10 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(shooter, "sniper_hit");
     }
 
-    static boolean canDiscover(ServerPlayer p, String key) {
-        return DialoguesConfig.COMMON.isTriggerEnabled(key) && canSpeakUnderwater(p) && isOffCooldown(p, key, DialoguesConfig.COMMON.getCooldownMs(key)) && isOffCooldown(p, "global_peace", DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28000));
+    static boolean firstReady(ServerPlayer p) {
+        if (!canSpeakUnderwater(p) || !isOffCooldown(p, "first_time", 5000L)) return false;
+        commitCooldown(p, "first_time", 5000L);
+        return true;
     }
 
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
