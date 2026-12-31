@@ -134,10 +134,31 @@ public class PhraseManager {
         }
     }
 
+    private static Set<String> legacyEnglish;
+
+    private static Set<String> legacyEnglish() {
+        if (legacyEnglish != null) return legacyEnglish;
+        Set<String> out = new HashSet<>();
+        try (InputStream is = PhraseManager.class.getResourceAsStream("/assets/dialogues/legacy_152.json")) {
+            Map<String, Map<String, List<String>>> all = GSON.fromJson(new InputStreamReader(is, StandardCharsets.UTF_8), new TypeToken<Map<String, Map<String, List<String>>>>() {}.getType());
+            for (List<String> hashes : all.getOrDefault("en", Map.of()).values()) out.addAll(hashes);
+        } catch (Exception ignored) {}
+        return legacyEnglish = out;
+    }
+
+    private static Map<String, List<String>> translatedEnglish(Map<String, Map<String, List<String>>> src) {
+        Map<String, List<String>> out = new HashMap<>();
+        for (var e : src.getOrDefault("en", Map.of()).entrySet()) {
+            List<String> defaults = defaultPhrases.getOrDefault("en", Map.of()).getOrDefault(e.getKey(), List.of());
+            if (e.getValue().stream().noneMatch(s -> !s.isEmpty() && (defaults.contains(s) || legacyEnglish().contains(Integer.toHexString(s.hashCode()))))) out.put(e.getKey(), e.getValue());
+        }
+        return out;
+    }
+
     private static List<String> baseList(String lang, String cat, List<String> def) {
         var src = draftOverrides != null ? draftOverrides : customOverrides;
         List<String> own = src.getOrDefault(lang, Map.of()).get(cat);
-        if (own == null && lang.equals("es")) own = src.getOrDefault("en", Map.of()).get(cat);
+        if (own == null && lang.equals("es")) own = translatedEnglish(src).get(cat);
         return own != null ? own : def;
     }
 
@@ -209,7 +230,7 @@ public class PhraseManager {
         String[] bKeys = {"idle_chat", "banter_step_2", "banter_step_3", "banter_step_4"};
         for (String l : Set.of("en", "ru", "es")) {
             Map<String, List<String>> m = new HashMap<>(defaultPhrases.getOrDefault(l, Map.of()));
-            if (l.equals("es")) m.putAll(src.getOrDefault("en", Map.of()));
+            if (l.equals("es")) m.putAll(translatedEnglish(src));
             m.putAll(src.getOrDefault(l, Map.of()));
             if (!banters.isEmpty()) {
                 for (int s = 0; s < 4; s++) {
