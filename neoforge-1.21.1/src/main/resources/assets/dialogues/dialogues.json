@@ -1,5 +1,6 @@
 {
     "en":  {
+    "structure_enter": ["There is something built here.", "This place was made by someone.", "Time to take a careful look inside."],
                "hunger":  [
                               "Time to hunt or gather.",
                               "I\u0027m getting hungry.",
@@ -432,6 +433,7 @@
                              ]
            },
     "es":  {
+    "structure_enter": ["Aqu\u00ed hay algo construido.", "Alguien levant\u00f3 este lugar.", "Toca mirar dentro con cuidado."],
         "hunger": [
             "Hora de cazar o recolectar.",
             "Me est\u00e1 entrando hambre.",
@@ -864,6 +866,7 @@
         ]
     },
     "ru":  {
+    "structure_enter": ["\u0417\u0434\u0435\u0441\u044c \u0447\u0442\u043e-\u0442\u043e \u043f\u043e\u0441\u0442\u0440\u043e\u0435\u043d\u043e.", "\u042d\u0442\u043e \u043c\u0435\u0441\u0442\u043e \u043a\u0442\u043e-\u0442\u043e \u0441\u043e\u0437\u0434\u0430\u043b.", "\u041f\u043e\u0440\u0430 \u0432\u043d\u0438\u043c\u0430\u0442\u0435\u043b\u044c\u043d\u043e \u043e\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c\u0441\u044f."],
                "hunger":  [
                               "Пора поохотиться или насобирать чего-нибудь.",
                               "Что-то я проголодался.",

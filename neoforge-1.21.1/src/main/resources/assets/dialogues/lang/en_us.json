@@ -1,4 +1,6 @@
 {
+  "dialogues.config.trigger.structure_enter": "Entering a structure",
+  "dialogues.gui.error.unknown_structure": "Unknown structure ID!",
   "dialogues.gui.add_line.first_off": "[ ] Only on first encounter",
   "dialogues.gui.add_line.first_on": "[x] Only on first encounter",
   "dialogues.gui.error.first_needs_id": "Enter a target ID for a first encounter line",

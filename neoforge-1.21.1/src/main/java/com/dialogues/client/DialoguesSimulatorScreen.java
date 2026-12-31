@@ -35,7 +35,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     );
     private static final Set<String> MP_ONLY = Set.of("idle_chat", "ally_death", "ally_kill", "call_help", "friendly_fire_attack", "friendly_fire_hurt", "raid_start", "raid_victory", "raid_defeat");
     private static final Set<String> ID_EVENTS = Set.of(
-        "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
+        "structure_enter", "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
         "thought_hostile", "thought_passive", "thought_boss", "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
     );
 
@@ -60,12 +60,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         if (participantCount >= 3) return List.of("idle_chat");
         List<String> list = new ArrayList<>();
         boolean has2Banter = !PhraseManager.getBanterIndicesForTurns(lang(), 2).isEmpty();
-        for (String key : DialoguesConfig.getActiveTriggers()) {
+        for (String key : java.util.stream.Stream.concat(DialoguesConfig.getActiveTriggers().stream(), java.util.stream.Stream.of("thought_hostile", "thought_passive", "thought_boss", "thought_ally", "thought_weapon", "thought_armor", "thought_tool", "thought_food", "thought_item")).toList()) {
+            if (participantCount == 1 && "thought_ally".equals(key)) continue;
             if (key.startsWith("reply_") || key.startsWith("banter_step_")) continue;
             if (participantCount == 1 && MP_ONLY.contains(key)) continue;
             if (participantCount == 2) {
                 if ("idle_chat".equals(key) && !has2Banter) continue;
-                if (!"idle_chat".equals(key) && !REPLIES.containsKey(key) && !"vial_revive".equals(key) && !"vial_miss".equals(key)) continue;
+                if (!"idle_chat".equals(key) && !"thought_ally".equals(key) && !REPLIES.containsKey(key) && !"vial_revive".equals(key) && !"vial_miss".equals(key)) continue;
             }
             list.add(key);
         }
@@ -253,12 +254,18 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 case "thought_food" -> "minecraft:golden_apple";
                 case "thought_tool" -> "minecraft:diamond_pickaxe";
                 case "craft_item", "anvil_use", "thought_item" -> "minecraft:totem_of_undying";
+                case "structure_enter" -> "minecraft:village_plains";
                 case "biome_enter" -> "minecraft:cherry_grove";
                 default -> "minecraft:stone";
             };
         }
 
         private String validateTargetId(ResourceLocation rl) {
+            if ("structure_enter".equals(cat)) {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                if (server == null || server.registryAccess().registry(Registries.STRUCTURE).map(r -> r.containsKey(rl)).orElse(false)) return null;
+                return I18n.get("dialogues.gui.error.unknown_structure");
+            }
             if ("biome_enter".equals(cat)) {
                 var lvl = Minecraft.getInstance().level;
                 if (lvl != null && lvl.registryAccess().registry(Registries.BIOME).map(r -> r.containsKey(rl)).orElse(false)) return null;
@@ -302,7 +309,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
                 }
                 ResourceLocation rl = id.contains(":") ? ResourceLocation.tryParse(id) : null;
                 if (rl == null) { errorMsg = I18n.get("dialogues.gui.error.invalid_id"); return; }
-                String err = firstOnly ? null : validateTargetId(rl);
+                String err = firstOnly && !"structure_enter".equals(cat) ? null : validateTargetId(rl);
                 if (err != null) { errorMsg = err; return; }
                 PhraseManager.addCustomReaction(cat, id, txt, firstOnly);
                 onAdded.accept(true); onClose();

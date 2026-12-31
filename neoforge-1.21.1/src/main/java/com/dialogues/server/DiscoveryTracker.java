@@ -11,29 +11,46 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 public final class DiscoveryTracker {
     public static void scan(ServerPlayer p) {
-        if (!PhraseManager.hasFirstLines() || !DialoguesConfig.COMMON.firstDiscovery.get() || DialoguesConfig.COMMON.chatSpeechMode.get()) return;
-        if (p.isCreative() || p.isSpectator() || !p.isAlive() || DialogueMute.isMuted(p)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get() || p.isCreative() || p.isSpectator() || !p.isAlive() || DialogueMute.isMuted(p)) return;
         CompoundTag data = p.getPersistentData();
         CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
         data.put(Player.PERSISTED_NBT_TAG, persisted);
+        var level = p.serverLevel();
+        var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        List<ResourceLocation> inside = new ArrayList<>();
+        for (var structure : level.structureManager().getAllStructuresAt(p.blockPosition()).keySet()) {
+            ResourceLocation id = registry.getKey(structure);
+            if (id != null && level.structureManager().getStructureWithPieceAt(p.blockPosition(), structure).isValid()) inside.add(id);
+        }
+        inside.sort(Comparator.comparing(ResourceLocation::toString));
+        String now = inside.isEmpty() ? "" : inside.get(0).toString();
+        boolean entered = !now.equals(persisted.getString("dialogues_structure"));
+        persisted.putString("dialogues_structure", now);
+        if (DialoguesConfig.COMMON.firstDiscovery.get() && PhraseManager.hasFirstLines() && scanFirst(p, persisted, inside)) return;
+        if (entered && !inside.isEmpty()) ServerDialogueHandler.tryTriggerDialogue(p, "structure_enter", inside.get(0));
+    }
+
+    private static boolean scanFirst(ServerPlayer p, CompoundTag persisted, List<ResourceLocation> inside) {
         CompoundTag seen = persisted.getCompound("dialogues_seen");
         persisted.put("dialogues_seen", seen);
         var level = p.serverLevel();
-        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        for (var structure : level.structureManager().getAllStructuresAt(p.blockPosition()).keySet()) {
-            if (level.structureManager().getStructureWithPieceAt(p.blockPosition(), structure).isValid() && fire(p, seen, structures.getKey(structure))) return;
-        }
+        for (ResourceLocation id : inside) if (fire(p, seen, id)) return true;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(10.0), m -> m.isAlive() && !m.isInvisible())) {
-            if (p.hasLineOfSight(mob) && fire(p, seen, BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()))) return;
+            if (p.hasLineOfSight(mob) && fire(p, seen, BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()))) return true;
         }
         var inventory = p.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
-            if (!stack.isEmpty() && fire(p, seen, BuiltInRegistries.ITEM.getKey(stack.getItem()))) return;
+            if (!stack.isEmpty() && fire(p, seen, BuiltInRegistries.ITEM.getKey(stack.getItem()))) return true;
         }
-        level.getBiome(p.blockPosition()).unwrapKey().ifPresent(k -> fire(p, seen, k.location()));
+        var biome = level.getBiome(p.blockPosition()).unwrapKey();
+        return biome.isPresent() && fire(p, seen, biome.get().location());
     }
 
     private static boolean fire(ServerPlayer p, CompoundTag seen, ResourceLocation id) {
