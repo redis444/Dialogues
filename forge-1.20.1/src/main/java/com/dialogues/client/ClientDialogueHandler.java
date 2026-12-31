@@ -164,7 +164,7 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         public boolean isExpired(long nowMs) { return getRemainingStayMs(nowMs) <= 0L; }
     }
     private static String lastSig = ""; private static String pendingSig = ""; private static long pendingSigAtMs = 0L; private static long pausedAtMs = 0L; public static void pumpDialogues(Minecraft mc) { if (mc != null && mc.player != null && mc.getConnection() != null) { String s = DialoguesConfig.CLIENT.voiceType.get() + "|" + DialoguesConfig.CLIENT.voicePitch.get() + "|" + getGameLang(mc) + "|" + CustomVoiceSoundManager.getSelectedCustomFile(); if (!s.equals(pendingSig)) { pendingSig = s; pendingSigAtMs = System.currentTimeMillis() + 600L; } if (!pendingSig.equals(lastSig) && System.currentTimeMillis() >= pendingSigAtMs) { lastSig = pendingSig; syncVoiceToServer(); } }
-        if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+        if (mc == null || mc.player == null || mc.level == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc) || isMuted(mc)) {
             if (!activeDialogues.isEmpty() || !SPEECH_QUEUE.isEmpty()) clearAll(mc);
             return;
         }
@@ -193,10 +193,20 @@ double mult = isEllipsisAt(curIdx) ? 3.5 : (rightAfterEllipsis ? 8.0 : 1.0);
         }
     }
 
+    public static boolean isMuted(Minecraft mc) {
+        if (mc.player == null) return false;
+        var client = com.dialogues.config.DialoguesConfig.CLIENT;
+        if (client.muteInCutscenes.get() && mc.getCameraEntity() != null && mc.getCameraEntity() != mc.player) return true;
+        if (mc.screen == null) return false;
+        String screen = mc.screen.getClass().getName();
+        for (String prefix : client.muteScreens.get()) if (!prefix.isBlank() && screen.startsWith(prefix.trim())) return true;
+        return false;
+    }
+
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority) { handleDialoguePacket(speakerId, speakerName, rawText, voiceType, voicePitch, priority, false); }
     public static void handleDialoguePacket(UUID speakerId, String speakerName, String rawText, String voiceType, float voicePitch, int priority, boolean notifyBanter) {
         Minecraft mc = Minecraft.getInstance();
-        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc)) {
+        if (speakerId == null || mc.player == null || mc.level == null || mc.level.getPlayerByUUID(speakerId) == null || mc.player.isDeadOrDying() || mc.screen instanceof DeathScreen || !isDialogueAllowedInCurrentMode(mc) || isMuted(mc)) {
             clearAll(mc);
             return;
         }

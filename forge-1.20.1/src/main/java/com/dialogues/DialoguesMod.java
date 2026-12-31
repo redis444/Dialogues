@@ -23,7 +23,7 @@ public class DialoguesMod {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         migrateLegacyRoseloguesConfig();
-        PhraseManager.loadDefaults();
+        PhraseManager.loadDefaults(); com.dialogues.config.LegacyImport.run();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, DialoguesConfig.COMMON_SPEC, "dialogues-common.toml");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, DialoguesConfig.CLIENT_SPEC, "dialogues-client.toml");
 

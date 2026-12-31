@@ -196,7 +196,7 @@ public class WorldDialogueRenderer {
 
     private static void drawWithHiddenHud() {
         Minecraft mc = Minecraft.getInstance();
-        if (!mc.options.hideGui || mc.screen != null || mc.level == null) return;
+        if (!mc.options.hideGui || !com.dialogues.config.DialoguesConfig.CLIENT.subtitlesWithHiddenHud.get() || mc.screen != null || mc.level == null) return;
         com.mojang.blaze3d.platform.Window window = mc.getWindow();
         com.mojang.blaze3d.systems.RenderSystem.clear(256, Minecraft.ON_OSX);
         com.mojang.blaze3d.systems.RenderSystem.backupProjectionMatrix();
@@ -219,6 +219,7 @@ public class WorldDialogueRenderer {
 
     private static void drawSubtitles(GuiGraphics guiGraphics, Minecraft mc) {
         if (mc.level == null) return;
+        if (ClientDialogueHandler.isMuted(mc)) { ClientDialogueHandler.clearAll(mc); return; }
 
         List<FormattedCharSequence> ownLines = ClientDialogueHandler.getOwnWrappedLines(mc);
         if (ownLines.isEmpty() && !hasActiveProjections && !hasThoughtTarget) return;

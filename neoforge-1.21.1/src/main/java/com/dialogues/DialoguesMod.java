@@ -56,7 +56,7 @@ public class DialoguesMod {
 
     public DialoguesMod(IEventBus modEventBus, ModContainer modContainer) {
         migrateLegacyRoseloguesConfig();
-        PhraseManager.loadDefaults();
+        PhraseManager.loadDefaults(); com.dialogues.config.LegacyImport.run();
         modContainer.registerConfig(ModConfig.Type.COMMON, DialoguesConfig.COMMON_SPEC, "dialogues-common.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, DialoguesConfig.CLIENT_SPEC, "dialogues-client.toml");
 

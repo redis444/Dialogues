@@ -35,7 +35,7 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     );
     private static final Set<String> MP_ONLY = Set.of("idle_chat", "ally_death", "ally_kill", "call_help", "friendly_fire_attack", "friendly_fire_hurt", "raid_start", "raid_victory", "raid_defeat");
     private static final Set<String> ID_EVENTS = Set.of(
-        "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
+        "discover_item", "discover_mob", "discover_structure", "discover_biome", "rare_ore", "boss_kill", "attack", "hurt", "attack_passive", "equip_item", "craft_item", "anvil_use", "biome_enter",
         "thought_hostile", "thought_passive", "thought_boss", "thought_weapon", "thought_armor", "thought_food", "thought_tool", "thought_item"
     );
 
@@ -258,13 +258,14 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
         }
 
         private String validateTargetId(ResourceLocation rl) {
-            if ("biome_enter".equals(cat)) {
+            if ("discover_structure".equals(cat)) return null;
+            if ("biome_enter".equals(cat) || "discover_biome".equals(cat)) {
                 var lvl = Minecraft.getInstance().level;
                 if (lvl != null && lvl.registryAccess().registry(Registries.BIOME).map(r -> r.containsKey(rl)).orElse(false)) return null;
                 return I18n.get("dialogues.gui.error.unknown_biome");
             }
             if ("rare_ore".equals(cat)) return (BuiltInRegistries.BLOCK.containsKey(rl) && BuiltInRegistries.BLOCK.get(rl) != Blocks.AIR) ? null : I18n.get("dialogues.gui.error.unknown_block");
-            if (cat.equals("boss_kill") || cat.equals("attack") || cat.equals("hurt") || cat.equals("attack_passive") || cat.startsWith("thought_hostile") || cat.startsWith("thought_passive") || cat.startsWith("thought_boss")) {
+            if (cat.equals("discover_mob") || cat.equals("boss_kill") || cat.equals("attack") || cat.equals("hurt") || cat.equals("attack_passive") || cat.startsWith("thought_hostile") || cat.startsWith("thought_passive") || cat.startsWith("thought_boss")) {
                 if (!BuiltInRegistries.ENTITY_TYPE.containsKey(rl)) return I18n.get("dialogues.gui.error.unknown_entity");
                 EntityType<?> et = BuiltInRegistries.ENTITY_TYPE.get(rl);
                 return (et == EntityType.PLAYER || et.getCategory() == MobCategory.MISC) ? I18n.get("dialogues.gui.error.living_entity") : null;

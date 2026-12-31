@@ -130,6 +130,34 @@ public class PhraseManager {
         return own != null ? own : def;
     }
 
+    static synchronized void importLegacy(List<LegacyImport.Lines> lines, List<CustomReaction> reactions, List<CustomBanter> banters) {
+        Map<String, Map<String, List<String>>> mut = new HashMap<>();
+        for (var e : customOverrides.entrySet()) mut.put(e.getKey(), new HashMap<>(e.getValue()));
+        for (var l : lines) {
+            List<String> def = defaultPhrases.getOrDefault(l.lang(), Map.of()).get(l.cat());
+            if (def == null) continue;
+            List<String> current = mut.getOrDefault(l.lang(), Map.of()).get(l.cat());
+            List<String> out = new ArrayList<>(current != null ? current : (l.replaced() ? l.user() : def));
+            if (current != null || !l.replaced()) for (String s : l.own()) if (!out.contains(clean(s, MAX_LEN))) out.add(s);
+            mut.computeIfAbsent(l.lang(), k -> new HashMap<>()).put(l.cat(), out);
+        }
+        customOverrides = parseMap(mut);
+        if (!customOverrides.isEmpty()) writeJson(editsFile(), toEdits(customOverrides), false);
+        if (!reactions.isEmpty()) {
+            Set<CustomReaction> all = new LinkedHashSet<>(savedReactions);
+            all.addAll(sanitizeReactions(reactions));
+            savedReactions = sanitizeReactions(new ArrayList<>(all));
+            writeJson(reactionsFile(), savedReactions, false);
+        }
+        if (!banters.isEmpty()) {
+            Set<CustomBanter> all = new LinkedHashSet<>(savedBanters);
+            all.addAll(sanitizeBanters(banters));
+            savedBanters = sanitizeBanters(new ArrayList<>(all));
+            writeJson(bantersFile(), savedBanters, false);
+        }
+        rebuildActive();
+    }
+
     public static synchronized void loadCustomOverrides() {
         loadOverrides();
         savedBanters = sanitizeBanters(readJson(bantersFile(), new TypeToken<List<CustomBanter>>() {}.getType(), List.of()));
@@ -158,7 +186,7 @@ public class PhraseManager {
             if (r == null) continue;
             String cat = clean(r.category(), 40), tid = clean(r.targetId(), 80).toLowerCase(Locale.ROOT), txt = clean(r.text(), MAX_LEN);
             if (!cat.isEmpty() && tid.contains(":") && ResourceLocation.tryParse(tid) != null && !txt.isEmpty()) out.add(new CustomReaction(cat, tid, txt));
-            if (out.size() >= 256) break;
+            if (out.size() >= 2048) break;
         }
         return Collections.unmodifiableList(out);
     }
@@ -341,6 +369,10 @@ public class PhraseManager {
             String tid = targetId.toString().toLowerCase(Locale.ROOT);
             List<String> matched = new ArrayList<>();
             for (CustomReaction r : activeReactions()) if (r.category().equals(cat) && r.targetId().equals(tid)) matched.add(r.text());
+            if (matched.isEmpty()) {
+                List<String> group = cat.startsWith("thought_") ? List.of("thought_item", "thought_hostile") : (cat.equals("victory") || cat.equals("boss_kill")) ? List.of("attack") : cat.equals("anvil_use") ? List.of("craft_item") : List.of();
+                for (CustomReaction r : activeReactions()) if (group.contains(r.category()) && r.targetId().equals(tid)) matched.add(r.text());
+            }
             if (!matched.isEmpty()) return matched.get(Math.floorMod(seed, matched.size()));
         }
         List<String> pool = getPool(lang, cat);

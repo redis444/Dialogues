@@ -353,7 +353,7 @@ public class ServerDialogueHandler {
             }
             return;
         }
-        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !sender.isAlive() || !canSpeakUnderwater(sender) || DialogueMute.isMuted(sender)) return;
         if (!THOUGHT_KEYS.contains(category)) return;
         if (!canTrigger(sender, "thought_manual", 5000L)) return;
 
@@ -379,7 +379,7 @@ public class ServerDialogueHandler {
         Map<String, ServerBroadcastPacket> byLang = new java.util.HashMap<>(2);
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) <= radius && Math.abs(p.getZ() - sender.getZ()) <= radius && p.distanceToSqr(sender) <= radiusSq) {
-                String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
+                if (p.getTags().contains("dialogues_mute")) continue; String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
                 ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key.trim(), "default", targetId, phraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key.trim()) ? 3 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
             }
@@ -416,12 +416,16 @@ public class ServerDialogueHandler {
         tryTriggerDialogue(shooter, "sniper_hit");
     }
 
+    static boolean canDiscover(ServerPlayer p, String key) {
+        return DialoguesConfig.COMMON.isTriggerEnabled(key) && canSpeakUnderwater(p) && isOffCooldown(p, key, DialoguesConfig.COMMON.getCooldownMs(key)) && isOffCooldown(p, "global_peace", DialoguesConfig.safeInt(DialoguesConfig.COMMON.globalPeaceCooldownMs, 28000));
+    }
+
     public static void tryTriggerDialogue(ServerPlayer sender, String key) {
         tryTriggerDialogue(sender, key, null);
     }
 
     public static void tryTriggerDialogue(ServerPlayer sender, String key, ResourceLocation targetId) {
-        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender)) return;
+        if (DialoguesConfig.COMMON.chatSpeechMode.get()) return; if (sender == null || sender.isCreative() || sender.isSpectator() || !canSpeakUnderwater(sender) || DialogueMute.isMuted(sender)) return;
         boolean isTotem = "totem_used".equals(key) || "totem_last".equals(key);
         if (!isTotem && (!sender.isAlive() || sender.isDeadOrDying())) return;
 
@@ -501,7 +505,7 @@ public class ServerDialogueHandler {
         for (ServerPlayer p : players) {
             if (Math.abs(p.getX() - sender.getX()) > radius || Math.abs(p.getZ() - sender.getZ()) > radius) continue;
             if (radiusSq >= p.distanceToSqr(sender)) {
-                String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
+                if (p.getTags().contains("dialogues_mute")) continue; String rLang = playerProfiles.getOrDefault(p.getUUID(), DEFAULT_PROFILE).lang;
                 ServerBroadcastPacket pkt = byLang.computeIfAbsent(rLang, l -> { String txt = com.dialogues.config.PhraseManager.pickPhrase(l, key, "default", targetId, finalPhraseIndex); return (txt == null || txt.isBlank()) ? null : new ServerBroadcastPacket("__raw__", sender.getUUID(), profile.voiceType, profile.voicePitch, txt, marker, CRITICAL_KEYS.contains(key) ? 3 : 1); });
                 if (pkt != null) ModNetwork.sendToPlayer(p, pkt);
                 if (p != sender && p.isAlive() && !p.isCreative() && !p.isSpectator() && canSpeakUnderwater(p) && areAllies(sender, p)) {
@@ -926,6 +930,7 @@ public class ServerDialogueHandler {
             if (!server.isRunning() || serverSessionId != session) return;
             if (isServerPaused(server) || server.getPlayerCount() == 0) { scheduleWorldLoop(server, session); return; } boolean curChatMode = DialoguesConfig.COMMON.chatSpeechMode.get(); if (lastBroadcastChatMode == null || lastBroadcastChatMode != curChatMode) syncChatSpeechMode(server);
             for (ServerLevel level : server.getAllLevels()) {
+                for (ServerPlayer dp : level.players()) DiscoveryTracker.scan(dp);
                 if (level.dimension().equals(Level.OVERWORLD)) {
                     String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
                     String prev = weatherStateByDim.put(level.dimension().location(), state);

@@ -28,7 +28,7 @@ public class DialoguesConfig {
     public static final Map<String, String> MOD_REQUIRED_TRIGGERS = Map.of("thirst", "thirst", "drink", "thirst", "heat", "cold_sweat", "cool_down", "cold_sweat", "handover_give", "handoveryouritems", "reply_handover", "handoveryouritems");
 
     public static final List<String> ALL_TRIGGERS = List.of(
-        "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
+        "discover_item", "discover_mob", "discover_structure", "discover_biome", "totem_last", "totem_used", "low_hp", "call_help", "hurt", "fall", "fire",
         "explosion", "magic", "attack", "attack_passive", "sniper_hit",
         "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
         "item_broken", "ally_death", "ally_kill", "rare_ore", "loot_chest", "eat", "eat_bad", "drink",
@@ -71,6 +71,8 @@ public class DialoguesConfig {
     }
 
     public static class Common {
+        public final ModConfigSpec.BooleanValue firstDiscovery;
+        public final ModConfigSpec.ConfigValue<java.util.List<? extends String>> mutedDimensions, mutedNearbyEntities;
         public final ModConfigSpec.IntValue hearRadius, globalCombatCooldownMs, globalPeaceCooldownMs, globalReplyCooldownMs, replyDelayMinMs, replyDelayMaxMs;
         public final ModConfigSpec.BooleanValue treatAllPlayersAsAllies, enableMultiplayerReplies, allowCustomVoicesOnServer, chatSpeechMode;
         public final Map<String, ModConfigSpec.BooleanValue> triggerEnabled = new HashMap<>();
@@ -79,6 +81,9 @@ public class DialoguesConfig {
 
         public Common(ModConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
+            firstDiscovery = builder.translation("dialogues.config.firstDiscovery").define("firstDiscovery", true);
+            mutedDimensions = builder.translation("dialogues.config.mutedDimensions").defineListAllowEmpty("mutedDimensions", java.util.List.of(), o -> o instanceof String);
+            mutedNearbyEntities = builder.translation("dialogues.config.mutedNearbyEntities").defineListAllowEmpty("mutedNearbyEntities", java.util.List.of(), o -> o instanceof String);
             hearRadius = builder.translation("dialogues.config.hearRadius").defineInRange("hearRadius", 24, 1, 64);
             globalCombatCooldownMs = builder.translation("dialogues.config.globalCombatCooldownMs").defineInRange("globalCombatCooldownMs", 12000, 0, 120000);
             globalPeaceCooldownMs = builder.translation("dialogues.config.globalPeaceCooldownMs").defineInRange("globalPeaceCooldownMs", 28000, 0, 120000);
@@ -96,7 +101,7 @@ public class DialoguesConfig {
             builder.translation("dialogues.config.category.trigger_chances").push("trigger_chances");
             for (String key : getActiveTriggers()) {
                 double def = switch (key) {
-                    case "solo_idle" -> 0.06; case "idle_chat" -> 0.12; case "eat" -> 0.45;
+                    case "discover_item", "discover_mob", "discover_structure", "discover_biome" -> 1.0; case "solo_idle" -> 0.06; case "idle_chat" -> 0.12; case "eat" -> 0.45;
                     case "drink", "fall", "biome_enter", "craft_item", "equip_item", "anvil_use" -> 0.28;
                     case "hurt", "attack", "attack_passive", "victory" -> 0.22;
                     case "loot_chest", "rare_ore", "fishing", "tame" -> 0.35; default -> 0.55;
@@ -128,6 +133,8 @@ public class DialoguesConfig {
     }
 
     public static class Client {
+        public final ModConfigSpec.BooleanValue muteInCutscenes, subtitlesWithHiddenHud;
+        public final ModConfigSpec.ConfigValue<java.util.List<? extends String>> muteScreens;
         public static final boolean TEXT_ANIMATOR_LOADED = ModList.get().isLoaded("textanimator");
         public final ModConfigSpec.BooleanValue enableInSingleplayer, enableInMultiplayer, allowNetworkCustomVoices, enableWorldSubtitles;
         public final ModConfigSpec.EnumValue<VoiceType> voiceType;
@@ -139,6 +146,9 @@ public class DialoguesConfig {
 
         public Client(ModConfigSpec.Builder builder) {
             builder.translation("dialogues.config.category.general").push("general");
+            muteInCutscenes = builder.translation("dialogues.config.muteInCutscenes").define("muteInCutscenes", true);
+            subtitlesWithHiddenHud = builder.translation("dialogues.config.subtitlesWithHiddenHud").define("subtitlesWithHiddenHud", true);
+            muteScreens = builder.translation("dialogues.config.muteScreens").defineListAllowEmpty("muteScreens", java.util.List.of(), o -> o instanceof String);
             enableInSingleplayer = builder.translation("dialogues.config.enableInSingleplayer").define("enableInSingleplayer", true);
             enableInMultiplayer = builder.translation("dialogues.config.enableInMultiplayer").define("enableInMultiplayer", true);
             builder.pop();
