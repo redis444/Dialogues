@@ -949,7 +949,7 @@ public class ServerDialogueHandler {
             for (ServerLevel level : server.getAllLevels()) {
                 for (ServerPlayer dp : level.players()) DiscoveryTracker.scan(dp);
                 if (level.dimension().equals(Level.OVERWORLD)) {
-                    String state = level.isThundering() ? "thunder" : (level.isRaining() ? "rain" : "clear");
+                    String state = level.isThundering() ? "thunder" : (level.isRaining() && !level.getLevelData().isThundering() ? "rain" : "clear");
                     String prev = weatherStateByDim.put(level.dimension().location(), state);
                     if (prev != null && !prev.equals(state) && !state.equals("clear")) {
                         String key = state.equals("thunder") ? "weather_thunder" : "weather_rain";
