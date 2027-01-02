@@ -25,6 +25,40 @@ import java.util.*;
 
 public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     private static final Random RNG = new Random();
+    private String eventQuery = "";
+    private boolean eventSearchFocused = false;
+
+    @Override
+    protected void init() {
+        super.init();
+        int w = Math.min(130, Math.max(90, width - 360)), x = (width - w) / 2;
+        EditBox search = new EditBox(font, x + 5, 17, w - 10, 12, Component.translatable("rosegold.config.search")) {
+            @Override
+            public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+                RoseGoldTheme.drawCard(g, x, 12, w, 18, isFocused() ? 1f : 0f, isFocused());
+                super.renderWidget(g, mouseX, mouseY, partialTick);
+            }
+        };
+        search.setBordered(false);
+        search.setTextColor(RoseGoldTheme.TEXT_PRIMARY);
+        search.setMaxLength(40);
+        search.setValue(eventQuery);
+        search.setHint(Component.translatable("rosegold.config.search"));
+        search.setResponder(this::searchEvent);
+        addRenderableWidget(search);
+        if (eventSearchFocused) setInitialFocus(search);
+        eventSearchFocused = false;
+    }
+
+    private void searchEvent(String text) {
+        String before = currentTrigger();
+        eventQuery = text;
+        evIdx = Math.max(0, getFilteredEvents().indexOf(before));
+        if (currentTrigger().equals(before)) return;
+        onCycleEvent(0);
+        eventSearchFocused = true;
+        rebuildWidgets();
+    }
     private static final Map<String, String> REPLIES = Map.ofEntries(
         Map.entry("hurt", "reply_hurt"), Map.entry("low_hp", "reply_low_hp"), Map.entry("call_help", "reply_help"),
         Map.entry("rare_ore", "reply_rare_ore"), Map.entry("boss_kill", "reply_boss_kill"),
@@ -57,6 +91,15 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
 
     private List<String> getFilteredEvents() {
+        List<String> all = allEvents();
+        String query = eventQuery.trim().toLowerCase(Locale.ROOT);
+        if (query.isEmpty()) return all;
+        List<String> found = new ArrayList<>();
+        for (String key : all) if (key.contains(query) || I18n.get("dialogues.config.trigger." + key).toLowerCase(Locale.ROOT).contains(query)) found.add(key);
+        return found.isEmpty() ? all : found;
+    }
+
+    private List<String> allEvents() {
         if (participantCount >= 3) return List.of("idle_chat");
         List<String> list = new ArrayList<>();
         boolean has2Banter = !PhraseManager.getBanterIndicesForTurns(lang(), 2).isEmpty();

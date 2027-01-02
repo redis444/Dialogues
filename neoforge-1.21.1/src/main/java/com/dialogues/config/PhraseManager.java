@@ -73,6 +73,7 @@ public class PhraseManager {
 
     public static final class Edits {
         Map<String, String> replace = new LinkedHashMap<>();
+        Map<String, Integer> at = new LinkedHashMap<>();
         List<String> add = new ArrayList<>(), remove = new ArrayList<>();
     }
 
@@ -90,7 +91,7 @@ public class PhraseManager {
                 Edits e = new Edits();
                 for (int i = 0; i < user.size(); i++) {
                     if (i >= def.size()) { if (!isBanterCat(cat)) e.add.add(user.get(i)); }
-                    else if (!user.get(i).equals(def.get(i)) && i < anchor.size()) e.replace.put(anchor.get(i), user.get(i));
+                    else if (!user.get(i).equals(def.get(i)) && i < anchor.size()) { e.replace.put(anchor.get(i), user.get(i)); e.at.put(anchor.get(i), i); }
                 }
                 if (!isBanterCat(cat)) for (int i = user.size(); i < def.size(); i++) e.remove.add(def.get(i));
                 if (!e.replace.isEmpty() || !e.add.isEmpty() || !e.remove.isEmpty() || (le.getKey().equals("es") && full.getOrDefault("en", Map.of()).containsKey(cat))) res.computeIfAbsent(le.getKey(), k -> new LinkedHashMap<>()).put(cat, e);
@@ -111,6 +112,7 @@ public class PhraseManager {
                 List<String> out = new ArrayList<>(defs.getOrDefault(cat, List.of())), anchor = anchors(defs, cat);
                 if (e.replace != null) for (var r : e.replace.entrySet()) {
                     int i = anchor.indexOf(r.getKey());
+                    if (i < 0 && isBanterCat(cat) && e.at != null) i = e.at.getOrDefault(r.getKey(), -1);
                     if (i >= 0 && i < out.size()) out.set(i, r.getValue());
                     else if (!isBanterCat(cat)) out.add(r.getValue());
                 }
@@ -127,6 +129,7 @@ public class PhraseManager {
         if (Files.isRegularFile(editsFile())) {
             Type editsType = new TypeToken<Map<String, Map<String, Edits>>>() {}.getType();
             customOverrides = parseMap(fromEdits(readJson(editsFile(), editsType, Map.of())));
+            if (!customOverrides.isEmpty()) writeJson(editsFile(), toEdits(customOverrides), false);
         } else {
             Map<String, Map<String, List<String>>> legacy = readJson(customFile(), fullType, Map.of());
             customOverrides = parseMap(legacy);

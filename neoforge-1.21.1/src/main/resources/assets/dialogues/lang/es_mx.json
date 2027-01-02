@@ -36,7 +36,6 @@
   "dialogues.config.trigger.heat": "Sobrecalentamiento (mod Cold Sweat)",
   "dialogues.config.trigger.cool_down": "Refrescarse tras el calor",
   "dialogues.config.trigger.weather_rain": "Empieza a llover",
-  "dialogues.config.trigger.weather_thunder": "Empieza una tormenta",
   "dialogues.config.trigger.stuck": "Atrapado en telara\u00f1a o arbusto",
   "dialogues.config.trigger.fishing": "Captura al pescar",
   "dialogues.config.trigger.loot_chest": "Abrir un cofre de bot\u00edn",

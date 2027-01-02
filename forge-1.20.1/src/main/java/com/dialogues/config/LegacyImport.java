@@ -87,7 +87,7 @@ public final class LegacyImport {
         try (Stream<Path> s = Files.list(dir)) {
             return s.filter(Files::isRegularFile).filter(p -> {
                 String n = p.getFileName().toString().toLowerCase(Locale.ROOT);
-                return any || ((n.startsWith("dialogues-client") || n.startsWith("roselogues-client")) && n.contains(".toml"));
+                return any || ((n.startsWith("dialogues-client") || n.startsWith("roselogues-client") || n.startsWith("dialogues-common") || n.startsWith("roselogues-common")) && n.contains(".toml"));
             }).sorted(Comparator.comparingLong((Path p) -> p.toFile().lastModified()).reversed()).toList();
         }
     }
@@ -112,7 +112,14 @@ public final class LegacyImport {
 
     private static Map<String, Object> section(UnmodifiableConfig c, String name) {
         Object o = c.get(name);
-        return o instanceof UnmodifiableConfig s ? s.valueMap() : Map.of();
+        if (o instanceof UnmodifiableConfig s) return s.valueMap();
+        for (Object child : c.valueMap().values()) {
+            if (child instanceof UnmodifiableConfig nested) {
+                Map<String, Object> found = section(nested, name);
+                if (!found.isEmpty()) return found;
+            }
+        }
+        return Map.of();
     }
 
     private static List<String> strings(Object o) {
