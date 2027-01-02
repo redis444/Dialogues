@@ -51,20 +51,13 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
 
     private void searchEvent(String text) {
+        String before = currentTrigger();
         eventQuery = text;
-        String query = text.trim().toLowerCase(Locale.ROOT);
-        if (query.isEmpty()) return;
-        List<String> events = getFilteredEvents();
-        for (int i = 0; i < events.size(); i++) {
-            String key = events.get(i);
-            if (!key.contains(query) && !I18n.get("dialogues.config.trigger." + key).toLowerCase(Locale.ROOT).contains(query)) continue;
-            if (key.equals(currentTrigger())) return;
-            evIdx = i;
-            onCycleEvent(0);
-            eventSearchFocused = true;
-            rebuildWidgets();
-            return;
-        }
+        evIdx = Math.max(0, getFilteredEvents().indexOf(before));
+        if (currentTrigger().equals(before)) return;
+        onCycleEvent(0);
+        eventSearchFocused = true;
+        rebuildWidgets();
     }
     private static final Map<String, String> REPLIES = Map.ofEntries(
         Map.entry("hurt", "reply_hurt"), Map.entry("low_hp", "reply_low_hp"), Map.entry("call_help", "reply_help"),
@@ -98,6 +91,15 @@ public final class DialoguesSimulatorScreen extends DialogueStageScreen {
     }
 
     private List<String> getFilteredEvents() {
+        List<String> all = allEvents();
+        String query = eventQuery.trim().toLowerCase(Locale.ROOT);
+        if (query.isEmpty()) return all;
+        List<String> found = new ArrayList<>();
+        for (String key : all) if (key.contains(query) || I18n.get("dialogues.config.trigger." + key).toLowerCase(Locale.ROOT).contains(query)) found.add(key);
+        return found.isEmpty() ? all : found;
+    }
+
+    private List<String> allEvents() {
         if (participantCount >= 3) return List.of("idle_chat");
         List<String> list = new ArrayList<>();
         boolean has2Banter = !PhraseManager.getBanterIndicesForTurns(lang(), 2).isEmpty();

@@ -68,9 +68,6 @@
                               "Water...",
                               "Throat feels like it\u0027s closing up."
                           ],
-               "weather_thunder":  [
-                                       "That thunder shook the ground!"
-                                   ],
                "fishing":  [
                                "Caught one!",
                                "Got a bite!",
@@ -515,9 +512,6 @@
             "\u00bfD\u00f3nde est\u00e1 mi agua?",
             "Agua...",
             "Siento que se me cierra la garganta."
-        ],
-        "weather_thunder": [
-            "\u00a1Ese trueno hizo temblar el suelo!"
         ],
         "fishing": [
             "\u00a1Atrap\u00e9 uno!",
@@ -964,9 +958,6 @@
                               "Воды...",
                               "Горло будто сжалось."
                           ],
-               "weather_thunder":  [
-                                       "От этого грома аж земля задрожала!"
-                                   ],
                "fishing":  [
                                "Попался!",
                                "Есть поклёвка!",

@@ -33,7 +33,7 @@ public class DialoguesConfig {
         "friendly_fire_attack", "friendly_fire_hurt", "victory", "boss_kill",
         "item_broken", "ally_death", "ally_kill", "rare_ore", "loot_chest", "eat", "eat_bad", "drink",
         "thirst", "hunger", "darkness", "warden_darkness", "poison",
-        "freeze", "warm_up", "heat", "cool_down", "stuck", "fishing", "tame", "weather_rain", "weather_thunder",
+        "freeze", "warm_up", "heat", "cool_down", "stuck", "fishing", "tame", "weather_rain",
         "dimension_nether", "dimension_end", "dimension_overworld",
         "raid_start", "raid_start_solo", "raid_victory", "raid_victory_solo",
         "raid_defeat", "raid_defeat_solo", "handover_give",

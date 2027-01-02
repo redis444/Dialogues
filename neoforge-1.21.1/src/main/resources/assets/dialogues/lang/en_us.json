@@ -36,7 +36,6 @@
     "dialogues.config.trigger.heat":  "Overheating (Cold Sweat Mod)",
     "dialogues.config.trigger.cool_down":  "Cooling Down After Heat",
     "dialogues.config.trigger.weather_rain":  "Rain Started",
-    "dialogues.config.trigger.weather_thunder":  "Thunderstorm Started",
     "dialogues.config.trigger.stuck":  "Stuck in Cobweb or Berry Bush",
     "dialogues.config.trigger.fishing":  "Caught Item While Fishing",
     "dialogues.config.trigger.loot_chest":  "Opened Unexplored Loot Chest",

@@ -36,7 +36,6 @@
     "dialogues.config.trigger.heat":  "Перегрев (мод Cold Sweat)",
     "dialogues.config.trigger.cool_down":  "Охлаждение после жары",
     "dialogues.config.trigger.weather_rain":  "Начался дождь",
-    "dialogues.config.trigger.weather_thunder":  "Началась гроза",
     "dialogues.config.trigger.stuck":  "Застревание в паутине или кустах",
     "dialogues.config.trigger.fishing":  "Улов на рыбалке",
     "dialogues.config.trigger.loot_chest":  "Открытие нетронутого сундука с лутом",
